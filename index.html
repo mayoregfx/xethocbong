@@ -1394,7 +1394,7 @@
   <div class="cng-modal-backdrop" id="cngLegalModal" aria-hidden="true">
     <div class="cng-modal" role="dialog" aria-modal="true" aria-labelledby="cngModalTitle">
       <div class="cng-modal-header"><h3 class="cng-modal-title" id="cngModalTitle"></h3><button type="button" class="cng-modal-close" id="cngModalClose">Đóng</button></div>
-      <p class="cng-modal-meta" id="cngModalMeta">CUNOGPA · Nội dung tham khảo</p>
+      <p class="cng-modal-meta" id="cngModalMeta">CUNOGPA · Bản ver 1.0</p>
       <div class="cng-modal-body" id="cngModalBody"></div>
     </div>
   </div>
@@ -1417,7 +1417,7 @@
           <div class="cng-stu-field"><label for="cngStuClass">Lớp</label><input id="cngStuClass" type="text" maxlength="30" placeholder="VD: DHTI18A1HN" autocomplete="off" /></div>
         </div>
         <p class="cng-stu-error" id="cngStuError" role="alert"></p>
-                 <p class="cng-stu-privacy">Thông tin này được lưu cục bộ trên trình duyệt và gửi qua Google Apps Script về Google Sheets &amp; Gmail của CUNOGPA. Nếu không muốn gửi, bấm “Để sau”.</p>
+                 <p class="cng-stu-privacy">Chào mừng bạn đến với CUNOGPA! Hành trình đại học không chỉ là những con điểm, mà còn là từng bước nỗ lực mỗi ngày để chạm tới phiên bản tốt hơn của chính mình. Chúc bạn một học kỳ thật nhiều năng lượng, bứt phá GPA và tự tin chinh phục những suất học bổng UNETI nhé!</p>
         <div class="cng-stu-actions">
           <button type="button" class="cng-stu-btn-ghost" id="cngStuSkipBtn">Để sau</button>
           <button type="submit" class="cng-stu-btn-primary"><span>Lưu &amp; vào CUNOGPA</span><span aria-hidden="true">→</span></button>
@@ -4588,31 +4588,69 @@ api.attach = root => {
           <p class="cng-modal-foot">Tham chiếu hiển thị trong ứng dụng: QĐ 832, QĐ 848/2023, QĐ 863/2025 và TT08/2021. Vui lòng kiểm tra quy định chính thức của trường.</p>`
       },
       terms: {
-        title: 'Điều khoản',
+        title: "Điều khoản sử dụng",
         html: `
-          <p>Khi truy cập và sử dụng <strong>CUNOGPA</strong>, bạn đồng ý với các điều khoản sau:</p>
-          <h4>Tính chất tham khảo</h4>
-          <p>CUNOGPA là công cụ độc lập hỗ trợ sinh viên dự tính GPA, CPA, điểm rèn luyện (ĐRL) và học bổng KKHT dựa trên tham chiếu QĐ 832, QĐ 848/2023, QĐ 863/2025 và TT08/2021. Kết quả không thay thế bảng điểm hoặc quyết định chính thức từ nhà trường.</p>
-          <h4>Giới hạn trách nhiệm</h4>
-          <p>Quy chế đào tạo và mức học bổng có thể thay đổi theo từng học kỳ. Vui lòng luôn đối chiếu lại với cổng thông tin đào tạo chính thức của UNETI trước khi đưa ra quyết định học tập.</p>
-          <h4>Sử dụng hợp lệ</h4>
-          <p>Vui lòng không gửi spam, nội dung vi phạm pháp luật hoặc công kích cá nhân qua mục Feedback, và không mạo danh CUNOGPA là cổng thông tin chính thức của UNETI.</p>`
+          <h4>1. Giới thiệu &amp; chấp nhận điều khoản</h4>
+          <p><strong>CUNOGPA</strong> là công cụ web tham khảo học tập (tính GPA, CPA, điểm rèn luyện và ước tính học bổng) do <strong>Trần Biên Cương</strong> phát triển độc lập dành cho sinh viên. Khi truy cập và sử dụng <strong>xethocbong.vercel.app</strong>, bạn đồng ý tuân thủ các điều khoản dưới đây.</p>
+          <p>CUNOGPA <strong>không phải hệ thống chính thức</strong>, không trực thuộc, không được tài trợ hay đại diện cho Trường Đại học Kinh tế - Kỹ thuật Công nghiệp (UNETI).</p>
+
+          <h4>2. Tính chất tham khảo của kết quả tính toán</h4>
+          <p>Mọi kết quả về GPA, CPA, phân loại học lực, điểm rèn luyện, cảnh báo học vụ và mức học bổng KKHT hiển thị trên trang đều là <strong>số liệu ước tính tham khảo</strong> dựa trên thông tin bạn tự nhập và các quy chế công khai (QĐ 832, QĐ 848/2023, QĐ 863/2025, TT08/2021).</p>
+          <p>Kết quả này <strong>không có giá trị pháp lý</strong> và không thay thế bảng điểm, thông báo học bổng hay quyết định chính thức từ nhà trường. Khi có sự khác biệt, vui lòng luôn đối chiếu theo cổng thông tin và văn bản mới nhất của UNETI.</p>
+
+          <h4>3. Trách nhiệm của người dùng</h4>
+          <ul style="margin:6px 0 12px;padding-left:18px;list-style:disc;">
+            <li style="margin-bottom:4px;">Tự kiểm tra độ chính xác của số tín chỉ, điểm số, học kỳ và dữ liệu bạn nhập vào công cụ.</li>
+            <li style="margin-bottom:4px;">Không sử dụng tính năng <em>Feedback</em> hoặc biểu mẫu <em>Thông tin sinh viên</em> để gửi nội dung rác (spam), quấy rối, giả mạo danh tính người khác, chứa mã độc hoặc nội dung vi phạm pháp luật.</li>
+            <li style="margin-bottom:4px;">Không cố tình can thiệp, phá hoại hoạt động máy chủ, API tiếp nhận dữ liệu hoặc khai thác lỗi kỹ thuật của trang web.</li>
+          </ul>
+
+          <h4>4. Giới hạn trách nhiệm &amp; gián đoạn dịch vụ</h4>
+          <p>Công cụ được cung cấp miễn phí theo hiện trạng (“as-is”). Tác giả không chịu trách nhiệm đối với bất kỳ sai lệch kế hoạch học tập, quyết định đăng ký môn học, mất dữ liệu trình duyệt hay thiệt hại phát sinh trực tiếp/gián tiếp từ việc sử dụng hoặc không thể truy cập trang web.</p>
+
+          <h4>5. Thay đổi tính năng &amp; cập nhật điều khoản</h4>
+          <p>Tác giả có thể điều chỉnh công thức, giao diện, tạm ngưng bảo trì hoặc cập nhật nội dung điều khoản bất cứ lúc nào để phù hợp với quy chế mới và trải nghiệm thực tế. Phiên bản mới có hiệu lực ngay khi được đăng tải tại đây.</p>
+          <p>Mọi thắc mắc về điều khoản, vui lòng liên hệ <a href="mailto:cunogpa.contact@gmail.com?subject=%5BCUNOGPA%20%C4%90i%E1%BB%81u%20kho%E1%BA%A3n%5D%20" style="color:var(--accent);font-weight:600;text-decoration:underline;">cunogpa.contact@gmail.com</a>.</p>
+          <p style="font-size:12px;opacity:.72;margin-top:8px;"><em>Cập nhật gần nhất: 12/2026</em></p>
+        `
       },
+
       privacy: {
-        title: 'Quyền riêng tư',
+        title: "Chính sách quyền riêng tư",
         html: `
-          <h4>Dữ liệu học tập</h4>
-          <p>Bạn có thể sử dụng CUNOGPA mà không cần đăng ký tài khoản. Điểm, tín chỉ, tên học phần, ĐRL và tùy chọn giao diện được xử lý và lưu trực tiếp trên trình duyệt bạn đang dùng (<code>localStorage</code>). CUNOGPA không đồng bộ dữ liệu học tập giữa các thiết bị và không gửi dữ liệu điểm học tập đến hệ thống phản hồi.</p>
-          <p>Nếu bạn tự nguyện nhập và lưu Họ tên, MSSV, lớp trong bảng chào mừng, thông tin sẽ được gửi qua Google Apps Script để ghi nhận vào Google Sheets và Gmail <code>${CONTACT_EMAIL}</code>. Bạn có thể bỏ qua bằng nút “Để sau” hoặc gửi email yêu cầu xóa dữ liệu. Khi gửi Feedback, hồ sơ sinh viên đã lưu cũng được đính kèm.</p>
-          <p>Dữ liệu có thể bị mất khi bạn xóa bộ nhớ trang web hoặc đóng phiên trình duyệt ẩn danh.</p>
-          <h4>Phân tích và cookie</h4>
-          <p>CUNOGPA hiện không gắn Google Analytics (GA4), không sử dụng quảng cáo cá nhân hóa, không mua bán dữ liệu và không yêu cầu đăng nhập. Nền tảng lưu trữ có thể có cookie/kỹ thuật cần thiết để vận hành trang.</p>
-          <h4>Đánh giá và góp ý</h4>
-          <p>Khi bạn bấm “Gửi đánh giá”, hệ thống gửi số sao, nội dung góp ý (không bắt buộc), mã phản hồi, thời điểm, đường dẫn trang và họ tên/MSSV/lớp nếu bạn đã lưu hồ sơ sinh viên. Dữ liệu được chuyển qua Google Apps Script để lưu vào Google Sheets và gửi thông báo về Gmail <code>${CONTACT_EMAIL}</code>. Vui lòng <strong>không nhập bảng điểm thật hoặc thông tin nhạy cảm</strong> vào ô góp ý.</p>
-          <h4>Dịch vụ bên thứ ba và quyền của bạn</h4>
-          <p>Website được lưu trữ trên Vercel. Nền tảng lưu trữ có thể tự động xử lý các dữ liệu kỹ thuật cơ bản (như địa chỉ IP, thông tin trình duyệt, nhật ký truy cập) để đảm bảo vận hành và bảo mật.</p>
-          <p>Bạn có thể yêu cầu tra cứu hoặc xóa phản hồi đã gửi bằng cách gửi mã phản hồi tới <a href="mailto:cunogpa.contact@gmail.com">cunogpa.contact@gmail.com</a>.</p>
-          <p class="cng-modal-foot">Sau khi gửi thành công, bạn sẽ nhận được mã phản hồi được đánh số thứ tự (00001, 00002, …) để tiện tra cứu khi cần.</p>`
+          <h4>1. Dữ liệu học tập lưu cục bộ trên trình duyệt</h4>
+          <p>Toàn bộ điểm số, tên học phần, số tín chỉ, học kỳ, điểm rèn luyện (ĐRL), chế độ sáng/tối và bảng màu bạn chọn <strong>chỉ được lưu cục bộ trên thiết bị của bạn</strong> thông qua bộ nhớ <code>localStorage</code> của trình duyệt.</p>
+          <p>CUNOGPA <strong>không gửi bảng điểm hay điểm số học tập của bạn lên bất kỳ máy chủ nào</strong>. Dữ liệu này sẽ không tự đồng bộ sang máy khác và sẽ bị xóa nếu bạn xóa dữ liệu trang web hoặc đóng cửa sổ ẩn danh.</p>
+
+          <h4>2. Thông tin sinh viên (Lưu ý)</h4>
+          <p>Khi mở web, bạn có thể <strong>tự nhập</strong> Họ và tên, Mã sinh viên (MSSV) và Lớp để hiển thị trên thẻ cá nhân ở trang chủ — hoặc bấm <strong>“Để sau”</strong> để bỏ qua và vẫn dùng đầy đủ mọi tính năng.</p>
+          <p>Nếu bạn chủ động bấm <strong>Lưu</strong>, thông tin này sẽ được lưu trên trình duyệt để hiển thị lại và đồng thời được chuyển qua <strong>Google Apps Script</strong> về <strong>Google Sheets</strong> (tab <code>SinhVien</code>) và hộp thư <strong>Gmail</strong> (<code>cunogpa.contact@gmail.com</code>) để tác giả ghi nhận. Nếu bạn đã nhập thông tin trước khi gửi đánh giá, các trường này cũng có thể được đính kèm theo đánh giá đó.</p>
+
+          <h4>3. Đánh giá &amp; góp ý (Feedback)</h4>
+          <p>Khi bạn chủ động gửi đánh giá qua mục <em>Feedback</em>, hệ thống sẽ ghi nhận:</p>
+          <ul style="margin:6px 0 12px;padding-left:18px;list-style:disc;">
+            <li style="margin-bottom:4px;">Mã phản hồi đánh số thứ tự tự động (ví dụ: <code>00001</code>, <code>00002</code>, ...) và thời điểm gửi.</li>
+            <li style="margin-bottom:4px;">Số sao đánh giá (1–5), nhãn đánh giá, nội dung góp ý bạn nhập và đường dẫn trang gửi.</li>
+            <li style="margin-bottom:4px;">Họ và tên, MSSV, Lớp (chỉ có nếu bạn đã nhập trước đó trong biểu mẫu chào mừng).</li>
+          </ul>
+          <p>Dữ liệu này được gửi trực tiếp qua <strong>Google Apps Script</strong> vào <strong>Google Sheets</strong> và thông báo qua <strong>Gmail</strong> của tác giả.</p>
+
+          <h4>4. Mục đích sử dụng &amp; cam kết không chia sẻ</h4>
+          <p>Thông tin bạn gửi chỉ được sử dụng để tiếp nhận góp ý, hỗ trợ sửa lỗi, đối chiếu khi bạn yêu cầu tra cứu/xóa phản hồi và cải thiện chất lượng công cụ. CUNOGPA <strong>không bán, không cho thuê và không chia sẻ dữ liệu cá nhân của bạn cho bên thứ ba</strong> vì mục đích quảng cáo hay thương mại.</p>
+
+          <h4>5. Dịch vụ bên thứ ba &amp; lưu trữ</h4>
+          <p>Trang web được lưu trữ trên <strong>Vercel</strong>, tải phông chữ từ <strong>Google Fonts</strong> và sử dụng <strong>Google Apps Script / Google Sheets / Gmail</strong> để xử lý biểu mẫu. Các dịch vụ hạ tầng này có thể ghi nhận dữ liệu kỹ thuật cơ bản (như địa chỉ IP, loại trình duyệt) theo chính sách bảo mật riêng của từng nhà cung cấp.</p>
+
+          <h4>6. Quyền kiểm soát &amp; yêu cầu xóa dữ liệu</h4>
+          <ul style="margin:6px 0 12px;padding-left:18px;list-style:disc;">
+            <li style="margin-bottom:4px;"><strong>Trên thiết bị của bạn:</strong> bạn có thể chỉnh sửa/xóa thông tin sinh viên ngay trên thẻ cá nhân ở trang chủ, hoặc xóa toàn bộ dữ liệu học tập bằng cách xóa dữ liệu trang web (<em>Clear site data</em>) trong trình duyệt.</li>
+            <li style="margin-bottom:4px;"><strong>Trên Google Sheets &amp; Gmail của tác giả:</strong> để yêu cầu xem lại hoặc xóa thông tin sinh viên / phản hồi đã gửi, hãy gửi email tới <a href="mailto:cunogpa.contact@gmail.com?subject=%5BCUNOGPA%20X%C3%B3a%20d%E1%BB%AF%20li%E1%BB%87u%5D%20" style="color:var(--accent);font-weight:600;text-decoration:underline;">cunogpa.contact@gmail.com</a> kèm tiêu đề <code>[CUNOGPA Xóa dữ liệu]</code> và <strong>mã phản hồi</strong> (ví dụ <code>00001</code>) hoặc thông tin cần xóa.</li>
+          </ul>
+
+          <h4>7. Cập nhật chính sách</h4>
+          <p>Chính sách này có thể được cập nhật khi công cụ bổ sung tính năng mới hoặc thay đổi cách xử lý dữ liệu. Phiên bản mới nhất luôn được công khai ngay tại mục <em>Quyền riêng tư</em>.</p>
+          <p style="font-size:12px;opacity:.72;margin-top:8px;"><em>Cập nhật gần nhất: 12/2026</em></p>
+        `
       },
       copyright: {
         title: "Bản quyền",
