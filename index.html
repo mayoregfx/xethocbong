@@ -949,7 +949,7 @@
     .cng-modal-backdrop {
       --cng-accent: #0071E3; --cng-accent-soft: rgba(0,113,227,.10); --cng-btn-bg: #0f2952; --cng-btn-hover: #173a70;
       --cng-surface: #fff; --cng-subtle: #f1f5f9; --cng-text: #0f172a; --cng-muted: #64748b; --cng-border: #e2e8f0; --cng-star-idle: #cbd5e1;
-      position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px;
       background: rgba(15,23,42,.56); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
     }
     [data-theme="dark"] .cng-footer-section, [data-theme="dark"] .cng-modal-backdrop {
@@ -1035,7 +1035,6 @@
     .cng-footer-links button, .cng-footer-links a { padding: 2px 0; border: 0; background: none; color: var(--cng-muted); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; transition: color .15s ease; }
     .cng-footer-links button:hover, .cng-footer-links a:hover { color: var(--cng-text); }
     .cng-copyright { margin: 0; color: var(--cng-muted); font-size: 12px; }
-    .cng-modal-backdrop.cng-is-open { display: flex; }
     .cng-modal { width: 100%; max-width: 640px; max-height: 86vh; overflow-y: auto; padding: 24px 26px; box-sizing: border-box; border: 1px solid var(--cng-border); border-radius: 22px; background: var(--cng-surface); color: var(--cng-text); text-align: left; box-shadow: 0 24px 60px rgba(0,0,0,.22); font-family: inherit; }
     .cng-modal--compact { max-width: 480px; text-align: center; }
     .cng-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; text-align: left; }
@@ -1078,6 +1077,118 @@
     .cng-fb-status a { color: inherit; text-decoration: underline; }
     .cng-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
     @media (max-width: 520px) { .cng-modal { padding: 20px 16px; } .cng-footer-links { gap: 8px 14px; } }
+
+    /* ===== HIỆU ỨNG SPRING NHẢY LÊN / RA NGOÀI CHO FOOTER & MODAL ===== */
+    .cng-fb-card { cursor: pointer; }
+    .cng-fb-card:active { transform: translateY(0) scale(0.982); }
+
+    .cng-footer-links button,
+    .cng-footer-links a {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      transition: color 0.2s ease, background-color 0.2s ease,
+        transform 0.26s var(--ease-spring, cubic-bezier(0.22, 1.38, 0.36, 1));
+    }
+    .cng-footer-links button:hover,
+    .cng-footer-links a:hover {
+      color: var(--accent, var(--cng-text));
+      background: rgba(var(--accent-rgb, 0, 113, 227), 0.10);
+      transform: translateY(-2px);
+    }
+    .cng-footer-links button:active,
+    .cng-footer-links a:active { transform: translateY(0) scale(0.92); }
+    .cng-modal-close {
+      transition: background-color 0.2s ease,
+        transform 0.22s var(--ease-spring, cubic-bezier(0.22, 1.38, 0.36, 1));
+    }
+    .cng-modal-close:active { transform: scale(0.90); }
+
+    .cng-modal-backdrop {
+      display: flex;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      background: rgba(10, 16, 34, 0.42);
+      backdrop-filter: blur(0px) saturate(100%);
+      -webkit-backdrop-filter: blur(0px) saturate(100%);
+      transition: opacity 0.28s var(--ease-apple, cubic-bezier(0.16, 1, 0.3, 1)),
+        visibility 0.28s ease, backdrop-filter 0.30s ease, -webkit-backdrop-filter 0.30s ease;
+    }
+    [data-theme="dark"] .cng-modal-backdrop { background: rgba(2, 6, 18, 0.62); }
+    .cng-modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      backdrop-filter: blur(10px) saturate(160%);
+      -webkit-backdrop-filter: blur(10px) saturate(160%);
+    }
+    .cng-modal-backdrop.is-closing {
+      opacity: 0;
+      visibility: visible;
+      pointer-events: none;
+      backdrop-filter: blur(0px) saturate(100%);
+      -webkit-backdrop-filter: blur(0px) saturate(100%);
+    }
+    .cng-modal {
+      position: relative;
+      isolation: isolate;
+      opacity: 0;
+      transform: translate3d(0, 48px, 0) scale(0.86);
+      transform-origin: center bottom;
+      background: color-mix(in srgb, var(--cng-surface, #ffffff) 90%, transparent);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--rim-b1, var(--cng-border));
+      box-shadow: 0 32px 84px -18px rgba(10, 18, 42, 0.32),
+        0 6px 22px -6px rgba(var(--accent-rgb, 0, 113, 227), 0.16),
+        inset 0 1px 0.5px var(--rim-top, rgba(255, 255, 255, 0.88));
+    }
+    .cng-modal-backdrop.is-open .cng-modal {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      animation: cngModalJumpIn 0.46s var(--ease-spring, cubic-bezier(0.22, 1.38, 0.36, 1)) backwards;
+    }
+    .cng-modal-backdrop.is-closing .cng-modal {
+      animation: cngModalPopOut 0.25s var(--ease-exit, cubic-bezier(0.4, 0, 1, 1)) both;
+    }
+    @keyframes cngModalJumpIn {
+      0% { opacity: 0; transform: translate3d(0, 48px, 0) scale(0.86); }
+      56% { opacity: 1; transform: translate3d(0, -7px, 0) scale(1.018); }
+      80% { transform: translate3d(0, 2px, 0) scale(0.995); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes cngModalPopOut {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      26% { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.016); }
+      100% { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.88); }
+    }
+    .cng-modal-backdrop.is-open .cng-modal-body {
+      animation: cngBodyRise 0.36s var(--ease-apple, cubic-bezier(0.16, 1, 0.3, 1)) 0.08s backwards;
+    }
+    @keyframes cngBodyRise {
+      0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .cng-modal-backdrop.is-open .cng-star {
+      animation: cngStarPop 0.42s var(--ease-spring, cubic-bezier(0.22, 1.38, 0.36, 1)) backwards;
+    }
+    .cng-modal-backdrop.is-open .cng-star:nth-child(1) { animation-delay: 0.08s; }
+    .cng-modal-backdrop.is-open .cng-star:nth-child(2) { animation-delay: 0.13s; }
+    .cng-modal-backdrop.is-open .cng-star:nth-child(3) { animation-delay: 0.18s; }
+    .cng-modal-backdrop.is-open .cng-star:nth-child(4) { animation-delay: 0.23s; }
+    .cng-modal-backdrop.is-open .cng-star:nth-child(5) { animation-delay: 0.28s; }
+    @keyframes cngStarPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.45) rotate(-14deg); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.18) rotate(4deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cng-modal-backdrop, .cng-modal, .cng-modal-body, .cng-star,
+      .cng-footer-links button, .cng-footer-links a, .cng-fb-card, .cng-modal-close {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -4537,56 +4648,91 @@ api.attach = root => {
     const fbBackdrop = document.getElementById('cngFeedbackModal');
     const fbOpen = document.getElementById('cngOpenFeedback');
     const fbClose = document.getElementById('cngFeedbackClose');
-    const backdrop = document.getElementById('cngLegalModal');
+    const legalBackdrop = document.getElementById('cngLegalModal');
     const modalTitle = document.getElementById('cngModalTitle');
     const modalBody = document.getElementById('cngModalBody');
     const modalClose = document.getElementById('cngModalClose');
-    function syncModalScroll() {
-      const opened = fbBackdrop?.classList.contains('cng-is-open') || backdrop?.classList.contains('cng-is-open');
-      document.body.style.overflow = opened ? 'hidden' : '';
+
+    const MODAL_EXIT_MS = 260;
+    let fbCloseTimer = null;
+    let legalCloseTimer = null;
+
+    function syncBodyScroll() {
+      const anyActive =
+        (fbBackdrop && (fbBackdrop.classList.contains('is-open') || fbBackdrop.classList.contains('is-closing'))) ||
+        (legalBackdrop && (legalBackdrop.classList.contains('is-open') || legalBackdrop.classList.contains('is-closing')));
+      document.body.style.overflow = anyActive ? 'hidden' : '';
     }
-    function closeFeedbackModal() {
-      if (!fbBackdrop) return;
-      fbBackdrop.classList.remove('cng-is-open');
-      fbBackdrop.setAttribute('aria-hidden', 'true');
-      syncModalScroll();
+
+    function playModalOpen(el) {
+      if (!el) return;
+      const dialog = el.querySelector('.cng-modal');
+      if (dialog) dialog.scrollTop = 0;
+      el.classList.remove('is-closing');
+      void el.offsetWidth;
+      el.classList.add('is-open');
+      el.setAttribute('aria-hidden', 'false');
+      syncBodyScroll();
     }
+
+    function playModalClose(el, timerRefSetter) {
+      if (!el || !el.classList.contains('is-open')) return;
+      el.classList.remove('is-open');
+      el.classList.add('is-closing');
+      el.setAttribute('aria-hidden', 'true');
+      const timer = setTimeout(() => {
+        el.classList.remove('is-closing');
+        syncBodyScroll();
+      }, MODAL_EXIT_MS);
+      timerRefSetter(timer);
+    }
+
     function openFeedbackModal() {
       if (!fbBackdrop) return;
+      clearTimeout(fbCloseTimer);
       closeLegalModal();
-      fbBackdrop.classList.add('cng-is-open');
-      fbBackdrop.setAttribute('aria-hidden', 'false');
-      syncModalScroll();
-      fbClose?.focus();
+      playModalOpen(fbBackdrop);
     }
+
+    function closeFeedbackModal() {
+      if (!fbBackdrop) return;
+      clearTimeout(fbCloseTimer);
+      playModalClose(fbBackdrop, t => { fbCloseTimer = t; });
+    }
+
     function openLegalModal(key) {
       const content = LEGAL_CONTENT[key];
-      if (!content || !backdrop || !modalTitle || !modalBody) return;
+      if (!content || !legalBackdrop || !modalTitle || !modalBody) return;
+      clearTimeout(legalCloseTimer);
       closeFeedbackModal();
       modalTitle.textContent = content.title;
       modalBody.innerHTML = content.html;
-      backdrop.classList.add('cng-is-open');
-      backdrop.setAttribute('aria-hidden', 'false');
-      syncModalScroll();
-      modalClose?.focus();
-      if (key === 'guide') window.scrollTo({ top: 0, behavior: 'smooth' });
+      playModalOpen(legalBackdrop);
     }
+
     function closeLegalModal() {
-      if (!backdrop) return;
-      backdrop.classList.remove('cng-is-open');
-      backdrop.setAttribute('aria-hidden', 'true');
-      syncModalScroll();
+      if (!legalBackdrop) return;
+      clearTimeout(legalCloseTimer);
+      playModalClose(legalBackdrop, t => { legalCloseTimer = t; });
+    }
+
+    const fbCard = document.querySelector('.cng-fb-card');
+    if (fbCard) {
+      fbCard.addEventListener('click', e => {
+        if (e.target.closest('#cngOpenFeedback')) return;
+        openFeedbackModal();
+      });
     }
     fbOpen?.addEventListener('click', openFeedbackModal);
     fbClose?.addEventListener('click', closeFeedbackModal);
     fbBackdrop?.addEventListener('click', event => { if (event.target === fbBackdrop) closeFeedbackModal(); });
     document.querySelectorAll('[data-cng-modal]').forEach(button => button.addEventListener('click', () => openLegalModal(button.dataset.cngModal)));
     modalClose?.addEventListener('click', closeLegalModal);
-    backdrop?.addEventListener('click', event => { if (event.target === backdrop) closeLegalModal(); });
+    legalBackdrop?.addEventListener('click', event => { if (event.target === legalBackdrop) closeLegalModal(); });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
-      if (fbBackdrop?.classList.contains('cng-is-open')) closeFeedbackModal();
-      if (backdrop?.classList.contains('cng-is-open')) closeLegalModal();
+      if (fbBackdrop?.classList.contains('is-open')) closeFeedbackModal();
+      if (legalBackdrop?.classList.contains('is-open')) closeLegalModal();
     });
   })();
   </script>
