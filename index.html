@@ -3663,7 +3663,7 @@ api.attach = root => {
       const sem = getSem(), st = computeSemStats(sem), drl = computeDrl(sem.drl, sem), hb = computeScholarship(sem);
       const has = st.count > 0;
       document.getElementById('h-greeting').textContent = `Chào bạn trở lại, ${state.settings.nickname || 'bạn'}`;
-      document.getElementById('h-sem-cap').textContent = `Tóm tắt nhanh · ${sem.name}`;
+      document.getElementById('h-sem-cap').textContent = `Bảng theo dõi GPA, ĐRL & KKHT · ${sem.name}`;
       const pill = document.getElementById('top-sem-pill');
       pill.style.display = 'inline-flex'; pill.textContent = sem.name;
 
