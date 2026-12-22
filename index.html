@@ -1409,14 +1409,15 @@
         </div>
         <button type="button" class="cng-stu-close" id="cngStuCloseBtn" aria-label="Đóng">Đóng</button>
       </div>
-      <form class="cng-stu-form" id="cngStudentForm" novalidate>
-        <div class="cng-stu-field"><label for="cngStuName">Họ và tên</label><input id="cngStuName" type="text" maxlength="60" placeholder="VD: Nguyễn Văn A" autocomplete="name" /></div>
+             <form class="cng-stu-form" id="cngStudentForm" novalidate>
+         <input type="text" id="cngStuHoney" name="honey" class="cng-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
+         <div class="cng-stu-field"><label for="cngStuName">Họ và tên</label><input id="cngStuName" type="text" maxlength="60" placeholder="VD: Nguyễn Văn A" autocomplete="name" /></div>
         <div class="cng-stu-row">
           <div class="cng-stu-field"><label for="cngStuId">Mã sinh viên</label><input id="cngStuId" type="text" maxlength="24" placeholder="VD: 24103100001" autocomplete="off" /></div>
           <div class="cng-stu-field"><label for="cngStuClass">Lớp</label><input id="cngStuClass" type="text" maxlength="30" placeholder="VD: DHTI18A1HN" autocomplete="off" /></div>
         </div>
         <p class="cng-stu-error" id="cngStuError" role="alert"></p>
-        <p class="cng-stu-privacy">Thông tin được lưu trên trình duyệt và chỉ gửi qua Google Apps Script khi bạn bấm “Lưu”; nếu không muốn gửi, hãy chọn “Để sau”.</p>
+                 <p class="cng-stu-privacy">Thông tin này được lưu cục bộ trên trình duyệt và gửi qua Google Apps Script về Google Sheets &amp; Gmail của CUNOGPA. Nếu không muốn gửi, bấm “Để sau”.</p>
         <div class="cng-stu-actions">
           <button type="button" class="cng-stu-btn-ghost" id="cngStuSkipBtn">Để sau</button>
           <button type="submit" class="cng-stu-btn-primary"><span>Lưu &amp; vào CUNOGPA</span><span aria-hidden="true">→</span></button>
@@ -4602,7 +4603,7 @@ api.attach = root => {
         html: `
           <h4>Dữ liệu học tập</h4>
           <p>Bạn có thể sử dụng CUNOGPA mà không cần đăng ký tài khoản. Điểm, tín chỉ, tên học phần, ĐRL và tùy chọn giao diện được xử lý và lưu trực tiếp trên trình duyệt bạn đang dùng (<code>localStorage</code>). CUNOGPA không đồng bộ dữ liệu học tập giữa các thiết bị và không gửi dữ liệu điểm học tập đến hệ thống phản hồi.</p>
-          <p>Họ tên, MSSV và lớp chỉ được gửi khi bạn chủ động lưu thông tin sinh viên. Thông tin này được chuyển qua Google Apps Script để lưu vào Google Sheets và gửi thông báo về Gmail CUNOGPA; bạn có thể chọn “Để sau” để không gửi. Khi gửi Feedback, hồ sơ đã lưu cũng được đính kèm để đối chiếu phản hồi.</p>
+          <p>Nếu bạn tự nguyện nhập và lưu Họ tên, MSSV, lớp trong bảng chào mừng, thông tin sẽ được gửi qua Google Apps Script để ghi nhận vào Google Sheets và Gmail <code>${CONTACT_EMAIL}</code>. Bạn có thể bỏ qua bằng nút “Để sau” hoặc gửi email yêu cầu xóa dữ liệu. Khi gửi Feedback, hồ sơ sinh viên đã lưu cũng được đính kèm.</p>
           <p>Dữ liệu có thể bị mất khi bạn xóa bộ nhớ trang web hoặc đóng phiên trình duyệt ẩn danh.</p>
           <h4>Phân tích và cookie</h4>
           <p>CUNOGPA hiện không gắn Google Analytics (GA4), không sử dụng quảng cáo cá nhân hóa, không mua bán dữ liệu và không yêu cầu đăng nhập. Nền tảng lưu trữ có thể có cookie/kỹ thuật cần thiết để vận hành trang.</p>
@@ -4611,7 +4612,7 @@ api.attach = root => {
           <h4>Dịch vụ bên thứ ba và quyền của bạn</h4>
           <p>Website được lưu trữ trên Vercel. Nền tảng lưu trữ có thể tự động xử lý các dữ liệu kỹ thuật cơ bản (như địa chỉ IP, thông tin trình duyệt, nhật ký truy cập) để đảm bảo vận hành và bảo mật.</p>
           <p>Bạn có thể yêu cầu tra cứu hoặc xóa phản hồi đã gửi bằng cách gửi mã phản hồi tới <a href="mailto:cunogpa.contact@gmail.com">cunogpa.contact@gmail.com</a>.</p>
-          <p class="cng-modal-foot">Sau khi gửi thành công, bạn sẽ nhận được mã phản hồi để tiện tra cứu khi cần.</p>`
+          <p class="cng-modal-foot">Sau khi gửi thành công, bạn sẽ nhận được mã phản hồi được đánh số thứ tự (00001, 00002, …) để tiện tra cứu khi cần.</p>`
       },
       copyright: {
         title: "Bản quyền",
@@ -4918,8 +4919,58 @@ api.attach = root => {
         return profile.name || profile.mssv || profile.className ? profile : null;
       } catch { return null; }
     }
-    function otherModalActive() {
-      return ['cngFeedbackModal', 'cngLegalModal'].some(id => {
+         function saveProfile(profile) {
+       safeSet(PROFILE_KEY, JSON.stringify(profile));
+       safeRemove(SKIPPED_KEY);
+     }
+     const FALLBACK_ENDPOINT = "https://script.google.com/macros/s/AKfycbw8xOfwRKgf3u9u0kpeimjj6xCirvQ_SjpZofRQDWJ59DGLOdJL4WlnUPIwC_LsHIJ9/exec";
+     const SENT_SIG_KEY = "cng_student_last_sent_sig";
+     const SENT_AT_KEY = "cng_student_last_sent_at";
+     const STU_COOLDOWN_MS = 10 * 1000;
+
+     function sendStudentProfile(profile, isUpdate, honeyVal) {
+       if (String(honeyVal || "").trim() !== "") return;
+       const endpoint = window.CNG_FEEDBACK_ENDPOINT || FALLBACK_ENDPOINT;
+       if (!endpoint || endpoint.indexOf("https://") !== 0) return;
+
+       const sig = profile.name + "|" + profile.mssv + "|" + profile.className;
+       if (safeGet(SENT_SIG_KEY) === sig) return;
+       const lastAt = Number(safeGet(SENT_AT_KEY) || 0);
+       if (Date.now() - lastAt < STU_COOLDOWN_MS) return;
+
+       const payload = {
+         type: "student_profile",
+         honey: "",
+         action: isUpdate ? "Cập nhật" : "Mới",
+         name: profile.name,
+         mssv: profile.mssv,
+         className: profile.className,
+         createdAt: new Date().toISOString(),
+         page: window.location.href
+       };
+
+       // Let Apps Script follow its redirect; text/plain avoids a CORS preflight.
+       fetch(endpoint, {
+         method: "POST",
+         headers: { "Content-Type": "text/plain;charset=utf-8" },
+         body: JSON.stringify(payload)
+       })
+         .then(res => res.text())
+         .then(raw => {
+           let data = {};
+           try { data = JSON.parse(raw || "{}"); } catch (e) {}
+           if (data && data.ok === true) {
+             safeSet(SENT_SIG_KEY, sig);
+             safeSet(SENT_AT_KEY, String(Date.now()));
+           } else {
+             console.error("CUNOGPA student sync error:", data);
+           }
+         })
+         .catch(err => console.error("CUNOGPA student sync failed:", err));
+     }
+     function otherModalActive() {
+       return ['cngFeedbackModal', 'cngLegalModal'].some(id => {
+
         const el = document.getElementById(id);
         return el && (el.classList.contains('is-open') || el.classList.contains('is-closing'));
       });
@@ -4998,31 +5049,12 @@ api.attach = root => {
         const name = nameInput.value.trim(), mssv = idInput.value.trim().toUpperCase(), className = classInput.value.trim().toUpperCase();
         if (!name && !mssv && !className) { errorEl.textContent = 'Bạn hãy nhập ít nhất 1 thông tin hoặc bấm “Để sau” nhé.'; return; }
         errorEl.textContent = '';
-        const hadProfile = !!loadProfile();
-        const profile = { name, mssv, className };
-        safeSet(PROFILE_KEY, JSON.stringify(profile)); safeRemove(SKIPPED_KEY);
-        const signature = JSON.stringify(profile);
-        const lastSentSignature = safeGet('cng_student_last_sent_sig');
-        if (signature !== lastSentSignature && window.CNG_FEEDBACK_ENDPOINT) {
-          safeSet('cng_student_last_sent_sig', signature);
-          try {
-            fetch(window.CNG_FEEDBACK_ENDPOINT, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
-                type: "student_profile",
-                honey: "",
-                action: hadProfile ? "Cập nhật" : "Mới",
-                name,
-                mssv,
-                className,
-                createdAt: new Date().toISOString(),
-                page: window.location.href
-              })
-            }).catch(() => {});
-          } catch {}
-        }
-        renderBadge(true); closeModal(false);
+                 const hadProfile = Boolean(loadProfile());
+         const profile = { name, mssv, className };
+         saveProfile(profile);
+         renderBadge(true); closeModal(false);
+         const honeyEl = document.getElementById("cngStuHoney");
+         sendStudentProfile({ name, mssv, className }, hadProfile, honeyEl ? honeyEl.value : "");
       });
       closeBtn.addEventListener('click', () => closeModal(true));
       skipBtn.addEventListener('click', () => closeModal(true));
