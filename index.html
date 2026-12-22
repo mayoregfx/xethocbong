@@ -940,6 +940,74 @@
     @media (min-width: 640px) {
       .score-entry-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
+    /* ===== FEEDBACK POPUP + FOOTER + LEGAL & GUIDE MODAL ===== */
+    .cng-footer-section {
+      --cng-accent: #0071E3; --cng-accent-soft: rgba(0,113,227,.10); --cng-btn-bg: #0f2952; --cng-btn-hover: #173a70;
+      --cng-surface: #fff; --cng-subtle: #f1f5f9; --cng-text: #0f172a; --cng-muted: #64748b; --cng-border: #e2e8f0; --cng-star-idle: #cbd5e1;
+      padding: 28px 20px 44px; text-align: center; color: var(--cng-text); border-top: 1px solid var(--cng-border);
+    }
+    .cng-modal-backdrop {
+      --cng-accent: #0071E3; --cng-accent-soft: rgba(0,113,227,.10); --cng-btn-bg: #0f2952; --cng-btn-hover: #173a70;
+      --cng-surface: #fff; --cng-subtle: #f1f5f9; --cng-text: #0f172a; --cng-muted: #64748b; --cng-border: #e2e8f0; --cng-star-idle: #cbd5e1;
+      position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(15,23,42,.56); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    }
+    [data-theme="dark"] .cng-footer-section, [data-theme="dark"] .cng-modal-backdrop {
+      --cng-accent: #4BA3FF; --cng-accent-soft: rgba(75,163,255,.14); --cng-btn-bg: #2563eb; --cng-btn-hover: #1d4ed8;
+      --cng-surface: #111827; --cng-subtle: #1e293b; --cng-text: #f1f5f9; --cng-muted: #94a3b8; --cng-border: #1e293b; --cng-star-idle: #334155;
+    }
+    .cng-footer { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .cng-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--cng-text); font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+    .cng-brand img { width: 24px; height: 24px; border-radius: 6px; }
+    .cng-fb-trigger { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--cng-border); border-radius: 9999px; background: var(--cng-accent-soft); color: var(--cng-accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform .15s ease, border-color .15s ease, background-color .15s ease; }
+    .cng-fb-trigger:hover { transform: translateY(-1px); border-color: var(--cng-accent); }
+    .cng-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+    .cng-footer-links button, .cng-footer-links a { padding: 2px 0; border: 0; background: none; color: var(--cng-muted); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; transition: color .15s ease; }
+    .cng-footer-links button:hover, .cng-footer-links a:hover { color: var(--cng-text); }
+    .cng-copyright { margin: 0; color: var(--cng-muted); font-size: 12px; }
+    .cng-modal-backdrop.cng-is-open { display: flex; }
+    .cng-modal { width: 100%; max-width: 640px; max-height: 86vh; overflow-y: auto; padding: 24px 26px; box-sizing: border-box; border: 1px solid var(--cng-border); border-radius: 22px; background: var(--cng-surface); color: var(--cng-text); text-align: left; box-shadow: 0 24px 60px rgba(0,0,0,.22); font-family: inherit; }
+    .cng-modal--compact { max-width: 480px; text-align: center; }
+    .cng-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; text-align: left; }
+    .cng-modal-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+    .cng-modal-close { padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--cng-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .cng-modal-close:hover { background: rgba(148,163,184,.18); }
+    .cng-modal-meta { margin: 0 0 18px; color: var(--cng-muted); font-size: 12.5px; text-align: left; }
+    .cng-modal-body { font-size: 14px; line-height: 1.65; }
+    .cng-modal-body h4 { margin: 18px 0 6px; font-size: 15px; font-weight: 700; }
+    .cng-modal-body p { margin: 0 0 10px; }
+    .cng-modal-body ul { margin: 6px 0 12px; padding-left: 20px; }
+    .cng-modal-body li { margin-bottom: 6px; }
+    .cng-modal-body code { padding: 1px 6px; border-radius: 5px; background: rgba(148,163,184,.18); font-size: 12.5px; }
+    .cng-modal-body a { color: var(--cng-accent); font-weight: 500; text-decoration: none; }
+    .cng-modal-body a:hover { text-decoration: underline; }
+    .cng-formula-box { margin: 8px 0 12px; padding: 12px 14px; border: 1px solid var(--cng-border); border-radius: 12px; background: var(--cng-subtle); font-size: 13.5px; font-weight: 600; line-height: 1.55; }
+    .cng-table-wrap { width: 100%; overflow-x: auto; margin: 8px 0 14px; border: 1px solid var(--cng-border); border-radius: 12px; }
+    .cng-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+    .cng-table th, .cng-table td { padding: 8px 10px; border-bottom: 1px solid var(--cng-border); text-align: left; }
+    .cng-table th { background: var(--cng-subtle); font-weight: 700; }
+    .cng-table tr:last-child td { border-bottom: 0; }
+    .cng-modal-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--cng-border); color: var(--cng-muted); font-size: 12.5px; }
+    .cng-fb-eyebrow { margin: 2px 0 6px; color: var(--cng-muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .cng-fb-subtitle { margin: 0 0 14px; font-size: 19px; font-weight: 700; }
+    .cng-stars { display: inline-flex; gap: 8px; margin-bottom: 8px; }
+    .cng-star { padding: 2px; border: 0; background: none; color: var(--cng-star-idle); font-size: 32px; line-height: 1; cursor: pointer; transition: transform .15s ease, color .15s ease; }
+    .cng-star.cng-is-active { color: var(--cng-accent); }
+    .cng-star:hover, .cng-star:focus-visible { transform: scale(1.12); outline: none; }
+    .cng-fb-rating-label { min-height: 20px; margin: 0 0 14px; color: var(--cng-muted); font-size: 14px; font-weight: 500; }
+    .cng-fb-textarea { width: 100%; min-height: 108px; padding: 12px 14px; box-sizing: border-box; border: 1px solid var(--cng-border); border-radius: 14px; background: var(--cng-surface); color: var(--cng-text); font: inherit; font-size: 14px; resize: vertical; }
+    .cng-fb-textarea:focus { outline: none; border-color: var(--cng-accent); box-shadow: 0 0 0 3px rgba(0,113,227,.16); }
+    .cng-fb-meta { display: flex; justify-content: space-between; margin: 6px 2px 10px; color: var(--cng-muted); font-size: 12px; }
+    .cng-fb-note { margin: 0 0 16px; color: var(--cng-muted); font-size: 12px; line-height: 1.5; text-align: left; }
+    .cng-fb-note button { padding: 0; border: 0; background: none; color: var(--cng-text); font: inherit; text-decoration: underline; cursor: pointer; }
+    .cng-fb-submit { width: 100%; padding: 13px 18px; border: 0; border-radius: 14px; background: var(--cng-btn-bg); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .cng-fb-submit:hover { background: var(--cng-btn-hover); }
+    .cng-fb-submit:disabled { opacity: .65; cursor: not-allowed; }
+    .cng-fb-status { min-height: 18px; margin: 12px 0 0; color: var(--cng-accent); font-size: 13px; line-height: 1.5; }
+    .cng-fb-status.cng-is-error { color: #dc2626; }
+    .cng-fb-status a { color: inherit; text-decoration: underline; }
+    .cng-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    @media (max-width: 520px) { .cng-modal { padding: 20px 16px; } .cng-footer-links { gap: 8px 14px; } }
   </style>
 </head>
 <body>
@@ -1002,19 +1070,52 @@
     <section id="view-goal" class="view-panel"></section>
   </main>
 
-  <footer class="site-footer">
-    <div><strong style="color:var(--ink);">CUNOGPA</strong> · Công cụ độc lập hỗ trợ sinh viên UNETI · Dữ liệu lưu cục bộ trên trình duyệt</div>
-    <div>QĐ 832 · QĐ 848/2023 · QĐ 863/2025 · TT08/2021</div>
-    <div class="contact-cards" aria-label="Liên hệ">
-      <div class="contact-heading"><span>LIÊN HỆ</span></div>
-      <a class="contact-card" href="https://zalo.me/0972714563" target="_blank" rel="noopener noreferrer" aria-label="Liên hệ qua Zalo">
-        <span class="contact-title">Zalo</span><span class="contact-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="contact-card" href="https://www.facebook.com/trbiencuong.0101" target="_blank" rel="noopener noreferrer" aria-label="Liên hệ qua Facebook">
-        <span class="contact-title">Facebook</span><span class="contact-arrow" aria-hidden="true">↗</span>
-      </a>
+  <section class="cng-footer-section">
+    <footer class="cng-footer">
+      <div class="cng-brand"><img src="LOGO.png" alt="Logo CUNOGPA"><span>CUNOGPA.</span></div>
+      <button type="button" class="cng-fb-trigger" id="cngOpenFeedback" aria-haspopup="dialog" aria-controls="cngFeedbackModal"><span aria-hidden="true">★</span><span>Feedback</span></button>
+      <nav class="cng-footer-links" aria-label="Liên kết thông tin">
+        <button type="button" data-cng-modal="guide">Cách tính</button>
+        <button type="button" data-cng-modal="terms">Điều khoản</button>
+        <button type="button" data-cng-modal="privacy">Quyền riêng tư</button>
+        <button type="button" data-cng-modal="copyright">Bản quyền</button>
+        <button type="button" data-cng-modal="contact">Liên hệ</button>
+      </nav>
+      <p class="cng-copyright">© 2026 CUNOGPA · Độc lập với UNETI</p>
+    </footer>
+  </section>
+
+  <div class="cng-modal-backdrop" id="cngFeedbackModal" aria-hidden="true">
+    <div class="cng-modal cng-modal--compact" role="dialog" aria-modal="true" aria-labelledby="cngFbModalTitle">
+      <div class="cng-modal-header"><h3 class="cng-modal-title" id="cngFbModalTitle">Feedback</h3><button type="button" class="cng-modal-close" id="cngFeedbackClose">Đóng</button></div>
+      <p class="cng-fb-eyebrow">CUNOGPA / GÓP Ý</p>
+      <p class="cng-fb-subtitle">CUNOGPA có hữu ích với bạn?</p>
+      <form id="cngFeedbackForm" novalidate>
+        <input type="text" name="_honey" id="cngFeedbackHoney" class="cng-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="cng-stars" role="radiogroup" aria-label="Đánh giá mức độ hài lòng">
+          <button type="button" class="cng-star cng-is-active" role="radio" aria-checked="false" data-value="1" aria-label="1 sao">★</button>
+          <button type="button" class="cng-star cng-is-active" role="radio" aria-checked="false" data-value="2" aria-label="2 sao">★</button>
+          <button type="button" class="cng-star cng-is-active" role="radio" aria-checked="false" data-value="3" aria-label="3 sao">★</button>
+          <button type="button" class="cng-star cng-is-active" role="radio" aria-checked="false" data-value="4" aria-label="4 sao">★</button>
+          <button type="button" class="cng-star cng-is-active" role="radio" aria-checked="true" data-value="5" aria-label="5 sao">★</button>
+        </div>
+        <p class="cng-fb-rating-label" id="cngRatingLabel">Rất hài lòng</p>
+        <textarea id="cngFeedbackText" class="cng-fb-textarea" maxlength="500" placeholder="Bạn muốn CUNOGPA cải thiện điều gì?"></textarea>
+        <div class="cng-fb-meta"><span>Góp ý không bắt buộc.</span><span id="cngFeedbackCount">0/500</span></div>
+        <p class="cng-fb-note">Không nhập tên, email, MSSV, điểm số hoặc thông tin cá nhân. Phản hồi sẽ được chuyển qua FormSubmit tới Gmail CUNOGPA. <button type="button" data-cng-modal="privacy">Chính sách quyền riêng tư</button>.</p>
+        <button type="submit" class="cng-fb-submit" id="cngFeedbackSubmit">Gửi đánh giá</button>
+        <p class="cng-fb-status" id="cngFeedbackStatus" role="status" aria-live="polite"></p>
+      </form>
     </div>
-  </footer>
+  </div>
+
+  <div class="cng-modal-backdrop" id="cngLegalModal" aria-hidden="true">
+    <div class="cng-modal" role="dialog" aria-modal="true" aria-labelledby="cngModalTitle">
+      <div class="cng-modal-header"><h3 class="cng-modal-title" id="cngModalTitle"></h3><button type="button" class="cng-modal-close" id="cngModalClose">Đóng</button></div>
+      <p class="cng-modal-meta" id="cngModalMeta">CUNOGPA · Nội dung tham khảo</p>
+      <div class="cng-modal-body" id="cngModalBody"></div>
+    </div>
+  </div>
 
   <!-- Mobile Bottom Pill Dock -->
   <div class="mobile-dock-wrap">
@@ -4138,6 +4239,228 @@ api.attach = root => {
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
+  })();
+  </script>
+  <script>
+  (() => {
+    'use strict';
+    const RATING_LABELS = { 1: 'Rất chưa hài lòng', 2: 'Chưa hài lòng', 3: 'Bình thường', 4: 'Hài lòng', 5: 'Rất hài lòng' };
+    const CONTACT_EMAIL = 'cunogpa.contact@gmail.com';
+    const FEEDBACK_ENDPOINT = 'https://formsubmit.co/ajax/cunogpa.contact@gmail.com';
+    const COOLDOWN_MS = 30 * 1000;
+    const LAST_SENT_KEY = 'cng_feedback_last_sent';
+    const LEGAL_CONTENT = {
+      guide: {
+        title: 'Cách tính điểm UNETI',
+        html: `
+          <p>Phần dưới đây mô tả cách <strong>CUNOGPA đang tính toán trong ứng dụng</strong> để bạn đối chiếu. Đây là công cụ ước tính; đề cương học phần, quy chế và kết quả chính thức của UNETI được ưu tiên nếu có khác biệt.</p>
+          <h4>1. Điểm học phần</h4>
+          <div class="cng-formula-box">Lý thuyết / tích hợp: Điểm tổng kết = ĐQT × tỷ trọng ĐQT + Điểm cuối kỳ × tỷ trọng cuối kỳ.<br>Mặc định tỷ trọng là 40% / 60%, có thể điều chỉnh tại mục Tùy chỉnh.</div>
+          <p>ĐQT được tính từ các điểm hợp lệ đã nhập: chuyên cần (trọng số bằng số tín chỉ môn), tối đa 4 điểm thường xuyên (mỗi điểm hệ số 1), và tối đa 4 điểm định kỳ (hệ số mặc định 2, có thể chỉnh 1–5). Ứng dụng lấy trung bình có trọng số của các mục có điểm hợp lệ. Điểm tổng kết được làm tròn 1 chữ số thập phân rồi quy đổi.</p>
+          <p><strong>Thực hành:</strong> ứng dụng lấy điểm cuối kỳ giả lập làm điểm môn. <strong>Môn đạt/không đạt:</strong> được theo dõi ngoài GPA. Cấm thi/vắng thi được tính là 0 (F).</p>
+          <h4>2. Quy đổi thang 10 sang điểm chữ và hệ 4</h4>
+          <div class="cng-table-wrap"><table class="cng-table"><thead><tr><th>Điểm 10</th><th>Điểm chữ</th><th>Hệ 4</th><th>Kết quả</th></tr></thead><tbody>
+            <tr><td>8,5–10,0</td><td>A</td><td>4,0</td><td>Đạt</td></tr><tr><td>7,8–8,4</td><td>B+</td><td>3,5</td><td>Đạt</td></tr><tr><td>7,0–7,7</td><td>B</td><td>3,0</td><td>Đạt</td></tr><tr><td>6,3–6,9</td><td>C+</td><td>2,5</td><td>Đạt</td></tr><tr><td>5,5–6,2</td><td>C</td><td>2,0</td><td>Đạt</td></tr><tr><td>4,8–5,4</td><td>D+</td><td>1,5</td><td>Đạt</td></tr><tr><td>4,0–4,7</td><td>D</td><td>1,0</td><td>Đạt</td></tr><tr><td>3,0–3,9</td><td>F+</td><td>0,0</td><td>Không đạt</td></tr><tr><td>0,0–2,9</td><td>F</td><td>0,0</td><td>Không đạt</td></tr>
+          </tbody></table></div>
+          <h4>3. GPA, CPA và xếp loại</h4>
+          <div class="cng-formula-box">GPA / CPA hệ 4 = Tổng (điểm quy đổi hệ 4 × tín chỉ) ÷ Tổng tín chỉ được tính.</div>
+          <p>GPA kỳ lấy các môn có tính GPA trong học kỳ đang chọn. CPA tổng hợp các học phần GPA đã lưu trong các học kỳ của ứng dụng. Môn đạt/không đạt không tính GPA. Xếp loại theo GPA hệ 4 trong ứng dụng: Xuất sắc từ 3,60; Giỏi từ 3,20; Khá từ 2,50; Trung bình từ 2,00; Yếu từ 1,00; thấp hơn 1,00 là Kém.</p>
+          <h4>4. Điểm rèn luyện</h4>
+          <p>Chế độ phiếu bắt đầu từ 65 điểm, cộng các tiêu chí được chọn, trừ các vi phạm và giới hạn kết quả trong khoảng 0–100. Chế độ kéo nhanh cho phép nhập trực tiếp điểm. Mức xếp loại đang dùng: Xuất sắc 90–100; Tốt 80–89; Khá 65–79; Trung bình 50–64; Yếu 35–49; Kém dưới 35. Các tình huống kỷ luật/không nộp phiếu có thể giới hạn hoặc điều chỉnh bậc theo lựa chọn trên phiếu.</p>
+          <h4>5. Điều kiện và ước tính học bổng trong ứng dụng</h4>
+          <p>Ứng dụng kiểm tra tối thiểu 15 tín chỉ GPA (8 tín chỉ nếu đánh dấu kỳ cuối), không có môn F/F+, GPA kỳ từ 2,50, ĐRL từ 65 (Khá) và các lựa chọn không kỷ luật/không học lại. Các mức hiển thị: Khá ×1,0; Giỏi ×1,1 khi GPA từ 3,20 và ĐRL từ 80; Xuất sắc ×1,2 khi GPA từ 3,60 và ĐRL từ 90.</p>
+          <div class="cng-formula-box">Ước tính QĐ 863 trong ứng dụng = tín chỉ GPA kỳ × học phí/tín chỉ × hệ số bậc.<br>So sánh QĐ 748 = tín chỉ bình quân đã cài đặt × học phí/tín chỉ × hệ số (Khá ×1,0; Giỏi ×1,2; Xuất sắc ×1,4).</div>
+          <p>Các điều kiện và mức tiền có thể phụ thuộc thông báo chính thức từng kỳ; số liệu trên phản ánh logic ước tính hiện có của CUNOGPA, không thay thế quyết định xét học bổng.</p>
+          <p class="cng-modal-foot">Tham chiếu hiển thị trong ứng dụng: QĐ 832, QĐ 848/2023, QĐ 863/2025 và TT08/2021. Vui lòng kiểm tra quy định chính thức của trường.</p>`
+      },
+      terms: {
+        title: 'Điều khoản',
+        html: `
+          <p>Khi truy cập và sử dụng <strong>CUNOGPA</strong>, bạn đồng ý với các điều khoản sau:</p>
+          <h4>Tính chất tham khảo</h4>
+          <p>CUNOGPA là công cụ độc lập hỗ trợ sinh viên dự tính GPA, CPA, điểm rèn luyện (ĐRL) và học bổng KKHT dựa trên tham chiếu QĐ 832, QĐ 848/2023, QĐ 863/2025 và TT08/2021. Kết quả không thay thế bảng điểm hoặc quyết định chính thức từ nhà trường.</p>
+          <h4>Giới hạn trách nhiệm</h4>
+          <p>Quy chế đào tạo và mức học bổng có thể thay đổi theo từng học kỳ. Vui lòng luôn đối chiếu lại với cổng thông tin đào tạo chính thức của UNETI trước khi đưa ra quyết định học tập.</p>
+          <h4>Sử dụng hợp lệ</h4>
+          <p>Vui lòng không gửi spam, nội dung vi phạm pháp luật hoặc công kích cá nhân qua mục Feedback, và không mạo danh CUNOGPA là cổng thông tin chính thức của UNETI.</p>`
+      },
+      privacy: {
+        title: 'Quyền riêng tư',
+        html: `
+          <h4>Dữ liệu học tập</h4>
+          <p>Bạn có thể sử dụng CUNOGPA mà không cần đăng ký tài khoản. Điểm, tín chỉ, tên học phần, ĐRL và tùy chọn giao diện được xử lý và lưu trực tiếp trên trình duyệt bạn đang dùng (<code>localStorage</code>). CUNOGPA không đồng bộ dữ liệu học tập giữa các thiết bị và không gửi những dữ liệu này đến hệ thống phản hồi.</p>
+          <p>Dữ liệu có thể bị mất khi bạn xóa bộ nhớ trang web hoặc đóng phiên trình duyệt ẩn danh.</p>
+          <h4>Phân tích và cookie</h4>
+          <p>CUNOGPA hiện không gắn Google Analytics (GA4), không sử dụng quảng cáo cá nhân hóa, không mua bán dữ liệu và không yêu cầu đăng nhập. Nền tảng lưu trữ có thể có cookie/kỹ thuật cần thiết để vận hành trang.</p>
+          <h4>Đánh giá và góp ý</h4>
+          <p>Khi bạn gửi đánh giá, số sao, nội dung góp ý (nếu có), mã phản hồi và thời điểm gửi được chuyển qua dịch vụ trung gian FormSubmit (<code>formsubmit.co</code>) tới <a href="mailto:cunogpa.contact@gmail.com">cunogpa.contact@gmail.com</a>. Không nhập họ tên, MSSV, điểm số hoặc thông tin cá nhân vào ô góp ý.</p>
+          <h4>Dịch vụ bên thứ ba và quyền của bạn</h4>
+          <p>Website được lưu trữ trên Vercel. Nền tảng lưu trữ có thể tự động xử lý các dữ liệu kỹ thuật cơ bản (như địa chỉ IP, thông tin trình duyệt, nhật ký truy cập) để đảm bảo vận hành và bảo mật.</p>
+          <p>Bạn có thể yêu cầu tra cứu hoặc xóa phản hồi đã gửi bằng cách gửi mã phản hồi tới <a href="mailto:cunogpa.contact@gmail.com">cunogpa.contact@gmail.com</a>.</p>
+          <p class="cng-modal-foot">Sau khi gửi thành công, bạn sẽ nhận được mã phản hồi để tiện tra cứu khi cần.</p>`
+      },
+      copyright: {
+        title: 'Bản quyền',
+        html: `
+          <h4>Sản phẩm độc lập</h4>
+          <p><strong>© 2026 CUNOGPA.</strong> Giao diện, logo, cách trình bày và mã nguồn ứng dụng do tác giả dự án phát triển độc lập, <strong>không trực thuộc hay đại diện cho Trường Đại học Kinh tế - Kỹ thuật Công nghiệp (UNETI)</strong>.</p>
+          <h4>Văn bản quy chế trích dẫn</h4>
+          <p>Các quyết định và thông tư được tham chiếu (QĐ 832, QĐ 848/2023, QĐ 863/2025, TT08/2021) thuộc quyền ban hành của nhà trường và cơ quan quản lý nhà nước có thẩm quyền. CUNOGPA chỉ tổng hợp công thức phục vụ việc ước tính tham khảo.</p>
+          <h4>Sử dụng lại mã nguồn và giao diện</h4>
+          <p>Vui lòng không sao chép nguyên bản giao diện hoặc mã nguồn cho mục đích thương mại và không gỡ bỏ thông tin nguồn gốc dự án khi chưa có sự đồng ý của tác giả.</p>`
+      },
+      contact: {
+        title: 'Liên hệ',
+        html: `
+          <p>Nếu bạn phát hiện sai lệch công thức tính điểm, có quy chế cập nhật mới, muốn đề xuất tính năng hoặc yêu cầu xóa phản hồi, vui lòng liên hệ:</p>
+          <ul>
+            <li><strong>Email:</strong> <a href="mailto:cunogpa.contact@gmail.com">cunogpa.contact@gmail.com</a></li>
+            <li><strong>Zalo:</strong> <a href="https://zalo.me/0972714563" target="_blank" rel="noopener noreferrer">Nhắn qua Zalo ↗</a></li>
+            <li><strong>Facebook:</strong> <a href="https://www.facebook.com/trbiencuong.0101" target="_blank" rel="noopener noreferrer">Nhắn qua Facebook ↗</a></li>
+            <li><strong>GitHub Issues:</strong> <a href="https://github.com/mayoregfx/xethocbong/issues" target="_blank" rel="noopener noreferrer">Báo lỗi trên GitHub ↗</a></li>
+          </ul>
+          <p>Khi báo sai lệch công thức, chỉ cần gửi ví dụ giả định hoặc ảnh công thức — không gửi MSSV hay bảng điểm cá nhân.</p>`
+      }
+    };
+
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function safeSet(key, value) {
+      try { localStorage.setItem(key, value); } catch {}
+    }
+    function genFeedbackId() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return 'CG-' + code;
+    }
+
+    let selectedRating = 5;
+    const stars = document.querySelectorAll('.cng-star');
+    const ratingLabel = document.getElementById('cngRatingLabel');
+    const starGroup = document.querySelector('.cng-stars');
+    function renderStars(value) {
+      stars.forEach(button => {
+        const rating = Number(button.dataset.value);
+        button.classList.toggle('cng-is-active', rating <= value);
+        button.setAttribute('aria-checked', rating === selectedRating ? 'true' : 'false');
+      });
+      if (ratingLabel) ratingLabel.textContent = RATING_LABELS[value] || '';
+    }
+    stars.forEach(button => {
+      button.addEventListener('mouseenter', () => renderStars(Number(button.dataset.value)));
+      button.addEventListener('click', () => { selectedRating = Number(button.dataset.value); renderStars(selectedRating); });
+    });
+    if (starGroup) starGroup.addEventListener('mouseleave', () => renderStars(selectedRating));
+
+    const textarea = document.getElementById('cngFeedbackText');
+    const counter = document.getElementById('cngFeedbackCount');
+    if (textarea && counter) textarea.addEventListener('input', () => { counter.textContent = `${textarea.value.length}/500`; });
+
+    const form = document.getElementById('cngFeedbackForm');
+    const submitBtn = document.getElementById('cngFeedbackSubmit');
+    const statusEl = document.getElementById('cngFeedbackStatus');
+    if (form && submitBtn && statusEl) form.addEventListener('submit', async event => {
+      event.preventDefault();
+      statusEl.classList.remove('cng-is-error');
+      if (document.getElementById('cngFeedbackHoney')?.value.trim()) return;
+      const lastSent = Number(safeGet(LAST_SENT_KEY) || 0);
+      const waitSec = Math.ceil((lastSent + COOLDOWN_MS - Date.now()) / 1000);
+      if (waitSec > 0) {
+        statusEl.classList.add('cng-is-error');
+        statusEl.textContent = `Bạn vừa gửi đánh giá. Vui lòng thử lại sau ${waitSec} giây.`;
+        return;
+      }
+      const message = textarea ? textarea.value.trim() : '';
+      const feedbackId = genFeedbackId();
+      const payload = {
+        _subject: `[CUNOGPA Feedback] ${selectedRating}/5 sao — ${feedbackId}`,
+        _template: 'table', _captcha: 'false', _honey: '',
+        Ma_phan_hoi: feedbackId,
+        Danh_gia: `${selectedRating}/5 sao (${RATING_LABELS[selectedRating]})`,
+        Noi_dung: message || '(Người dùng không nhập góp ý)',
+        Thoi_gian: new Date().toLocaleString('vi-VN'),
+        Trang: window.location.href
+      };
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang gửi...';
+      statusEl.textContent = '';
+      try {
+        const response = await fetch(FEEDBACK_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !(result.success === true || result.success === 'true')) throw new Error('Gửi thất bại');
+        safeSet(LAST_SENT_KEY, String(Date.now()));
+        statusEl.textContent = `Cảm ơn bạn đã đánh giá! Mã phản hồi: ${feedbackId}`;
+        if (textarea) textarea.value = '';
+        if (counter) counter.textContent = '0/500';
+      } catch {
+        statusEl.classList.add('cng-is-error');
+        statusEl.textContent = 'Chưa gửi được tự động. Vui lòng thử lại sau hoặc liên hệ qua mục Liên hệ.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Gửi đánh giá';
+      }
+    });
+
+    const fbBackdrop = document.getElementById('cngFeedbackModal');
+    const fbOpen = document.getElementById('cngOpenFeedback');
+    const fbClose = document.getElementById('cngFeedbackClose');
+    const backdrop = document.getElementById('cngLegalModal');
+    const modalTitle = document.getElementById('cngModalTitle');
+    const modalBody = document.getElementById('cngModalBody');
+    const modalClose = document.getElementById('cngModalClose');
+    function syncModalScroll() {
+      const opened = fbBackdrop?.classList.contains('cng-is-open') || backdrop?.classList.contains('cng-is-open');
+      document.body.style.overflow = opened ? 'hidden' : '';
+    }
+    function closeFeedbackModal() {
+      if (!fbBackdrop) return;
+      fbBackdrop.classList.remove('cng-is-open');
+      fbBackdrop.setAttribute('aria-hidden', 'true');
+      syncModalScroll();
+    }
+    function openFeedbackModal() {
+      if (!fbBackdrop) return;
+      closeLegalModal();
+      fbBackdrop.classList.add('cng-is-open');
+      fbBackdrop.setAttribute('aria-hidden', 'false');
+      syncModalScroll();
+      fbClose?.focus();
+    }
+    function openLegalModal(key) {
+      const content = LEGAL_CONTENT[key];
+      if (!content || !backdrop || !modalTitle || !modalBody) return;
+      closeFeedbackModal();
+      modalTitle.textContent = content.title;
+      modalBody.innerHTML = content.html;
+      backdrop.classList.add('cng-is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      syncModalScroll();
+      modalClose?.focus();
+      if (key === 'guide') window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function closeLegalModal() {
+      if (!backdrop) return;
+      backdrop.classList.remove('cng-is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      syncModalScroll();
+    }
+    fbOpen?.addEventListener('click', openFeedbackModal);
+    fbClose?.addEventListener('click', closeFeedbackModal);
+    fbBackdrop?.addEventListener('click', event => { if (event.target === fbBackdrop) closeFeedbackModal(); });
+    document.querySelectorAll('[data-cng-modal]').forEach(button => button.addEventListener('click', () => openLegalModal(button.dataset.cngModal)));
+    modalClose?.addEventListener('click', closeLegalModal);
+    backdrop?.addEventListener('click', event => { if (event.target === backdrop) closeLegalModal(); });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (fbBackdrop?.classList.contains('cng-is-open')) closeFeedbackModal();
+      if (backdrop?.classList.contains('cng-is-open')) closeLegalModal();
+    });
   })();
   </script>
 </body>
