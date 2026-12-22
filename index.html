@@ -1102,7 +1102,7 @@
         <p class="cng-fb-rating-label" id="cngRatingLabel">Rất hài lòng</p>
         <textarea id="cngFeedbackText" class="cng-fb-textarea" maxlength="500" placeholder="Bạn muốn CUNOGPA cải thiện điều gì?"></textarea>
         <div class="cng-fb-meta"><span>Góp ý không bắt buộc.</span><span id="cngFeedbackCount">0/500</span></div>
-        <p class="cng-fb-note">Không nhập tên, email, MSSV, điểm số hoặc thông tin cá nhân. Phản hồi sẽ được chuyển qua FormSubmit tới Gmail CUNOGPA. <button type="button" data-cng-modal="privacy">Chính sách quyền riêng tư</button>.</p>
+                 <p class="cng-fb-note">Không nhập tên, email, MSSV, điểm số hoặc thông tin cá nhân. Phản hồi sẽ được chuyển qua Google Apps Script để lưu vào Google Sheets và gửi về Gmail CUNOGPA. <button type="button" data-cng-modal="privacy">Chính sách quyền riêng tư</button>.</p>
         <button type="submit" class="cng-fb-submit" id="cngFeedbackSubmit">Gửi đánh giá</button>
         <p class="cng-fb-status" id="cngFeedbackStatus" role="status" aria-live="polite"></p>
       </form>
@@ -4246,7 +4246,7 @@ api.attach = root => {
     'use strict';
     const RATING_LABELS = { 1: 'Rất chưa hài lòng', 2: 'Chưa hài lòng', 3: 'Bình thường', 4: 'Hài lòng', 5: 'Rất hài lòng' };
     const CONTACT_EMAIL = 'cunogpa.contact@gmail.com';
-    const FEEDBACK_ENDPOINT = "DAN_WEB_APP_URL_VAO_DAY";
+         const FEEDBACK_ENDPOINT = "DAN_LINK_EXEC_VAO_DAY";
     const COOLDOWN_MS = 30 * 1000;
     const LAST_SENT_KEY = 'cng_feedback_last_sent';
     const LEGAL_CONTENT = {
