@@ -1189,6 +1189,86 @@
         animation: none !important;
       }
     }
+
+    /* ===== THÔNG TIN SINH VIÊN (HERO PILL + POPUP ĐẦU VÀO LIQUID GLASS) ===== */
+    .cng-hero-badges { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    @media (max-width: 960px) { .cng-hero-badges { align-items: center; } }
+    .cng-stu-slot { display: inline-flex; max-width: 100%; }
+    .cng-stu-pill {
+      position: relative; isolation: isolate; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+      max-width: 100%; padding: 7px 14px; border-radius: 9999px;
+      border: 1px solid rgba(var(--accent-rgb, 0, 113, 227), .24); background: var(--card-bg, rgba(255,255,255,.56));
+      backdrop-filter: blur(18px) saturate(185%); -webkit-backdrop-filter: blur(18px) saturate(185%);
+      box-shadow: 0 10px 24px -14px rgba(var(--accent-rgb,0,113,227),.35), 0 2px 8px -2px rgba(12,26,58,.08), inset 0 1px .5px var(--rim-top,rgba(255,255,255,.88));
+      color: var(--ink,#0A0F1E); font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.35; letter-spacing: -.005em;
+      text-align: left; cursor: pointer;
+      transition: transform .26s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)), border-color .2s ease, box-shadow .24s ease;
+    }
+    [data-theme="dark"] .cng-stu-pill { border-color: rgba(var(--accent-rgb,75,163,255),.32); color: var(--ink,#F4F7FC); }
+    .cng-stu-pill:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb,0,113,227),.48); box-shadow: 0 14px 28px -14px rgba(var(--accent-rgb,0,113,227),.46), 0 4px 12px -4px rgba(12,26,58,.12), inset 0 1px .5px var(--rim-top,rgba(255,255,255,.92)); }
+    .cng-stu-pill:active { transform: translateY(0) scale(.97); }
+    .cng-stu-pill:focus-visible { outline: 2px solid var(--accent,#0071E3); outline-offset: 2px; }
+    .cng-stu-pill--empty { border-style: dashed; border-color: rgba(var(--accent-rgb,0,113,227),.32); color: var(--ink-2,#3A465E); font-weight: 600; background: var(--sub-bg,rgba(255,255,255,.34)); }
+    [data-theme="dark"] .cng-stu-pill--empty { color: var(--ink-2,#B3C0D8); }
+    .cng-stu-pill.is-pop { animation: cngStuPillIn .44s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)) both; }
+    @keyframes cngStuPillIn { 0%{opacity:0;transform:translateY(10px) scale(.88)} 65%{opacity:1;transform:translateY(-2px) scale(1.03)} 100%{opacity:1;transform:translateY(0) scale(1)} }
+    .cng-stu-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent,#0071E3); box-shadow: 0 0 0 3px rgba(var(--accent-rgb,0,113,227),.16); }
+    .cng-stu-name { font-weight: 700; color: var(--ink,#0A0F1E); }
+    .cng-stu-meta { font-weight: 600; color: var(--ink-2,#3A465E); font-variant-numeric: tabular-nums; }
+    .cng-stu-sep { color: var(--ink-3,#687791); font-weight: 700; user-select: none; }
+    .cng-stu-edit-ico { display: inline-flex; align-items: center; justify-content: center; margin-left: 2px; color: var(--accent,#0071E3); opacity: .78; transition: transform .2s ease, opacity .2s ease; }
+    .cng-stu-pill:hover .cng-stu-edit-ico { opacity: 1; transform: scale(1.1); }
+    .cng-stu-backdrop {
+      position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; visibility: hidden; pointer-events: none; background: rgba(10,16,34,.46);
+      backdrop-filter: blur(0px) saturate(100%); -webkit-backdrop-filter: blur(0px) saturate(100%);
+      transition: opacity .28s var(--ease-apple,cubic-bezier(.16,1,.3,1)), visibility .28s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease;
+    }
+    [data-theme="dark"] .cng-stu-backdrop { background: rgba(2,6,18,.66); }
+    .cng-stu-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; backdrop-filter: blur(12px) saturate(165%); -webkit-backdrop-filter: blur(12px) saturate(165%); }
+    .cng-stu-backdrop.is-closing { opacity: 0; visibility: visible; pointer-events: none; backdrop-filter: blur(0px) saturate(100%); -webkit-backdrop-filter: blur(0px) saturate(100%); }
+    .cng-stu-dialog {
+      position: relative; isolation: isolate; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 24px 24px 22px;
+      border-radius: 26px; background: color-mix(in srgb,var(--card-bg,rgba(255,255,255,.88)) 88%,#fff);
+      backdrop-filter: blur(28px) saturate(195%); -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border: 1px solid var(--rim-b1,rgba(255,255,255,.88));
+      box-shadow: 0 34px 86px -18px rgba(10,18,42,.36), 0 8px 24px -8px rgba(var(--accent-rgb,0,113,227),.22), inset 0 1px .5px var(--rim-top,rgba(255,255,255,.92));
+      color: var(--ink,#0A0F1E); text-align: left; box-sizing: border-box; opacity: 0;
+      transform: translate3d(0,48px,0) scale(.86); transform-origin: center bottom;
+    }
+    [data-theme="dark"] .cng-stu-dialog { background: color-mix(in srgb,var(--card-bg,rgba(18,24,42,.92)) 88%,#0b1120); color: var(--ink,#F4F7FC); }
+    .cng-stu-backdrop.is-open .cng-stu-dialog { opacity: 1; transform: translate3d(0,0,0) scale(1); animation: cngStuJumpIn .46s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)) backwards; }
+    .cng-stu-backdrop.is-closing .cng-stu-dialog { animation: cngStuPopOut .24s var(--ease-exit,cubic-bezier(.4,0,1,1)) both; }
+    @keyframes cngStuJumpIn { 0%{opacity:0;transform:translate3d(0,48px,0) scale(.86)} 56%{opacity:1;transform:translate3d(0,-7px,0) scale(1.018)} 80%{transform:translate3d(0,2px,0) scale(.995)} 100%{opacity:1;transform:translate3d(0,0,0) scale(1)} }
+    @keyframes cngStuPopOut { 0%{opacity:1;transform:translate3d(0,0,0) scale(1)} 26%{opacity:1;transform:translate3d(0,-4px,0) scale(1.015)} 100%{opacity:0;transform:translate3d(0,32px,0) scale(.88)} }
+    .cng-stu-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+    .cng-stu-eyebrow { margin:0 0 4px; font-size:11px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; color:var(--accent,#0071E3); }
+    .cng-stu-title { margin:0; font-size:20px; font-weight:800; letter-spacing:-.025em; line-height:1.25; }
+    .cng-stu-sub { margin:5px 0 0; font-size:13px; line-height:1.45; color:var(--ink-3,#687791); }
+    .cng-stu-close { flex-shrink:0; padding:6px 10px; border-radius:10px; font:inherit; font-size:13.5px; font-weight:600; color:var(--ink-2,#3A465E); background:transparent; cursor:pointer; transition:background-color .18s ease, transform .2s ease; }
+    .cng-stu-close:hover { background:rgba(148,163,184,.18); }
+    .cng-stu-close:active { transform:scale(.92); }
+    .cng-stu-form { display:flex; flex-direction:column; gap:12px; }
+    .cng-stu-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:440px) { .cng-stu-row { grid-template-columns:1fr; } }
+    .cng-stu-field { display:flex; flex-direction:column; gap:5px; }
+    .cng-stu-field label { font-size:12.5px; font-weight:700; color:var(--ink-2,#3A465E); letter-spacing:-.005em; }
+    .cng-stu-field input { width:100%; padding:11px 13px; border-radius:14px; border:1px solid rgba(110,140,195,.28); background:var(--input-bg,rgba(255,255,255,.72)); color:var(--ink,#0A0F1E); font:inherit; font-size:14px; font-weight:500; outline:none; box-sizing:border-box; transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+    [data-theme="dark"] .cng-stu-field input { border-color:rgba(145,180,255,.22); color:var(--ink,#F4F7FC); }
+    .cng-stu-field input::placeholder { color:var(--ink-3,#687791); opacity:.72; font-weight:400; }
+    .cng-stu-field input:focus { border-color:var(--accent,#0071E3); box-shadow:0 0 0 3px rgba(var(--accent-rgb,0,113,227),.18); }
+    .cng-stu-error { margin:0; min-height:16px; font-size:12.5px; font-weight:500; color:var(--bad,#E11D48); }
+    .cng-stu-privacy { margin:-4px 0 2px; font-size:11.8px; line-height:1.45; color:var(--ink-3,#687791); }
+    .cng-stu-actions { display:flex; align-items:center; gap:10px; margin-top:2px; }
+    .cng-stu-btn-primary { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 16px; border:0; border-radius:14px; background:linear-gradient(135deg,var(--accent,#0071E3),color-mix(in srgb,var(--accent,#0071E3) 50%,var(--accent-2,#22B8CF))); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 10px 22px -8px rgba(var(--accent-rgb,0,113,227),.56),inset 0 1px .5px rgba(255,255,255,.5); transition:transform .22s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)),filter .2s ease; }
+    .cng-stu-btn-primary:hover { transform:translateY(-1px); filter:brightness(1.06); }
+    .cng-stu-btn-primary:active { transform:scale(.97); }
+    .cng-stu-btn-ghost { padding:12px 15px; border-radius:14px; border:1px solid rgba(110,140,195,.26); background:var(--sub-bg,rgba(255,255,255,.42)); color:var(--ink-2,#3A465E); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; transition:background-color .18s ease,transform .2s ease; }
+    .cng-stu-btn-ghost:hover { background:rgba(148,163,184,.18); }
+    .cng-stu-btn-ghost:active { transform:scale(.96); }
+    .cng-stu-clear { align-self:center; margin-top:2px; padding:4px 10px; font:inherit; font-size:12.5px; font-weight:600; color:var(--bad,#E11D48); background:none; border:0; cursor:pointer; opacity:.85; }
+    .cng-stu-clear:hover { opacity:1; text-decoration:underline; }
+    @media (prefers-reduced-motion:reduce) { .cng-stu-backdrop,.cng-stu-dialog,.cng-stu-pill,.cng-stu-btn-primary,.cng-stu-btn-ghost { transition:none!important; animation:none!important; } }
   </style>
 </head>
 <body>
@@ -1316,6 +1396,33 @@
       <div class="cng-modal-header"><h3 class="cng-modal-title" id="cngModalTitle"></h3><button type="button" class="cng-modal-close" id="cngModalClose">Đóng</button></div>
       <p class="cng-modal-meta" id="cngModalMeta">CUNOGPA · Nội dung tham khảo</p>
       <div class="cng-modal-body" id="cngModalBody"></div>
+    </div>
+  </div>
+
+  <div class="cng-stu-backdrop" id="cngStudentModal" aria-hidden="true">
+    <div class="cng-stu-dialog" role="dialog" aria-modal="true" aria-labelledby="cngStuTitle">
+      <div class="cng-stu-header">
+        <div>
+          <p class="cng-stu-eyebrow">CUNOGPA / THÔNG TIN SINH VIÊN</p>
+          <h3 class="cng-stu-title" id="cngStuTitle">Chào mừng bạn đến với CUNOGPA</h3>
+          <p class="cng-stu-sub">Nhập để hiển thị ngay dưới thẻ UNETI trên trang chủ. Có thể bỏ qua hoặc sửa bất cứ lúc nào.</p>
+        </div>
+        <button type="button" class="cng-stu-close" id="cngStuCloseBtn" aria-label="Đóng">Đóng</button>
+      </div>
+      <form class="cng-stu-form" id="cngStudentForm" novalidate>
+        <div class="cng-stu-field"><label for="cngStuName">Họ và tên</label><input id="cngStuName" type="text" maxlength="60" placeholder="VD: Nguyễn Văn A" autocomplete="name" /></div>
+        <div class="cng-stu-row">
+          <div class="cng-stu-field"><label for="cngStuId">Mã sinh viên</label><input id="cngStuId" type="text" maxlength="24" placeholder="VD: 24103100001" autocomplete="off" /></div>
+          <div class="cng-stu-field"><label for="cngStuClass">Lớp</label><input id="cngStuClass" type="text" maxlength="30" placeholder="VD: DHTI18A1HN" autocomplete="off" /></div>
+        </div>
+        <p class="cng-stu-error" id="cngStuError" role="alert"></p>
+        <p class="cng-stu-privacy">Chỉ lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>), không gửi về máy chủ.</p>
+        <div class="cng-stu-actions">
+          <button type="button" class="cng-stu-btn-ghost" id="cngStuSkipBtn">Để sau</button>
+          <button type="submit" class="cng-stu-btn-primary"><span>Lưu &amp; vào CUNOGPA</span><span aria-hidden="true">→</span></button>
+        </div>
+        <button type="button" class="cng-stu-clear hidden" id="cngStuClearBtn">Xóa thông tin đã lưu</button>
+      </form>
     </div>
   </div>
 
@@ -3349,7 +3456,10 @@ api.attach = root => {
         <div class="stack-lg">
           <div class="grid-12 perspective-stage" style="align-items:center;padding-top:10px;">
             <div class="col-7 stack-md">
-              <div class="hero-eyebrow"><span aria-hidden="true"></span><span>TRƯỜNG ĐẠI HỌC KINH TẾ - KỸ THUẬT CÔNG NGHIỆP · UNETI</span></div>
+              <div class="cng-hero-badges">
+                <div class="hero-eyebrow"><span aria-hidden="true"></span><span>TRƯỜNG ĐẠI HỌC KINH TẾ - KỸ THUẬT CÔNG NGHIỆP · UNETI</span></div>
+                <div class="cng-stu-slot" id="cngStudentBadgeSlot"></div>
+              </div>
               <h1 class="hero-title hero-title-redesign"><span class="hero-title-main">CHĂM CHÚT GPA</span><span class="hero-title-script"><span>&amp; </span><span class="hero-script-mark">săn học bổng<svg class="hero-underline" viewBox="0 0 320 16" preserveAspectRatio="none" aria-hidden="true"><path d="M7 11 C82 12, 112 4, 160 5 S244 11, 313 5"/></svg></span></span></h1>
               <p class="muted hero-description" style="font-size:16px;line-height:1.6;max-width:530px;">
                 Công cụ hỗ trợ tính điểm và dự phóng học bổng dành riêng cho sinh viên UNETI. Tích hợp thang 9 bậc QĐ 832, Phiếu ĐRL QĐ 848/2023 và xét Học bổng KKHT QĐ 863/2025.
@@ -4658,9 +4768,11 @@ api.attach = root => {
     let legalCloseTimer = null;
 
     function syncBodyScroll() {
+      const studentBackdrop = document.getElementById('cngStudentModal');
       const anyActive =
         (fbBackdrop && (fbBackdrop.classList.contains('is-open') || fbBackdrop.classList.contains('is-closing'))) ||
-        (legalBackdrop && (legalBackdrop.classList.contains('is-open') || legalBackdrop.classList.contains('is-closing')));
+        (legalBackdrop && (legalBackdrop.classList.contains('is-open') || legalBackdrop.classList.contains('is-closing'))) ||
+        (studentBackdrop && (studentBackdrop.classList.contains('is-open') || studentBackdrop.classList.contains('is-closing')));
       document.body.style.overflow = anyActive ? 'hidden' : '';
     }
 
@@ -4734,6 +4846,125 @@ api.attach = root => {
       if (fbBackdrop?.classList.contains('is-open')) closeFeedbackModal();
       if (legalBackdrop?.classList.contains('is-open')) closeLegalModal();
     });
+  })();
+  </script>
+  <script>
+  (() => {
+    'use strict';
+    const PROFILE_KEY = 'cng_student_profile';
+    const SKIPPED_KEY = 'cng_student_skipped';
+    const EXIT_MS = 250;
+    const safeGet = key => { try { return localStorage.getItem(key); } catch { return null; } };
+    const safeSet = (key, val) => { try { localStorage.setItem(key, val); } catch {} };
+    const safeRemove = key => { try { localStorage.removeItem(key); } catch {} };
+
+    function loadProfile() {
+      try {
+        const raw = safeGet(PROFILE_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        const profile = { name: String(obj.name || '').trim(), mssv: String(obj.mssv || '').trim(), className: String(obj.className || '').trim() };
+        return profile.name || profile.mssv || profile.className ? profile : null;
+      } catch { return null; }
+    }
+    function otherModalActive() {
+      return ['cngFeedbackModal', 'cngLegalModal'].some(id => {
+        const el = document.getElementById(id);
+        return el && (el.classList.contains('is-open') || el.classList.contains('is-closing'));
+      });
+    }
+    function initStudentProfile() {
+      const slot = document.getElementById('cngStudentBadgeSlot');
+      const backdrop = document.getElementById('cngStudentModal');
+      const form = document.getElementById('cngStudentForm');
+      const nameInput = document.getElementById('cngStuName');
+      const idInput = document.getElementById('cngStuId');
+      const classInput = document.getElementById('cngStuClass');
+      const errorEl = document.getElementById('cngStuError');
+      const closeBtn = document.getElementById('cngStuCloseBtn');
+      const skipBtn = document.getElementById('cngStuSkipBtn');
+      const clearBtn = document.getElementById('cngStuClearBtn');
+      if (!slot || !backdrop || !form) return;
+      let closeTimer = null;
+      const createSep = () => {
+        const sep = document.createElement('span');
+        sep.className = 'cng-stu-sep'; sep.textContent = '·'; sep.setAttribute('aria-hidden', 'true');
+        return sep;
+      };
+      function renderBadge(animatePop) {
+        const profile = loadProfile();
+        slot.textContent = '';
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = profile ? 'cng-stu-pill' : 'cng-stu-pill cng-stu-pill--empty';
+        if (animatePop) btn.classList.add('is-pop');
+        btn.title = profile ? 'Bấm để sửa thông tin sinh viên' : 'Nhập họ tên, MSSV, lớp';
+        btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-controls', 'cngStudentModal');
+        if (profile) {
+          const dot = document.createElement('span'); dot.className = 'cng-stu-dot'; dot.setAttribute('aria-hidden', 'true'); btn.appendChild(dot);
+          const parts = [];
+          [['name', 'cng-stu-name'], ['mssv', 'cng-stu-meta'], ['className', 'cng-stu-meta']].forEach(([key, cls]) => {
+            if (!profile[key]) return;
+            const span = document.createElement('span'); span.className = cls; span.textContent = profile[key]; parts.push(span);
+          });
+          parts.forEach((node, idx) => { if (idx) btn.appendChild(createSep()); btn.appendChild(node); });
+          const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          icon.setAttribute('width', '13'); icon.setAttribute('height', '13'); icon.setAttribute('viewBox', '0 0 24 24');
+          icon.setAttribute('fill', 'none'); icon.setAttribute('stroke', 'currentColor'); icon.setAttribute('stroke-width', '2.2');
+          icon.setAttribute('stroke-linecap', 'round'); icon.setAttribute('stroke-linejoin', 'round'); icon.setAttribute('aria-hidden', 'true'); icon.classList.add('cng-stu-edit-ico');
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'path'); line.setAttribute('d', 'M12 20h9');
+          const pen = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pen.setAttribute('d', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z');
+          icon.append(line, pen); btn.appendChild(icon);
+        } else {
+          const label = document.createElement('span'); label.textContent = '+ Nhập họ tên · MSSV · Lớp'; btn.appendChild(label);
+        }
+        btn.addEventListener('click', openModal);
+        slot.appendChild(btn);
+      }
+      function openModal() {
+        clearTimeout(closeTimer);
+        const profile = loadProfile();
+        nameInput.value = profile ? profile.name : '';
+        idInput.value = profile ? profile.mssv : '';
+        classInput.value = profile ? profile.className : '';
+        errorEl.textContent = '';
+        clearBtn.classList.toggle('hidden', !profile);
+        backdrop.classList.remove('is-closing'); void backdrop.offsetWidth; backdrop.classList.add('is-open');
+        backdrop.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+        setTimeout(() => nameInput.focus({ preventScroll: true }), 220);
+      }
+      function closeModal(markSkipped) {
+        if (markSkipped && !loadProfile()) safeSet(SKIPPED_KEY, '1');
+        if (!backdrop.classList.contains('is-open')) return;
+        clearTimeout(closeTimer); backdrop.classList.remove('is-open'); backdrop.classList.add('is-closing');
+        backdrop.setAttribute('aria-hidden', 'true');
+        closeTimer = setTimeout(() => {
+          backdrop.classList.remove('is-closing');
+          if (!otherModalActive()) document.body.style.overflow = '';
+        }, EXIT_MS);
+      }
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const name = nameInput.value.trim(), mssv = idInput.value.trim().toUpperCase(), className = classInput.value.trim().toUpperCase();
+        if (!name && !mssv && !className) { errorEl.textContent = 'Bạn hãy nhập ít nhất 1 thông tin hoặc bấm “Để sau” nhé.'; return; }
+        errorEl.textContent = ''; safeSet(PROFILE_KEY, JSON.stringify({ name, mssv, className })); safeRemove(SKIPPED_KEY);
+        renderBadge(true); closeModal(false);
+      });
+      closeBtn.addEventListener('click', () => closeModal(true));
+      skipBtn.addEventListener('click', () => closeModal(true));
+      clearBtn.addEventListener('click', () => {
+        safeRemove(PROFILE_KEY); safeSet(SKIPPED_KEY, '1'); renderBadge(true); closeModal(false);
+      });
+      backdrop.addEventListener('click', event => { if (event.target === backdrop) closeModal(true); });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && backdrop.classList.contains('is-open')) closeModal(true);
+      });
+      renderBadge(false);
+      if (!loadProfile() && !safeGet(SKIPPED_KEY)) {
+        setTimeout(() => { if (!otherModalActive()) openModal(); }, 450);
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStudentProfile);
+    else initStudentProfile();
   })();
   </script>
 </body>
