@@ -4246,7 +4246,7 @@ api.attach = root => {
     'use strict';
     const RATING_LABELS = { 1: 'Rất chưa hài lòng', 2: 'Chưa hài lòng', 3: 'Bình thường', 4: 'Hài lòng', 5: 'Rất hài lòng' };
     const CONTACT_EMAIL = 'cunogpa.contact@gmail.com';
-    const FEEDBACK_ENDPOINT = 'https://formsubmit.co/ajax/cunogpa.contact@gmail.com';
+    const FEEDBACK_ENDPOINT = "DAN_WEB_APP_URL_VAO_DAY";
     const COOLDOWN_MS = 30 * 1000;
     const LAST_SENT_KEY = 'cng_feedback_last_sent';
     const LEGAL_CONTENT = {
@@ -4293,7 +4293,7 @@ api.attach = root => {
           <h4>Phân tích và cookie</h4>
           <p>CUNOGPA hiện không gắn Google Analytics (GA4), không sử dụng quảng cáo cá nhân hóa, không mua bán dữ liệu và không yêu cầu đăng nhập. Nền tảng lưu trữ có thể có cookie/kỹ thuật cần thiết để vận hành trang.</p>
           <h4>Đánh giá và góp ý</h4>
-          <p>Khi bạn gửi đánh giá, số sao, nội dung góp ý (nếu có), mã phản hồi và thời điểm gửi được chuyển qua dịch vụ trung gian FormSubmit (<code>formsubmit.co</code>) tới <a href="mailto:cunogpa.contact@gmail.com">cunogpa.contact@gmail.com</a>. Không nhập họ tên, MSSV, điểm số hoặc thông tin cá nhân vào ô góp ý.</p>
+          <p>Khi bạn bấm “Gửi đánh giá”, hệ thống chỉ gửi số sao, nội dung góp ý (không bắt buộc), mã phản hồi ngẫu nhiên, thời điểm gửi và đường dẫn trang thông qua Google Apps Script để lưu vào bảng tính nội bộ (Google Sheets) và gửi thông báo về Gmail <code>${CONTACT_EMAIL}</code>. Biểu mẫu không yêu cầu họ tên, email hay MSSV — vui lòng <strong>không nhập thông tin cá nhân hoặc bảng điểm thật</strong> vào ô góp ý.</p>
           <h4>Dịch vụ bên thứ ba và quyền của bạn</h4>
           <p>Website được lưu trữ trên Vercel. Nền tảng lưu trữ có thể tự động xử lý các dữ liệu kỹ thuật cơ bản (như địa chỉ IP, thông tin trình duyệt, nhật ký truy cập) để đảm bảo vận hành và bảo mật.</p>
           <p>Bạn có thể yêu cầu tra cứu hoặc xóa phản hồi đã gửi bằng cách gửi mã phản hồi tới <a href="mailto:cunogpa.contact@gmail.com">cunogpa.contact@gmail.com</a>.</p>
@@ -4358,54 +4358,90 @@ api.attach = root => {
     const counter = document.getElementById('cngFeedbackCount');
     if (textarea && counter) textarea.addEventListener('input', () => { counter.textContent = `${textarea.value.length}/500`; });
 
-    const form = document.getElementById('cngFeedbackForm');
-    const submitBtn = document.getElementById('cngFeedbackSubmit');
-    const statusEl = document.getElementById('cngFeedbackStatus');
-    if (form && submitBtn && statusEl) form.addEventListener('submit', async event => {
-      event.preventDefault();
-      statusEl.classList.remove('cng-is-error');
-      if (document.getElementById('cngFeedbackHoney')?.value.trim()) return;
-      const lastSent = Number(safeGet(LAST_SENT_KEY) || 0);
-      const waitSec = Math.ceil((lastSent + COOLDOWN_MS - Date.now()) / 1000);
-      if (waitSec > 0) {
-        statusEl.classList.add('cng-is-error');
-        statusEl.textContent = `Bạn vừa gửi đánh giá. Vui lòng thử lại sau ${waitSec} giây.`;
-        return;
-      }
-      const message = textarea ? textarea.value.trim() : '';
-      const feedbackId = genFeedbackId();
-      const payload = {
-        _subject: `[CUNOGPA Feedback] ${selectedRating}/5 sao — ${feedbackId}`,
-        _template: 'table', _captcha: 'false', _honey: '',
-        Ma_phan_hoi: feedbackId,
-        Danh_gia: `${selectedRating}/5 sao (${RATING_LABELS[selectedRating]})`,
-        Noi_dung: message || '(Người dùng không nhập góp ý)',
-        Thoi_gian: new Date().toLocaleString('vi-VN'),
-        Trang: window.location.href
-      };
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Đang gửi...';
-      statusEl.textContent = '';
-      try {
-        const response = await fetch(FEEDBACK_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !(result.success === true || result.success === 'true')) throw new Error('Gửi thất bại');
-        safeSet(LAST_SENT_KEY, String(Date.now()));
-        statusEl.textContent = `Cảm ơn bạn đã đánh giá! Mã phản hồi: ${feedbackId}`;
-        if (textarea) textarea.value = '';
-        if (counter) counter.textContent = '0/500';
-      } catch {
-        statusEl.classList.add('cng-is-error');
-        statusEl.textContent = 'Chưa gửi được tự động. Vui lòng thử lại sau hoặc liên hệ qua mục Liên hệ.';
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Gửi đánh giá';
-      }
-    });
+    const form = document.getElementById("cngFeedbackForm");
+    const submitBtn = document.getElementById("cngFeedbackSubmit");
+    const statusEl = document.getElementById("cngFeedbackStatus");
+    const honeyInput = document.getElementById("cngFeedbackHoney");
+
+    if (form && submitBtn && statusEl) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (honeyInput && honeyInput.value.trim() !== "") return;
+
+        if (!FEEDBACK_ENDPOINT || FEEDBACK_ENDPOINT.includes("DAN_WEB_APP_URL")) {
+          statusEl.classList.add("cng-is-error");
+          statusEl.textContent = "Chưa gắn URL Google Apps Script vào FEEDBACK_ENDPOINT.";
+          return;
+        }
+
+        const lastSent = Number(safeGet(LAST_SENT_KEY) || 0);
+        const waitSec = Math.ceil((lastSent + COOLDOWN_MS - Date.now()) / 1000);
+        if (waitSec > 0) {
+          statusEl.classList.add("cng-is-error");
+          statusEl.textContent = `Bạn vừa gửi đánh giá. Vui lòng thử lại sau ${waitSec} giây.`;
+          return;
+        }
+
+        const message = textarea ? textarea.value.trim() : "";
+        const feedbackId = genFeedbackId();
+        const payload = {
+          honey: "",
+          feedbackId,
+          rating: selectedRating,
+          ratingLabel: RATING_LABELS[selectedRating] || "",
+          message,
+          createdAt: new Date().toISOString(),
+          page: window.location.href
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang gửi...";
+        statusEl.classList.remove("cng-is-error");
+        statusEl.textContent = "";
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+          // text/plain là CORS simple request, tránh preflight OPTIONS với Apps Script.
+          const res = await fetch(FEEDBACK_ENDPOINT, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+
+          const raw = await res.text();
+          let data = {};
+          try {
+            data = JSON.parse(raw);
+          } catch (parseErr) {
+            console.error("CUNOGPA Feedback non-JSON response:", res.status, raw);
+            throw new Error(`Phản hồi không hợp lệ (HTTP ${res.status})`);
+          }
+
+          if (!res.ok || data.ok !== true) {
+            console.error("CUNOGPA Feedback error:", res.status, data);
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+
+          safeSet(LAST_SENT_KEY, String(Date.now()));
+          statusEl.textContent = `Cảm ơn bạn đã đánh giá! Mã phản hồi: ${data.feedbackId || feedbackId}`;
+          if (textarea) textarea.value = "";
+          if (counter) counter.textContent = "0/500";
+        } catch (err) {
+          console.error("CUNOGPA Feedback exception:", err);
+          const fallbackSubject = encodeURIComponent(`[CUNOGPA Feedback] ${selectedRating}/5 sao`);
+          const fallbackBody = encodeURIComponent(`Đánh giá: ${selectedRating}/5 sao\nGóp ý: ${message || "(Trống)"}`);
+          const reason = err.name === "AbortError" ? "Máy chủ phản hồi quá chậm" : (err.message || "Chưa gửi được tự động");
+          statusEl.classList.add("cng-is-error");
+          statusEl.innerHTML = `${reason}. Bạn thử lại hoặc <a href="mailto:${CONTACT_EMAIL}?subject=${fallbackSubject}&body=${fallbackBody}">gửi qua Gmail tại đây</a>.`;
+        } finally {
+          clearTimeout(timer);
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Gửi đánh giá";
+        }
+      });
+    }
 
     const fbBackdrop = document.getElementById('cngFeedbackModal');
     const fbOpen = document.getElementById('cngOpenFeedback');
