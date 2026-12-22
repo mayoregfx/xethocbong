@@ -3,14 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>unetıf — Tính điểm GPA, ĐRL &amp; Học bổng UNETI</title>
+  <title>BIENCUONG — Tính điểm GPA, ĐRL &amp; Học bổng UNETI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@600;700;800&family=Whisper&display=swap" rel="stylesheet" />
   <style>
     /* =====================================================================
        1. DESIGN TOKENS, PALETTES & SPRING PHYSICS
     ===================================================================== */
+    @property --accent {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #0071E3;
+    }
+    @property --accent-2 {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #22B8CF;
+    }
+    @property --orb-1 {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: rgba(0,122,255,.34);
+    }
+    @property --orb-2 {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: rgba(34,211,238,.30);
+    }
+    @property --orb-3 {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: rgba(124,108,255,.24);
+    }
+    @property --orb-4 {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: rgba(255,175,148,.24);
+    }
+    html {
+      transition: --accent 320ms cubic-bezier(0.22, 1, 0.36, 1), --accent-2 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        --orb-1 420ms cubic-bezier(0.22, 1, 0.36, 1), --orb-2 420ms cubic-bezier(0.22, 1, 0.36, 1), --orb-3 420ms cubic-bezier(0.22, 1, 0.36, 1), --orb-4 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     :root {
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
       --font-serif: 'Lora', Georgia, serif;
@@ -73,16 +108,24 @@
       --scrim: rgba(0, 0, 0, 0.58);
     }
 
-    /* 4 Apple Liquid Glass Palettes */
-    [data-palette="sapphire"]     { --accent:#0071E3; --accent-2:#22B8CF; --accent-rgb:0,113,227; --orb-1:rgba(0,122,255,.34); --orb-2:rgba(34,211,238,.30); --orb-3:rgba(124,108,255,.24); --orb-4:rgba(255,175,148,.24); }
-    [data-palette="emerald"]      { --accent:#059669; --accent-2:#06B6D4; --accent-rgb:5,150,105; --orb-1:rgba(16,185,129,.30); --orb-2:rgba(34,211,238,.28); --orb-3:rgba(52,211,153,.24); --orb-4:rgba(99,102,241,.18); }
-    [data-palette="rose-quartz"]  { --accent:#DB2777; --accent-2:#8B5CF6; --accent-rgb:219,39,119; --orb-1:rgba(244,114,182,.32); --orb-2:rgba(167,139,250,.30); --orb-3:rgba(251,146,60,.22); --orb-4:rgba(56,189,248,.22); }
-    [data-palette="obsidian-gold"]{ --accent:#B45309; --accent-2:#D97706; --accent-rgb:180,83,9; --orb-1:rgba(245,158,11,.28); --orb-2:rgba(148,163,184,.28); --orb-3:rgba(217,119,6,.20); --orb-4:rgba(71,85,105,.18); }
+    /* 8 Apple Liquid Glass Palettes */
+    [data-palette="sapphire"]      { --accent:#0071E3; --accent-2:#22B8CF; --accent-rgb:0,113,227; --orb-1:rgba(0,122,255,.34); --orb-2:rgba(34,211,238,.30); --orb-3:rgba(124,108,255,.24); --orb-4:rgba(255,175,148,.24); }
+    [data-palette="emerald"]       { --accent:#059669; --accent-2:#06B6D4; --accent-rgb:5,150,105; --orb-1:rgba(16,185,129,.30); --orb-2:rgba(34,211,238,.28); --orb-3:rgba(52,211,153,.24); --orb-4:rgba(99,102,241,.18); }
+    [data-palette="rose-quartz"]   { --accent:#DB2777; --accent-2:#8B5CF6; --accent-rgb:219,39,119; --orb-1:rgba(244,114,182,.32); --orb-2:rgba(167,139,250,.30); --orb-3:rgba(251,146,60,.22); --orb-4:rgba(56,189,248,.22); }
+    [data-palette="obsidian-gold"] { --accent:#B45309; --accent-2:#D97706; --accent-rgb:180,83,9; --orb-1:rgba(245,158,11,.28); --orb-2:rgba(148,163,184,.28); --orb-3:rgba(217,119,6,.20); --orb-4:rgba(71,85,105,.18); }
+    [data-palette="amethyst"]      { --accent:#7C3AED; --accent-2:#C084FC; --accent-rgb:124,58,237; --orb-1:rgba(139,92,246,.32); --orb-2:rgba(192,132,252,.28); --orb-3:rgba(99,102,241,.24); --orb-4:rgba(236,72,153,.18); }
+    [data-palette="sunset"]        { --accent:#EA580C; --accent-2:#FB7185; --accent-rgb:234,88,12; --orb-1:rgba(249,115,22,.30); --orb-2:rgba(251,113,133,.28); --orb-3:rgba(245,158,11,.22); --orb-4:rgba(168,85,247,.18); }
+    [data-palette="crimson"]       { --accent:#DC2626; --accent-2:#F43F5E; --accent-rgb:220,38,38; --orb-1:rgba(239,68,68,.30); --orb-2:rgba(244,63,94,.26); --orb-3:rgba(190,24,93,.22); --orb-4:rgba(251,146,60,.18); }
+    [data-palette="arctic"]        { --accent:#0891B2; --accent-2:#38BDF8; --accent-rgb:8,145,178; --orb-1:rgba(6,182,212,.30); --orb-2:rgba(56,189,248,.28); --orb-3:rgba(59,130,246,.22); --orb-4:rgba(167,139,250,.18); }
 
     [data-theme="dark"][data-palette="sapphire"]      { --accent:#4BA3FF; --accent-2:#38D9F5; --accent-rgb:75,163,255; --orb-1:rgba(20,110,255,.30); --orb-2:rgba(0,200,255,.22); --orb-3:rgba(100,80,255,.24); --orb-4:rgba(40,90,220,.20); }
     [data-theme="dark"][data-palette="emerald"]       { --accent:#34D399; --accent-2:#22D3EE; --accent-rgb:52,211,153; --orb-1:rgba(16,185,129,.26); --orb-2:rgba(6,182,212,.22); --orb-3:rgba(20,184,166,.20); --orb-4:rgba(99,102,241,.18); }
     [data-theme="dark"][data-palette="rose-quartz"]   { --accent:#F472B6; --accent-2:#C084FC; --accent-rgb:244,114,182; --orb-1:rgba(219,39,119,.26); --orb-2:rgba(147,51,234,.26); --orb-3:rgba(251,113,133,.18); --orb-4:rgba(56,189,248,.18); }
     [data-theme="dark"][data-palette="obsidian-gold"] { --accent:#FBBF24; --accent-2:#F59E0B; --accent-rgb:251,191,36; --orb-1:rgba(217,119,6,.24); --orb-2:rgba(148,163,184,.18); --orb-3:rgba(245,158,11,.16); --orb-4:rgba(30,41,59,.30); }
+    [data-theme="dark"][data-palette="amethyst"]      { --accent:#A78BFA; --accent-2:#D8B4FE; --accent-rgb:167,139,250; --orb-1:rgba(124,58,237,.28); --orb-2:rgba(192,132,252,.24); --orb-3:rgba(99,102,241,.20); --orb-4:rgba(236,72,153,.16); }
+    [data-theme="dark"][data-palette="sunset"]        { --accent:#FB923C; --accent-2:#FDA4AF; --accent-rgb:251,146,60; --orb-1:rgba(234,88,12,.26); --orb-2:rgba(251,113,133,.22); --orb-3:rgba(245,158,11,.18); --orb-4:rgba(168,85,247,.15); }
+    [data-theme="dark"][data-palette="crimson"]       { --accent:#F87171; --accent-2:#FB7185; --accent-rgb:248,113,113; --orb-1:rgba(220,38,38,.26); --orb-2:rgba(244,63,94,.22); --orb-3:rgba(190,24,93,.18); --orb-4:rgba(251,146,60,.14); }
+    [data-theme="dark"][data-palette="arctic"]        { --accent:#22D3EE; --accent-2:#7DD3FC; --accent-rgb:34,211,238; --orb-1:rgba(8,145,178,.26); --orb-2:rgba(56,189,248,.24); --orb-3:rgba(59,130,246,.18); --orb-4:rgba(167,139,250,.15); }
 
     /* =====================================================================
        2. RESET & BASE
@@ -231,6 +274,19 @@
     }
     .hero-3d-card .pop-z-1 { transform: translateZ(18px); }
     .hero-3d-card .pop-z-2 { transform: translateZ(34px); }
+    /* Tránh sọc/giật khi GPU ghép backdrop-filter với WebGL trên thẻ hero. */
+    .hero-3d-card {
+      animation: none !important;
+      translate: none !important;
+      transform: none !important;
+      transform-style: flat;
+      will-change: auto;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .hero-3d-card .pop-z-1,
+    .hero-3d-card .pop-z-2 { transform: none; }
+    .hero-3d-card > .fx-dew { display: none; }
     .float-a { animation: floatA 6.4s ease-in-out infinite; }
     .float-b { animation: floatB 7.6s ease-in-out infinite; }
     .float-c { animation: floatC 7.0s ease-in-out infinite; }
@@ -358,9 +414,72 @@
     ===================================================================== */
     .top-header {
       position: sticky; top: 0; z-index: 40; padding: 12px 16px 8px;
-      transition: padding 0.25s var(--ease-apple);
+      background: rgba(243, 246, 252, 0.76);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      transition: padding 0.25s var(--ease-apple), background 0.24s ease;
     }
+    [data-theme="dark"] .top-header { background: rgba(5, 8, 17, 0.78); }
     .top-header.is-scrolled { padding: 7px 16px 6px; }
+    .main-wrap { padding-top: 22px; }
+    @media (min-width: 860px) { .main-wrap { padding-top: 26px; } }
+
+    /* Hero typography: clean sans headline paired with a handwritten second line. */
+    .hero-eyebrow {
+      display: inline-flex; align-self: flex-start; align-items: center; gap: 7px;
+      max-width: 100%; min-width: 0; margin-bottom: 14px; padding: 6px 13px;
+      border: 1px solid rgba(var(--accent-rgb), calc(0.24 + var(--glass-clarity) * 0.2)); border-radius: 999px;
+      background: linear-gradient(135deg,
+        rgba(var(--accent-rgb), calc(0.08 + var(--glass-clarity) * 0.12)),
+        rgba(var(--accent-rgb), calc(0.04 + var(--glass-clarity) * 0.08)));
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), calc(0.08 + var(--glass-clarity) * 0.1)), inset 0 1px 0 rgba(255,255,255,0.72);
+      color: var(--accent); font-size: clamp(9.5px, 2.3vw, 11px); font-weight: 700;
+      letter-spacing: 0.06em; line-height: 1.3; text-transform: uppercase;
+    }
+    .hero-eyebrow > span:first-child {
+      width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%;
+      background: #0ea5e9; box-shadow: 0 0 8px rgba(14,165,233,0.7);
+    }
+    .hero-eyebrow > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+    [data-theme="dark"] .hero-eyebrow {
+      background: linear-gradient(135deg,
+        rgba(var(--accent-rgb), calc(0.12 + var(--glass-clarity) * 0.16)),
+        rgba(var(--accent-rgb), calc(0.07 + var(--glass-clarity) * 0.1)));
+      border-color: rgba(var(--accent-rgb), calc(0.3 + var(--glass-clarity) * 0.22));
+      color: var(--accent); box-shadow: 0 4px 16px rgba(var(--accent-rgb), calc(0.1 + var(--glass-clarity) * 0.14));
+    }
+    .hero-title-redesign { overflow: visible; font-family: 'Plus Jakarta Sans', var(--font-sans); }
+    .hero-title-main, .hero-title-script { display: block; overflow: visible; }
+    .hero-title-redesign .fx-word { padding-bottom: 0; margin-bottom: 0; }
+    .hero-title-main {
+      font-family: 'Plus Jakarta Sans', var(--font-sans);
+      font-size: clamp(2.4rem, 5.8vw, 4.4rem); font-weight: 800;
+      line-height: 1.04; letter-spacing: -0.04em; white-space: nowrap;
+    }
+    .hero-title-script {
+      position: relative; width: max-content; max-width: 100%;
+      margin-top: -0.08em; padding: 0 0.06em 0.22em 0.02em;
+      font-family: 'Whisper', 'Corinthia', 'Dancing Script', cursive;
+      font-size: clamp(2.9rem, 6.8vw, 5.2rem); font-weight: 400;
+      line-height: 0.96; letter-spacing: 0; white-space: nowrap;
+    }
+    .hero-title-script .fx-word { font-family: inherit; }
+    .hero-script-mark { position: relative; display: inline-block; isolation: isolate; padding-bottom: 0.12em; }
+    .hero-underline { position: absolute; left: 0; bottom: -5px; z-index: -1; width: 100%; height: 13px; overflow: visible; pointer-events: none; }
+    .hero-underline path { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; transition: stroke 240ms ease; }
+    .hero-description { margin-top: 18px; }
+    .hero-action-arrow {
+      width: 34px; height: 34px; border-radius: 50%; display: inline-flex;
+      align-items: center; justify-content: center; flex: none;
+      color: var(--accent); background: #fff; font-size: 20px; line-height: 1;
+    }
+    .hero-start-btn { gap: 12px; padding: 6px 8px 6px 21px; border-radius: 999px; }
+    @media (max-width: 520px) {
+      .hero-title-main { font-size: clamp(2.15rem, 10vw, 3.15rem); white-space: normal; }
+      .hero-title-script { font-size: clamp(2.75rem, 12vw, 3.8rem); }
+      .hero-description { margin-top: 16px; }
+    }
     .header-inner { max-width: 1140px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; font-weight: 800; font-size: 18px; letter-spacing: -0.04em; }
     .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 10px rgba(var(--accent-rgb),0.7); }
@@ -440,6 +559,19 @@
       opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
     }
     .overlay.is-open { opacity: 1; pointer-events: auto; }
+    #overlay-root.palette-preview::before {
+      content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(circle at var(--drop-x, 50%) var(--drop-y, 50%),
+        rgba(var(--accent-rgb), 0.34) 0, rgba(var(--accent-rgb), 0.18) 18%, transparent 68%);
+      clip-path: circle(0 at var(--drop-x, 50%) var(--drop-y, 50%));
+      animation: paletteDrop 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #overlay-root.palette-preview .glass-modal { z-index: 1; }
+    @keyframes paletteDrop {
+      0% { clip-path: circle(0 at var(--drop-x, 50%) var(--drop-y, 50%)); opacity: 0.9; }
+      72% { opacity: 0.48; }
+      100% { clip-path: circle(150vmax at var(--drop-x, 50%) var(--drop-y, 50%)); opacity: 0; }
+    }
     .overlay .glass-modal { opacity: 0; transform: scale(0.92) translate3d(0, 18px, 0); }
     .overlay.is-open .glass-modal { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
     .modal-body { width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; padding: 24px; }
@@ -570,8 +702,42 @@
     .bar-fill { height: 100%; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.35s var(--ease-apple), background 0.25s ease; }
     .chk { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
 
-    .site-footer { max-width: 1140px; margin: 0 auto; padding: 0 20px 108px; font-size: 12px; color: var(--ink-3); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    @media (min-width: 860px) { .site-footer { padding-bottom: 36px; } }
+    .site-footer { max-width: 1140px; margin: 0 auto; padding: 0 20px 140px; font-size: 12px; color: var(--ink-3); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    @media (min-width: 860px) { .site-footer { padding-bottom: 44px; } }
+    .contact-cards {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+      width: 100%; max-width: 360px; margin: 6px auto 0;
+    }
+    .contact-heading {
+      grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin: 0 0 2px; color: var(--ink-2); font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.16em; opacity: 0.55; text-transform: uppercase;
+    }
+    .contact-heading::before, .contact-heading::after {
+      content: ""; width: 28px; height: 1px; background: currentColor; opacity: 0.55;
+    }
+    .contact-card {
+      min-width: 0; height: 45px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      color: var(--accent); text-decoration: none; white-space: nowrap;
+      background: color-mix(in srgb, var(--card-bg) 82%, var(--accent) 18%);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--rim-b1)); border-radius: 14px;
+      box-shadow: 0 5px 14px rgba(var(--accent-rgb), 0.08), inset 0 1px 0 var(--rim-top);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.22s var(--ease-apple), color 0.22s ease, background 0.22s ease,
+        border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .contact-card:hover {
+      color: var(--accent); transform: translateY(-1px);
+      background: color-mix(in srgb, var(--card-bg) 68%, var(--accent) 32%);
+      border-color: color-mix(in srgb, var(--accent) 58%, var(--rim-b1));
+      box-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.16), inset 0 1px 0 var(--rim-top);
+    }
+    .contact-card:active { transform: translateY(0) scale(0.98); }
+    .contact-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; }
+    .contact-card:first-of-type .contact-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .contact-arrow { opacity: 0.55; font-size: 12px; line-height: 1; transition: transform 0.22s var(--ease-apple), opacity 0.22s ease; }
+    .contact-card:hover .contact-arrow { opacity: 0.9; transform: translate(2px, -2px); }
+    @media (max-width: 339px) { .contact-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } } 
 
     body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
       animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
@@ -688,6 +854,44 @@
     [data-theme="dark"] { --ok: #34D399; --ok-rgb: 52, 211, 153; --warn: #FBBF24; --warn-rgb: 251, 191, 36; --bad: #FB7185; --bad-rgb: 251, 113, 133; }
 
     @media (prefers-reduced-motion: reduce) { .fx-dew .run { animation: none; opacity: 1; } }
+
+    /* Semester manager: contained controls and predictable mobile wrapping. */
+    .semester-toolbar, .semester-controls, .semester-heading, .semester-kpi { min-width: 0; }
+    .semester-toolbar { align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .semester-controls { flex: 1 1 480px; justify-content: flex-end; }
+    .semester-controls select { min-width: 0; max-width: 100%; }
+    #sem-sel { flex: 1 1 180px; }
+    #sem-yl { flex: 1 1 150px; }
+    #sem-yl:disabled { opacity: 0.72; cursor: not-allowed; }
+    .semester-kpi { overflow-wrap: anywhere; }
+    .semester-kpi .tabular { min-width: 0; font-size: clamp(22px, 5vw, 30px) !important; }
+    #sm-warn-t { overflow-wrap: anywhere; line-height: 1.4; }
+    .semester-modal select.in {
+      color-scheme: light dark; appearance: none; -webkit-appearance: none;
+      padding-right: 38px;
+      background-color: var(--input-bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23687791' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 13px center;
+    }
+    .semester-modal select.in option { color: #172033; background: #fff; }
+    @media (max-width: 600px) {
+      .semester-heading { flex: 1 1 100%; }
+      .semester-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; justify-content: stretch; }
+      .semester-controls select { width: 100%; }
+      .semester-controls .btn { min-width: 0; padding-inline: 10px; white-space: normal; }
+    }
+    @media (max-width: 380px) { .semester-kpis { grid-template-columns: minmax(0, 1fr); } }
+    .semester-toolbar, .semester-kpis, .semester-kpi, .semester-controls, #sem-sel, #sem-yl { box-sizing: border-box; min-width: 0; }
+    .semester-kpi { overflow: hidden; line-height: 1.4; }
+    .semester-kpi > div { min-width: 0; overflow-wrap: anywhere; }
+    .semester-kpi .badge { max-width: 100%; white-space: normal; line-height: 1.35; }
+    .semester-controls { align-items: center; }
+    .semester-controls select { line-height: 1.35; text-overflow: ellipsis; }
+    .semester-modal select.in { min-height: 42px; line-height: 1.35; }
+    .semester-modal select.in option { min-height: 1.5em; }
+    @media (max-width: 520px) {
+      .hero-eyebrow { max-width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -716,8 +920,8 @@
   <header id="top-header" class="top-header">
     <div class="header-inner">
       <div class="row" style="gap:8px;">
-        <button type="button" data-go="home" class="glass-nav brand-pill" aria-label="Trang chủ unetıf">
-          <span>unetıf</span><span class="brand-dot"></span>
+        <button type="button" data-go="home" class="glass-nav brand-pill" aria-label="Trang chủ BIENCUONG">
+          <span>BIENCUONG</span><span class="brand-dot"></span>
         </button>
         <button type="button" data-go="sem" id="top-sem-pill" class="glass-nav btn-sm muted" style="display:none;font-size:12px;font-weight:600;padding:6px 12px;"></button>
       </div>
@@ -751,8 +955,17 @@
   </main>
 
   <footer class="site-footer">
-    <div><strong style="color:var(--ink);">unetıf</strong> · Công cụ độc lập hỗ trợ sinh viên UNETI · Dữ liệu lưu cục bộ trên trình duyệt</div>
+    <div><strong style="color:var(--ink);">BIENCUONG</strong> · Công cụ độc lập hỗ trợ sinh viên UNETI · Dữ liệu lưu cục bộ trên trình duyệt</div>
     <div>QĐ 832 · QĐ 848/2023 · QĐ 863/2025 · TT08/2021</div>
+    <div class="contact-cards" aria-label="Liên hệ">
+      <div class="contact-heading"><span>LIÊN HỆ</span></div>
+      <a class="contact-card" href="https://zalo.me/0972714563" target="_blank" rel="noopener noreferrer" aria-label="Liên hệ qua Zalo">
+        <span class="contact-title">Zalo</span><span class="contact-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="contact-card" href="https://www.facebook.com/trbiencuong.0101" target="_blank" rel="noopener noreferrer" aria-label="Liên hệ qua Facebook">
+        <span class="contact-title">Facebook</span><span class="contact-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
   </footer>
 
   <!-- Mobile Bottom Pill Dock -->
@@ -1244,7 +1457,7 @@
       $$('.fx-wait').forEach(e => e.classList.remove('fx-wait'));
       if (cfg.level === 'off' || calm() || !panel.animate) return;
       const items = $$('.glass-card, .course-row, .stack-md > .between:first-child, .stack-md > div:first-child:not(.between):not(.glass-card), .stack-sm > .between:first-child, .hero-title ~ *', panel)
-        .filter(e => !(e.closest('.glass-card') && !e.matches('.glass-card, .course-row')) && !e.parentElement.closest('.hero-title'));
+        .filter(e => !(e.closest('.glass-card') && !e.matches('.glass-card, .course-row')) && !e.parentElement.closest('.hero-title') && !e.classList.contains('hero-3d-card'));
       items.forEach(e => e.classList.add('fx-wait'));
       let k = 0, reset = 0;
       io = new IntersectionObserver(list => {
@@ -1346,7 +1559,7 @@
       document.addEventListener('visibilitychange', kick);
       mq.addEventListener && mq.addEventListener('change', kick);
     }
-    const HUES = { sapphire: -42, emerald: -105, 'rose-quartz': 62, 'obsidian-gold': 132 };
+    const HUES = { sapphire: -42, emerald: -105, 'rose-quartz': 62, 'obsidian-gold': 132, amethyst: 78, sunset: 28, crimson: 8, arctic: -72 };
     function apply(s, dark) {
       const lv = cfg.level;
       cfg.level = s.fxLevel || 'full'; cfg.reduce = !!s.reduceMotion; cfg.dark = dark;
@@ -1787,7 +2000,7 @@ const C = {
   glowR:  1.30,      // outer-glow radius
   glowIn: 0.30,      // how much bloom is allowed back inside the pill
   occl:   0.62,      // how much the drop shadow eats the bloom beneath it
-  soften: 0.24,      // blur on the metal, in button heights — the "molten" knob
+  soften: 0.24,      // blur on the metal, in button heights — the "molten" *****
   punch:  1.50       // contrast curve on the softened metal; 1 = off
 };
 
@@ -2173,61 +2386,93 @@ api.attach = root => {
     const MIN_TARGETS = ['D', 'D+', 'C', 'C+', 'B', 'B+', 'A'];
     const RANK_LABELS = ['Kém', 'Yếu', 'Trung bình', 'Khá', 'Tốt', 'Xuất sắc'];
 
-    const DRL_PLUS = [
-      { id: 'bi', title: 'B.I · Ý thức học tập & NCKH', open: true, items: [
-        { id: 'p1_effort', label: 'Vượt khó / tiến bộ trong học tập', pts: 2 },
-        { id: 'p1_nckh', label: 'CLB học thuật / NCKH / khởi nghiệp', pts: 2 },
-        { id: 'p1_other', label: 'Thành tích học tập khác', pts: 2 },
+    const DRL_DEFAULT_SCORE = 65;
+    const DRL_AUTO_STUDY_TIER = {
+      id: 'B_I_1', no: '1', label: 'Đạt kết quả học tập từ 7,0 trở lên (theo thang điểm 10):',
+      tiers: [
+        { minExclusive: 9.0, label: 'Đạt điểm trung bình học tập trên 9,0', points: 5 },
+        { minInclusive: 8.0, label: 'Đạt điểm trung bình học tập từ 8,0 đến 9,0', points: 3 },
+        { minInclusive: 7.0, label: 'Đạt điểm trung bình học tập từ 7,0 đến 8,0', points: 2 }
+      ]
+    };
+    const DRL_BONUS_GROUPS = [
+      { id:'B_I', title:'I. Điểm cộng về ý thức tham gia học tập', items:[
+        {id:'b_i_2',no:'2',label:'Có tinh thần cố gắng vượt khó, vươn lên trong học tập',points:2},
+        {id:'b_i_3',no:'3',label:'Tham gia các CLB học thuật, hoạt động NCKH, các cuộc thi khởi nghiệp sáng tạo; thi học sinh giỏi;… do Nhà trường tổ chức hoặc được cử tham gia',points:2},
+        {id:'b_i_4',no:'4',label:'Có thành tích khác',points:2,hasNote:true}
       ]},
-      { id: 'bii', title: 'B.II · Chấp hành nội quy, quy chế', items: [
-        { id: 'p2_mxh', label: 'Hành động tích cực trên MXH về Trường', pts: 5 },
-        { id: 'p2_ld', label: 'Lao động công ích, giữ gìn ANTT', pts: 3 },
-        { id: 'p2_ht', label: 'Thực tập / hội thảo / kỹ năng mềm', pts: 2 },
+      { id:'B_II', title:'II. Điểm cộng về ý thức chấp hành nội quy, quy chế, quy định trong nhà trường', items:[
+        {id:'b_ii_5',no:'5',label:'Có các hành động tích cực trên các trang mạng xã hội phù hợp với chủ trương của Nhà trường, Nhà nước được tập thể ghi nhận',points:5},
+        {id:'b_ii_6',no:'6',label:'Tham gia tích cực các hoạt động lao động công ích, giữ gìn an ninh trật tự góp phần xây dựng cho sự phát triển của Nhà trường',points:3},
+        {id:'b_ii_7',no:'7',label:'Tham gia thực tập tăng cường năng lực nghề nghiệp tại các doanh nghiệp; các buổi hội thảo, khóa đào tạo kỹ năng mềm về hướng nghiệp, tư vấn giới thiệu việc làm,..',points:2},
+        {id:'b_ii_8',no:'8',label:'Tham gia hoạt động khác',points:2,hasNote:true}
       ]},
-      { id: 'biii', title: 'B.III · Chính trị, XH, văn nghệ, thể thao', items: [
-        { id: 'p3_dang', label: 'Nhận thức Đảng / Đoàn viên ưu tú', pts: 3 },
-        { id: 'p3_vh', label: 'Văn hóa, văn nghệ, thể thao', pts: 3 },
-        { id: 'p3_tn', label: 'Tình nguyện, hiến máu nhân đạo', pts: 3 },
-        { id: 'p3_clb', label: 'Tham gia CLB Đoàn – Hội', pts: 2 },
+      { id:'B_III', title:'III. Điểm cộng về ý thức tham gia các hoạt động chính trị, xã hội, văn hóa, văn nghệ, thể thao, phòng chống tội phạm và các tệ nạn xã hội', items:[
+        {id:'b_iii_9',no:'9',label:'Được tham dự lớp học nhận thức về Đảng, được kết nạp Đảng, là Đảng viên hoàn thành tốt nhiệm vụ, Đoàn viên, Hội viên ưu tú,…',points:3},
+        {id:'b_iii_10',no:'10',label:'Tham gia tích cực các hoạt động chính trị, xã hội, văn hóa, văn nghệ, thể thao của Nhà trường, khoa, lớp phát động và tổ chức',points:3},
+        {id:'b_iii_11',no:'11',label:'Tham gia các hoạt động tình nguyện, hiến máu nhân đạo, công tác xã hội; tham gia tuyên truyền, phòng chống tội phạm và các tệ nạn xã hội',points:3},
+        {id:'b_iii_12',no:'12',label:'Tham gia hoạt động trong các CLB do Đoàn thanh niên, Hội sinh viên tổ chức',points:2},
+        {id:'b_iii_13',no:'13',label:'Tham gia hoạt động khác',points:2,hasNote:true}
       ]},
-      { id: 'biv', title: 'B.IV · Ý thức công dân & cộng đồng', items: [
-        { id: 'p4_tt', label: 'Tuyên truyền chủ trương / pháp luật', pts: 3 },
-        { id: 'p4_antt', label: 'Giữ gìn ANTT / tìm hiểu pháp luật', pts: 2 },
+      { id:'B_IV', title:'IV. Điểm cộng về ý thức công dân trong quan hệ cộng đồng', items:[
+        {id:'b_iv_14',no:'14',label:'Tích cực tham gia tuyên truyền các chủ trương, đường lối, chính sách của Đảng và pháp luật của Nhà nước',points:3},
+        {id:'b_iv_15',no:'15',label:'Tích cực tham gia các hoạt động giữ gìn an ninh trật tự, an toàn xã hội, các hoạt động tìm hiểu pháp luật',points:2},
+        {id:'b_iv_16',no:'16',label:'Có thành tích khác',points:2,hasNote:true}
       ]},
-      { id: 'bv', title: 'B.V · Cán bộ lớp & khen thưởng đặc biệt', items: [
-        { id: 'p5_top', label: 'Lớp trưởng / Bí thư / CN CLB', pts: 5 },
-        { id: 'p5_mid', label: 'Lớp phó / Phó bí thư / Phó CN', pts: 3 },
-        { id: 'p5_sub', label: 'Tổ trưởng / UV BCH', pts: 2 },
-        { id: 'p5_kt', label: 'Được khen thưởng / đạt giải', pts: 3 },
-      ]},
+      { id:'B_V', title:'V. Điểm cộng về ý thức và kết quả khi tham gia công tác cán bộ lớp, các đoàn thể, tổ chức trong Nhà trường hoặc sinh viên đạt được thành tích đặc biệt trong học tập, rèn luyện', items:[
+        {id:'b_v_17',no:'17',label:'Lớp trưởng, Bí thư chi đoàn, Chi hội trưởng HSV, UV BCH ĐTN, UV BCH HSV Nhà trường, Chủ nhiệm các câu lạc bộ, tổ đội trong Nhà trường hoàn thành nhiệm vụ',points:5},
+        {id:'b_v_18',no:'18',label:'Lớp phó, Phó bí thư chi đoàn, Chi hội phó HSV, Phó chủ nhiệm các câu lạc bộ, tổ đội trong Nhà trường hoàn thành nhiệm vụ',points:3},
+        {id:'b_v_19',no:'19',label:'Tổ trưởng, cán sự bộ môn, ủy viên BCH chi đoàn hoàn thành nhiệm vụ',points:2},
+        {id:'b_v_20',no:'20',label:'Được khen thưởng hoặc đạt giải trong học tập và các hoạt động phong trào',points:3},
+        {id:'b_v_21',no:'21',label:'Có thành tích khác',points:2,hasNote:true}
+      ]}
     ];
-    const DRL_MINUS = [
-      { id: 'ci', title: 'C.I · Vi phạm học tập', items: [
-        { id: 'm1_qc', label: 'Vi phạm quy chế thi', pts: 4 },
-        { id: 'm1_tl', label: 'Thi lại môn (F / F+)', pts: 2 },
-        { id: 'm1_nghi', label: 'Nghỉ học không phép', pts: 2 },
-        { id: 'm1_muon', label: 'Đi muộn / trốn tiết', pts: 1 },
+    const DRL_PENALTY_GROUPS = [
+      { id:'C_I', title:'I. Điểm trừ về ý thức học tập', items:[
+        {id:'c_i_1',no:'1',label:'Vi phạm quy chế thi, kiểm tra',points:-4},
+        {id:'c_i_2',no:'2',label:'Thi lại môn học, học phần',points:-2},
+        {id:'c_i_3a',no:'3a',label:'Vi phạm thời gian học tập, thiếu ý thức trong học tập — Nghỉ học không có lý do',points:-2},
+        {id:'c_i_3b',no:'3b',label:'Vi phạm thời gian học tập, thiếu ý thức trong học tập — Đi học muộn, trốn tiết, bỏ giờ,..',points:-1},
+        {id:'c_i_4',no:'4',label:'Vi phạm khác',points:-2,hasNote:true}
       ]},
-      { id: 'cii', title: 'C.II · Vi phạm nội quy', items: [
-        { id: 'm2_hh', label: 'Học hộ / nhờ học hộ', pts: 5 },
-        { id: 'm2_hp', label: 'Chậm đóng học phí', pts: 5 },
-        { id: 'm2_nt', label: 'Không khai báo nội / ngoại trú', pts: 3 },
-        { id: 'm2_bh', label: 'Không tham gia BHYT', pts: 3 },
-        { id: 'm2_tp', label: 'Trang phục / thẻ SV / vệ sinh', pts: 2 },
+      { id:'C_II', title:'II. Điểm trừ về ý thức chấp hành nội quy, quy chế, quy định trong nhà trường', items:[
+        {id:'c_ii_5',no:'5',label:'Đi học hộ hoặc nhờ người khác đi học hộ',points:-5},
+        {id:'c_ii_6',no:'6',label:'Không đóng học phí đúng thời hạn',points:-5},
+        {id:'c_ii_7',no:'7',label:'Không khai báo, chấp hành các quy định về nội, ngoại trú; Không nộp bài thu hoạch, bản cam kết,… theo quy định',points:-3},
+        {id:'c_ii_8',no:'8',label:'Không tham gia BHYT theo quy định',points:-3},
+        {id:'c_ii_9a',no:'9a',label:'Sử dụng trang phục không phù hợp khi đến trường, trong lớp học',points:-2},
+        {id:'c_ii_9b',no:'9b',label:'Hút thuốc lá, ăn quà trong lớp, trong giờ học',points:-2},
+        {id:'c_ii_9c',no:'9c',label:'Sử dụng điện thoại, thiết bị nghe nhìn,… trong giờ học',points:-2},
+        {id:'c_ii_9d',no:'9d',label:'Không đeo thẻ sinh viên khi đến trường, trong lớp học',points:-2},
+        {id:'c_ii_9e',no:'9e',label:'Không có ý thức giữ gìn vệ sinh lớp học, bỏ rác không đúng nơi quy định',points:-2},
+        {id:'c_ii_10',no:'10',label:'Vi phạm khác',points:-2,hasNote:true}
       ]},
-      { id: 'ciii', title: 'C.III · Vi phạm chính trị – xã hội', items: [
-        { id: 'm3_atgt', label: 'Vi phạm ATGT / tệ nạn', pts: 5 },
-        { id: 'm3_shcd', label: 'Không học Tuần SHCD', pts: 3 },
+      { id:'C_III', title:'III. Điểm trừ về ý thức và kết quả tham gia các hoạt động chính trị, xã hội, văn hóa, văn nghệ, thể thao, phòng chống các tệ nạn xã hội', items:[
+        {id:'c_iii_11',no:'11',label:'Vi phạm các quy định về an toàn giao thông, tệ nạn xã hội, các quy định về đời sống văn hóa, các trò chơi có nội dung không lành mạnh,…',points:-5},
+        {id:'c_iii_12',no:'12',label:'Không tham gia học tập “Tuần sinh hoạt công dân HSSV” đầu năm học',points:-3},
+        {id:'c_iii_13',no:'13',label:'Vi phạm khác',points:-2,hasNote:true}
       ]},
-      { id: 'civ', title: 'C.IV · Vi phạm cộng đồng', items: [
-        { id: 'm4_pl', label: 'Vi phạm pháp luật', pts: 15 },
-        { id: 'm4_dk', label: 'Mất đoàn kết / ANTT', pts: 5 },
+      { id:'C_IV', title:'IV. Điểm trừ về ý thức công dân trong quan hệ cộng đồng', items:[
+        {id:'c_iv_14',no:'14',label:'Vi phạm chủ trương, đường lối, chính sách của Đảng, pháp luật của Nhà nước',points:-15},
+        {id:'c_iv_15',no:'15',label:'Có hành vi gây mất đoàn kết, mất an ninh trật tự, an toàn xã hội trong trường, lớp và nơi cư trú',points:-5},
+        {id:'c_iv_16',no:'16',label:'Vi phạm khác',points:-2,hasNote:true}
       ]},
-      { id: 'cv', title: 'C.V · Trách nhiệm cán bộ lớp', items: [
-        { id: 'm5_gd', label: 'Báo cáo không trung thực', pts: 5 },
-        { id: 'm5_nv', label: 'Không hoàn thành nhiệm vụ', pts: 2 },
-      ]},
+      { id:'C_V', title:'V. Điểm trừ về ý thức và kết quả tham gia công tác cán bộ lớp, các đoàn thể, tổ chức trong nhà trường', items:[
+        {id:'c_v_17',no:'17',label:'Báo cáo không trung thực, có hành vi bao che cho vi phạm của sinh viên trong lớp',points:-5},
+        {id:'c_v_18',no:'18',label:'Cán bộ lớp, cán bộ Đoàn, cán bộ Hội sinh viên chưa hoàn thành nhiệm vụ',points:-2},
+        {id:'c_v_19',no:'19',label:'Vi phạm khác',points:-2,hasNote:true}
+      ]}
     ];
+    const DRL_SPECIAL_NOTES = [
+      'Sinh viên có kết quả học tập loại Xuất sắc, Giỏi không có các vi phạm trong học kỳ; sinh viên tiêu biểu có nhiều thành tích đóng góp được xác nhận và đề nghị: được xét ĐRL loại Xuất sắc, Tốt.',
+      'Bị kỷ luật mức khiển trách trong học kỳ: xếp ĐRL không quá loại Khá.',
+      'Bị kỷ luật mức cảnh cáo trong học kỳ: xếp ĐRL không quá loại Trung bình.',
+      'Nộp phiếu nhưng không tham gia họp xét (không có lý do chính đáng): hạ một bậc xếp loại ĐRL.',
+      'Không nộp Phiếu đánh giá điểm rèn luyện: xếp loại Kém.',
+      'Đang trong quá trình bị đình chỉ học tập: không đánh giá.'
+    ];
+    const DRL_PLUS = DRL_BONUS_GROUPS.map(g => ({...g, items:g.items.map(it=>({...it,pts:it.points}))}));
+    const DRL_MINUS = DRL_PENALTY_GROUPS.map(g => ({...g, items:g.items.map(it=>({...it,pts:Math.abs(it.points)}))}));
 
     /* =====================================================================
        B. HELPERS
@@ -2245,12 +2490,84 @@ api.attach = root => {
       const n = parseFloat(t);
       return Number.isFinite(n) ? n : NaN;
     };
+    const YEAR_LEVELS = {
+      y1_s1: { label: 'Năm 1 (Kỳ 1)', year: '1', termMin: 0.8, cpaMin: 1.2 },
+      y1_s2: { label: 'Năm 1 (từ HK2)', year: '1', termMin: 1.0, cpaMin: 1.2 },
+      y2: { label: 'Năm 2', year: '2', termMin: 1.0, cpaMin: 1.4 },
+      y3: { label: 'Năm 3', year: '3', termMin: 1.0, cpaMin: 1.6 },
+      y4: { label: 'Năm 4+', year: '4+', termMin: 1.0, cpaMin: 1.8 },
+    };
+    const normalizeYearLevel = value => {
+      const v = String(value ?? '');
+      const legacy = { '1':'y1_s1', '1-hk2':'y1_s2', '2':'y2', '3':'y3', '4':'y4', '4+':'y4' };
+      return Object.hasOwn(YEAR_LEVELS, v) ? v : (legacy[v] || 'y1_s1');
+    };
+    const academicYearLabel = start => `${start}–${Number(start) + 1}`;
+    function normalizeSemester(sem, fallbackYear = '2026') {
+      sem = sem && typeof sem === 'object' ? sem : {};
+      const name = String(sem.name || '');
+      const fallbackStart = String(fallbackYear).match(/20\d{2}/)?.[0] || '2026';
+      const yearMatch = name.match(/(20\d{2})\s*[–—-]\s*(20\d{2})/);
+      const startMatch = name.match(/20\d{2}/);
+      const academicYear = String(sem.academicYear || (yearMatch ? `${yearMatch[1]}–${yearMatch[2]}` : academicYearLabel(startMatch?.[0] || fallbackStart)));
+      const normalizedYear = academicYear.match(/^(20\d{2})\s*[–—-]\s*(20\d{2})$/);
+      const cleanAcademicYear = normalizedYear ? `${normalizedYear[1]}–${normalizedYear[2]}` : academicYearLabel(academicYear.match(/20\d{2}/)?.[0] || fallbackStart);
+      const oldLevel = String(sem.yearLevel ?? '');
+      let term = ['HK1','HK2','SUMMER'].includes(sem.term) ? sem.term : (['HK1','HK2','SUMMER'].includes(sem.termCode) ? sem.termCode : null);
+      if (!term) term = /(?:^|\b)HK\s*2\b/i.test(name) ? 'HK2' : /(?:^|\b)HK\s*1\b/i.test(name) ? 'HK1' : /hè|summer/i.test(name) ? 'SUMMER' : null;
+      if (!term) term = oldLevel === '1-hk2' || oldLevel === 'y1_s2' ? 'HK2' : 'HK1';
+      if (sem.termType === 'summer') term = 'SUMMER';
+      const yearMap = { '1':'y1_s1', '1-hk2':'y1_s2', '2':'y2', '3':'y3', '4':'y4', '4+':'y4' };
+      let yearLevel = YEAR_LEVELS[oldLevel] ? oldLevel : yearMap[oldLevel];
+      if (!yearLevel) {
+        const levelFromName = name.match(/năm\s*(1|2|3|4)\b/i)?.[1];
+        if (levelFromName === '1') yearLevel = term === 'HK2' ? 'y1_s2' : 'y1_s1';
+        else if (levelFromName === '2') yearLevel = 'y2';
+        else if (levelFromName === '3') yearLevel = 'y3';
+        else if (levelFromName === '4') yearLevel = 'y4';
+        else {
+          const yearOffset = Number(cleanAcademicYear.match(/^20\d{2}/)?.[0]) - Number(fallbackStart);
+          yearLevel = yearOffset <= 0 ? (term === 'HK2' ? 'y1_s2' : 'y1_s1') : yearOffset === 1 ? 'y2' : yearOffset === 2 ? 'y3' : 'y4';
+        }
+      }
+      if (yearLevel === 'y1_s1' || yearLevel === 'y1_s2') yearLevel = term === 'HK2' ? 'y1_s2' : 'y1_s1';
+      const termType = term === 'SUMMER' ? 'summer' : 'main';
+      const prefix = term === 'SUMMER' ? 'Hè' : term;
+      const defaults = defaultDrl();
+      const drl = { ...defaults, ...(sem.drl || {}), plus: { ...defaults.plus, ...(sem.drl?.plus || {}) }, minus: { ...defaults.minus, ...(sem.drl?.minus || {}) }, notes: { ...defaults.notes, ...(sem.drl?.notes || {}) } };
+      return { ...sem, id: sem.id || uid(), name: `${prefix} · ${cleanAcademicYear}`, academicYear: cleanAcademicYear, yearLevel, term, termCode: term, termType, courses: Array.isArray(sem.courses) ? sem.courses : [], drl };
+    }
+    function ensureYearOneSemesters(semesters, yearStart = '2026') {
+      const normalized = (Array.isArray(semesters) ? semesters : []).map(s => normalizeSemester(s, yearStart));
+      const unique = new Map();
+      normalized.forEach(sem => {
+        const key = `${sem.academicYear}|${sem.term}`;
+        const current = unique.get(key);
+        if (!current) { unique.set(key, sem); return; }
+        const preferred = (sem.courses?.length || 0) > (current.courses?.length || 0) ? sem : current;
+        const other = preferred === sem ? current : sem;
+        const courses = [...(preferred.courses || [])];
+        other.courses?.forEach(c => { if (!courses.some(x => x.id === c.id)) courses.push(c); });
+        unique.set(key, { ...preferred, courses });
+      });
+      const result = [...unique.values()];
+      const ay = academicYearLabel(yearStart);
+      for (const term of ['HK1', 'HK2']) {
+        let fixed = result.find(s => s.academicYear === ay && s.term === term);
+        if (!fixed) {
+          fixed = { id: uid(), name: `${term} · ${ay}`, academicYear: ay, yearLevel: term === 'HK1' ? 'y1_s1' : 'y1_s2', term, termCode: term, termType: 'main', isFinalTerm: false, courses: [], drl: defaultDrl() };
+          result.push(fixed);
+        }
+        Object.assign(fixed, normalizeSemester({ ...fixed, academicYear: ay, term, termType: 'main', yearLevel: term === 'HK1' ? 'y1_s1' : 'y1_s2' }, yearStart));
+      }
+      return result;
+    };
 
     /* =====================================================================
        C. STATE, DEBOUNCED SAVE & rAF BATCHER
     ===================================================================== */
     function defaultDrl() {
-      return { mode: 'slider', directScore: 84, gpaBonus: 0, autoGpaSync: true, plus: {}, minus: {}, sanction: 'none', noDiscipline: true, noRetakeOk: true };
+      return { mode: 'slider', directScore: DRL_DEFAULT_SCORE, gpaBonus: 0, autoGpaSync: true, plus: {}, minus: {}, notes: {}, sanction: 'none', noDiscipline: true, noRetakeOk: true };
     }
     function defaultDraft() {
       return {
@@ -2265,14 +2582,17 @@ api.attach = root => {
       return {
         settings: {
           nickname: 'bạn', yearStart: '2026', currentTerm: '1',
-          theme: 'dark', palette: 'sapphire', glassClarity: 0.32,
+          theme: 'light', palette: 'sapphire', glassClarity: 0.32,
           fxLevel: 'full', fxTint: false, fxSeen: 1,
           enable3D: true, reduceMotion: false,
           tuitionPerCredit: 540000, avgCredits748: 18, hbReg: '863',
         },
         activeTab: 'home', activeSemId: s1, semFilter: 'all',
         subjectTarget: 7.0,
-        semesters: [{ id: s1, name: 'HK1 · 2026–2027', yearLevel: '1', isFinalTerm: false, courses: createSampleCourses(), drl: defaultDrl() }],
+        semesters: [
+          { id: s1, name: 'HK1 · 2026–2027', academicYear: '2026–2027', yearLevel: 'y1_s1', term: 'HK1', termCode: 'HK1', termType: 'main', isFinalTerm: false, courses: createSampleCourses(), drl: defaultDrl() },
+          { id: uid(), name: 'HK2 · 2026–2027', academicYear: '2026–2027', yearLevel: 'y1_s2', term: 'HK2', termCode: 'HK2', termType: 'main', isFinalTerm: false, courses: [], drl: defaultDrl() },
+        ],
         goal: { oldGpa4: '', oldCredits: '', totalCredits: 136, targetGpa: 3.20, simFutureGpa: 3.40 },
         draft: defaultDraft(),
       };
@@ -2290,6 +2610,7 @@ api.attach = root => {
     }
 
     let state = loadState();
+    let previewPalette = null;
     let saveTimer = null, undoSnap = null, undoTimer = null, exitTimer = null;
     let isDraggingSlider = false;
     let rafQueued = false;
@@ -2301,7 +2622,7 @@ api.attach = root => {
         if (!raw) return defaultState();
         const p = JSON.parse(raw), d = defaultState();
         // lần đầu mở bản có nền Cloud Field: chuyển sang giao diện tối (nền gốc là trời đêm)
-        if (p.settings && !p.settings.fxSeen) p.settings = { ...p.settings, theme: 'dark', fxSeen: 1 };
+        if (p.settings && !p.settings.fxSeen) p.settings = { ...p.settings, theme: 'light', fxSeen: 1 };
         const parsedTarget = Number(p.subjectTarget);
         return {
           ...d, ...p,
@@ -2309,11 +2630,20 @@ api.attach = root => {
           settings: { ...d.settings, ...(p.settings || {}) },
           goal: { ...d.goal, ...(p.goal || {}) },
           draft: { ...d.draft, ...(p.draft || {}) },
-          semesters: Array.isArray(p.semesters) && p.semesters.length ? p.semesters : d.semesters,
+          semesters: ensureYearOneSemesters(
+            (Array.isArray(p.semesters) && p.semesters.length ? p.semesters : d.semesters)
+              .map(sem => normalizeSemester(sem, p.settings?.yearStart || d.settings.yearStart)),
+            p.settings?.yearStart || d.settings.yearStart
+          ),
         };
       } catch { return defaultState(); }
     }
-    function saveNow() { clearTimeout(saveTimer); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function saveNow() {
+      clearTimeout(saveTimer);
+      state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
+      if (!state.semesters.some(sem => sem.id === state.activeSemId)) state.activeSemId = state.semesters[0]?.id || null;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
     function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
     function queueUpdate(task) {
       rafTasks.add(task);
@@ -2380,34 +2710,51 @@ api.attach = root => {
       const gpa10 = gpaCr > 0 ? sum10 / gpaCr : 0;
       const nonGpaNames = (sem.courses || []).filter(c => c.type === 'pf').map(c => c.name);
       const rank = gpaCr > 0 ? rankFromGpa4(gpa4) : { label: 'Chưa có', cls: 'b-muted', color: '#64748B' };
-      const yl = sem.yearLevel || '1';
+      let cpaCr = 0, cpaSum4 = 0, cumulativeFailCr = 0;
+      (state.semesters || []).forEach(s => (s.courses || []).forEach(c => {
+        if (c.type === 'pf') return;
+        const cr = Number(c.credits) || 0;
+        const grade = scoreToGrade(c.final10 ?? 0);
+        cpaCr += cr;
+        cpaSum4 += grade.g4 * cr;
+        if (!grade.pass) cumulativeFailCr += cr;
+      }));
+      const cpa4 = cpaCr > 0 ? cpaSum4 / cpaCr : 0;
+      const yearLevel = normalizeYearLevel(sem.yearLevel);
+      const yearRule = YEAR_LEVELS[yearLevel];
+      const isSummer = sem.termType === 'summer';
       const warnings = [];
-      if (gpaCr > 0 && failCr / gpaCr > 0.5) warnings.push('Rớt > 50% tín chỉ kỳ');
-      if (failCr > 24) warnings.push('Nợ đọng > 24 TC');
-      if (gpaCr > 0 && yl === '1' && gpa4 < 0.80) warnings.push('GPA kỳ 1 < 0,80');
-      if (gpaCr > 0 && yl !== '1' && gpa4 < 1.00) warnings.push('GPA kỳ < 1,00');
-      const cpaMin = yl === '1' ? 1.2 : yl === '2' ? 1.4 : yl === '3' ? 1.6 : 1.8;
-      if (gpaCr > 0 && gpa4 < cpaMin) warnings.push(`Dưới chuẩn năm ${yl} (< ${fmt(cpaMin,1)})`);
-      return { count: (sem.courses || []).length, gpaCr, nonGpaCr, nonGpaNames, totalCr: gpaCr + nonGpaCr, passCr, failCr, failCount, hasRetake, gpa4, gpa10, rank, warnings };
+      if (!isSummer) {
+        if (gpaCr > 0 && failCr / gpaCr > 0.5) warnings.push(`Tín chỉ trượt > 50% kỳ (hiện ${fmt(failCr / gpaCr * 100, 1)}%)`);
+        if (cumulativeFailCr > 24) warnings.push(`Nợ đọng > 24 TC (hiện ${cumulativeFailCr} TC)`);
+        if (gpaCr > 0 && gpa4 < yearRule.termMin) warnings.push(`GPA học kỳ dưới chuẩn · ${yearRule.label}: ${fmt(gpa4, 2)} < ${fmt(yearRule.termMin, 2)}`);
+        if (cpaCr > 0 && cpa4 < yearRule.cpaMin) warnings.push(`CPA tích lũy dưới chuẩn · ${yearRule.label}: ${fmt(cpa4, 2)} < ${fmt(yearRule.cpaMin, 2)}`);
+      }
+      return { count: (sem.courses || []).length, gpaCr, nonGpaCr, nonGpaNames, totalCr: gpaCr + nonGpaCr, passCr, failCr, cumulativeFailCr, failCount, hasRetake, gpa4, gpa10, cpa4, cpaCr, rank, warnings, isSummer };
     }
     function computeDrl(d, sem) {
       const st = sem ? computeSemStats(sem) : { gpa10: 0 };
-      const autoBonus = d.autoGpaSync ? (st.gpa10 > 9 ? 5 : st.gpa10 >= 8 ? 3 : st.gpa10 >= 7 ? 2 : 0) : (Number(d.gpaBonus) || 0);
-      let raw = 65, plus = autoBonus, minus = 0;
+      const autoTier = DRL_AUTO_STUDY_TIER.tiers.find(t =>
+        t.minExclusive !== undefined ? st.gpa10 > t.minExclusive : st.gpa10 >= t.minInclusive
+      );
+      const autoBonus = d.autoGpaSync ? (autoTier?.points || 0) : (Number(d.gpaBonus) || 0);
+      let raw = DRL_DEFAULT_SCORE, plus = autoBonus, minus = 0;
       if (d.mode === 'slider') {
         raw = clamp(Math.round(Number(d.directScore) || 0), 0, 100);
       } else {
         DRL_PLUS.forEach(g => g.items.forEach(it => { plus += (Number(d.plus?.[it.id]) || 0) * it.pts; }));
         DRL_MINUS.forEach(g => g.items.forEach(it => { minus += (Number(d.minus?.[it.id]) || 0) * it.pts; }));
-        raw = clamp(65 + plus - minus, 0, 100);
+        raw = clamp(DRL_DEFAULT_SCORE + plus - minus, 0, 100);
       }
       let idx = raw >= 90 ? 5 : raw >= 80 ? 4 : raw >= 65 ? 3 : raw >= 50 ? 2 : raw >= 35 ? 1 : 0;
       let note = '';
-      if (d.sanction === 'khientrach') { idx = Math.max(0, idx - 1); note = 'Khiển trách thi: hạ 1 bậc'; }
-      else if (d.sanction === 'canhcao') { idx = idx >= 4 ? 3 : idx === 3 ? 2 : idx; note = 'Cảnh cáo thi: tối đa Khá'; }
-      else if (d.sanction === 'dinhchi') { idx = Math.min(idx, 2); note = 'Đình chỉ thi: tối đa TB'; }
+      if (d.sanction === 'khientrach') { idx = Math.min(idx, 3); note = 'Khiển trách: tối đa loại Khá'; }
+      else if (d.sanction === 'canhcao') { idx = Math.min(idx, 2); note = 'Cảnh cáo: tối đa loại Trung bình'; }
+      else if (d.sanction === 'khonghop') { idx = Math.max(0, idx - 1); note = 'Không dự họp xét: hạ một bậc'; }
+      else if (d.sanction === 'khongnop') { idx = 0; note = 'Không nộp phiếu: xếp loại Kém'; }
+      else if (d.sanction === 'dinhchi') { idx = 0; note = 'Đình chỉ học tập: không đánh giá'; }
       const color = idx >= 5 ? '#0F9D68' : idx === 4 ? '#0071E3' : idx === 3 ? '#2563EB' : idx === 2 ? '#D97706' : '#E11D48';
-      return { score: raw, plus, minus, autoBonus, idx, label: RANK_LABELS[idx], note, color };
+      return { score: raw, plus, minus, autoBonus, autoTier, idx, label: RANK_LABELS[idx], note, color };
     }
     function computeScholarship(sem) {
       const st = computeSemStats(sem);
@@ -2542,7 +2889,7 @@ api.attach = root => {
       const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const dark = s.theme === 'dark' || (s.theme === 'system' && sysDark);
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-palette', s.palette || 'sapphire');
+      document.documentElement.setAttribute('data-palette', previewPalette || s.palette || 'sapphire');
       document.documentElement.style.setProperty('--glass-clarity', String(clamp(Number(s.glassClarity ?? 0.32), 0, 1)));
       document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
       const ic = document.getElementById('btn-theme-quick');
@@ -2630,13 +2977,13 @@ api.attach = root => {
         <div class="stack-lg">
           <div class="grid-12 perspective-stage" style="align-items:center;padding-top:10px;">
             <div class="col-7 stack-md">
-              <div><span class="badge b-accent" style="text-transform:uppercase;letter-spacing:0.06em;">Liquid Glass 3D · UNETI</span></div>
-              <h1 class="hero-title">Tính điểm GPA<br/><span class="serif" style="font-weight:500;font-style:italic;">&amp;</span> <span class="hero-grad">săn học bổng</span></h1>
-              <p class="muted" style="font-size:16px;line-height:1.6;max-width:530px;">
-                Trải nghiệm kính lỏng trong suốt 3D mượt mà 60fps. Tích hợp thang 9 bậc QĐ 832, Phiếu ĐRL QĐ 848/2023 và xét Học bổng KKHT QĐ 863/2025.
+              <div class="hero-eyebrow"><span aria-hidden="true"></span><span>TRƯỜNG ĐẠI HỌC KINH TẾ - KỸ THUẬT CÔNG NGHIỆP · UNETI</span></div>
+              <h1 class="hero-title hero-title-redesign"><span class="hero-title-main">TÍNH ĐIỂM GPA</span><span class="hero-title-script"><span>&amp; </span><span class="hero-script-mark">săn học bổng<svg class="hero-underline" viewBox="0 0 320 16" preserveAspectRatio="none" aria-hidden="true"><path d="M7 11 C82 12, 112 4, 160 5 S244 11, 313 5"/></svg></span></span></h1>
+              <p class="muted hero-description" style="font-size:16px;line-height:1.6;max-width:530px;">
+                Công cụ hỗ trợ tính điểm và dự phóng học bổng dành riêng cho sinh viên UNETI. Tích hợp thang 9 bậc QĐ 832, Phiếu ĐRL QĐ 848/2023 và xét Học bổng KKHT QĐ 863/2025.
               </p>
               <div class="row-wrap" style="padding-top:4px;">
-                <span class="lm-stage" style="--h:54px;--fs:17px;"><span class="lm-plate" aria-hidden="true"></span><button type="button" data-go="calc" class="lm-btn"><svg class="ico" viewBox="0 0 115 115" aria-hidden="true"><g stroke="currentColor" stroke-width="17" stroke-linecap="round"><path d="M57.5 8.5 V106.5"/><path d="M8.5 57.5 H106.5"/></g></svg><span class="lbl">Bắt đầu tính điểm</span></button></span>
+                <span class="lm-stage" style="--h:54px;--fs:17px;"><span class="lm-plate" aria-hidden="true"></span><button type="button" data-go="calc" class="lm-btn hero-start-btn"><span class="lbl">Bắt đầu tính điểm</span><span class="hero-action-arrow" aria-hidden="true">→</span></button></span>
                 <button type="button" id="btn-home-sample" class="btn btn-glass btn-lg">Tải lại 6 môn mẫu</button>
               </div>
             </div>
@@ -3090,23 +3437,67 @@ api.attach = root => {
     /* =====================================================================
        I. BUILD TAB 3 — SEMESTER MANAGER
     ===================================================================== */
+    function openAddSemesterModal() {
+      const activeLevel = normalizeYearLevel(getSem()?.yearLevel || 'y1_s1');
+      const levelDefaults = { y2: '2027', y3: '2028', y4: '2029' };
+      const initialLevel = ['y2', 'y3', 'y4'].includes(activeLevel) ? activeLevel : 'y2';
+      const academicYears = ['2026–2027', '2027–2028', '2028–2029', '2029–2030', '2030–2031'];
+      const terms = [
+        { term: 'HK1', type: 'main', label: 'Học kỳ I (HK1)' },
+        { term: 'HK2', type: 'main', label: 'Học kỳ II (HK2)' },
+        { term: 'SUMMER', type: 'summer', label: 'Học kỳ phụ (Hè)' },
+      ];
+      openModal(`<div class="glass-modal modal-body stack-md semester-modal" style="max-width:560px;">
+        <div class="between"><h2 class="tight" style="font-size:22px;font-weight:800;">Thêm học kỳ</h2><button type="button" id="m-x" class="btn btn-glass btn-sm" aria-label="Đóng">✕</button></div>
+        <div class="stack-sm">
+          <div><label class="field-label" for="add-sem-level">Trình độ (Năm thứ)</label><select id="add-sem-level" class="in"><option value="y2">Năm 2</option><option value="y3">Năm 3</option><option value="y4">Năm 4+</option></select></div>
+          <div><label class="field-label" for="add-sem-year">Niên khóa (Năm học)</label><select id="add-sem-year" class="in">${academicYears.map(y => `<option value="${y}">${y}</option>`).join('')}</select></div>
+          <div><label class="field-label" for="add-sem-term">Học kỳ</label><select id="add-sem-term" class="in">${terms.map(t => `<option value="${t.term}">${t.label}</option>`).join('')}</select></div>
+          <p class="soft" style="font-size:11.5px;line-height:1.45;">Năm 1 đã cố định gồm HK1 và HK2; hãy chọn trực tiếp ở danh sách học kỳ bên ngoài.</p>
+        </div>
+        <div class="row-wrap" style="justify-content:flex-end;"><button type="button" id="add-sem-cancel" class="btn btn-glass">Hủy</button><button type="button" id="add-sem-confirm" class="btn btn-primary">Tạo học kỳ</button></div>
+      </div>`, root => {
+        const levelSelect = root.querySelector('#add-sem-level');
+        const yearSelect = root.querySelector('#add-sem-year');
+        const termSelect = root.querySelector('#add-sem-term');
+        levelSelect.value = initialLevel;
+        const setSuggestedYear = () => { yearSelect.value = `${levelDefaults[levelSelect.value]}–${Number(levelDefaults[levelSelect.value]) + 1}`; };
+        setSuggestedYear();
+        levelSelect.addEventListener('change', setSuggestedYear);
+        root.querySelector('#m-x').addEventListener('click', closeModal);
+        root.querySelector('#add-sem-cancel').addEventListener('click', closeModal);
+        root.querySelector('#add-sem-confirm').addEventListener('click', () => {
+          const yearLevel = levelSelect.value;
+          const academicYear = yearSelect.value;
+          const term = termSelect.value;
+          if (!['y2', 'y3', 'y4'].includes(yearLevel) || !academicYears.includes(academicYear) || !terms.some(t => t.term === term)) return;
+          const duplicate = state.semesters.some(s => s.academicYear === academicYear && s.term === term);
+          if (duplicate) { showToast(`Học kỳ ${term} · ${academicYear} đã tồn tại.`); return; }
+          const label = term === 'SUMMER' ? 'Hè' : term;
+          const sem = normalizeSemester({ id: uid(), name: `${label} · ${academicYear}`, academicYear, yearLevel, term, termType: term === 'SUMMER' ? 'summer' : 'main', isFinalTerm: false, courses: [], drl: defaultDrl() });
+          state.semesters.push(sem); state.activeSemId = sem.id;
+          saveNow(); closeModal(); syncAllViews(); showToast(`Đã thêm ${sem.name}.`);
+        });
+      });
+    }
+
     function buildSemView() {
       document.getElementById('view-sem').innerHTML = `
         <div class="stack-md">
-          <div class="between" style="flex-wrap:wrap;">
-            <div><h1 class="tight" style="font-size:30px;font-weight:800;">Quản lý học kỳ</h1><p class="muted" style="font-size:13.5px;">Đa học kỳ · Cảnh báo học vụ khung TT08/2021.</p></div>
-            <div class="row-wrap">
-              <select id="sem-sel" class="in in-sm" style="width:auto;font-weight:600;"></select>
-              <select id="sem-yl" class="in in-sm" style="width:auto;"><option value="1">Năm 1 (Kỳ 1)</option><option value="2">Năm 2</option><option value="3">Năm 3</option><option value="4">Năm 4+</option></select>
+          <div class="between semester-toolbar">
+            <div class="semester-heading"><h1 class="tight" style="font-size:30px;font-weight:800;">Quản lý học kỳ</h1><p class="muted" style="font-size:13.5px;">Đa học kỳ · Cảnh báo học vụ khung TT08/2021.</p></div>
+            <div class="row-wrap semester-controls">
+              <select id="sem-sel" class="in in-sm" aria-label="Chọn học kỳ"></select>
+              <select id="sem-yl" class="in in-sm" aria-label="Trình độ"><option value="y1_s1">Năm 1 (Kỳ 1)</option><option value="y1_s2">Năm 1 (từ HK2)</option><option value="y2">Năm 2</option><option value="y3">Năm 3</option><option value="y4">Năm 4+</option></select>
               <button type="button" id="btn-sem-add" class="btn btn-primary btn-sm">+ Thêm kỳ</button>
               <button type="button" id="btn-sem-del" class="btn btn-danger btn-sm">Xóa kỳ</button>
             </div>
           </div>
-          <div class="grid-kpis-4">
-            <div class="glass-card tilt-card" style="padding:16px;"><div class="soft" style="font-size:12px;">GPA học kỳ</div><div id="sm-gpa4" class="tight tabular" style="font-size:30px;font-weight:800;color:var(--accent);margin-top:4px;">—</div></div>
-            <div class="glass-card tilt-card" style="padding:16px;"><div class="soft" style="font-size:12px;">ĐTB hệ 10</div><div id="sm-gpa10" class="tight tabular" style="font-size:30px;font-weight:800;margin-top:4px;">—</div></div>
-            <div class="glass-card tilt-card" style="padding:16px;"><div class="soft" style="font-size:12px;">Môn / TC GPA</div><div id="sm-cnt" class="tight tabular" style="font-size:30px;font-weight:800;margin-top:4px;">0</div></div>
-            <div class="glass-card tilt-card" style="padding:16px;"><div class="soft" style="font-size:12px;">Cảnh báo TT08</div><div style="margin-top:8px;"><span id="sm-warn-b" class="badge b-ok">An toàn</span></div><div id="sm-warn-t" style="font-size:11px;color:var(--bad);margin-top:4px;"></div></div>
+          <div class="grid-kpis-4 semester-kpis">
+            <div class="glass-card tilt-card semester-kpi" style="padding:16px;"><div class="soft" style="font-size:12px;">GPA học kỳ</div><div id="sm-gpa4" class="tight tabular" style="font-size:30px;font-weight:800;color:var(--accent);margin-top:4px;">—</div></div>
+            <div class="glass-card tilt-card semester-kpi" style="padding:16px;"><div class="soft" style="font-size:12px;">ĐTB hệ 10</div><div id="sm-gpa10" class="tight tabular" style="font-size:30px;font-weight:800;margin-top:4px;">—</div></div>
+            <div class="glass-card tilt-card semester-kpi" style="padding:16px;"><div class="soft" style="font-size:12px;">Môn / TC GPA</div><div id="sm-cnt" class="tight tabular" style="font-size:30px;font-weight:800;margin-top:4px;">0</div></div>
+            <div class="glass-card tilt-card semester-kpi" style="padding:16px;"><div class="soft" style="font-size:12px;">Cảnh báo TT08</div><div style="margin-top:8px;"><span id="sm-warn-b" class="badge b-ok">An toàn</span></div><div id="sm-warn-t" style="font-size:11px;color:var(--bad);margin-top:4px;"></div></div>
           </div>
           <div class="glass-card stack-md" style="padding:20px;">
             <div class="between" style="flex-wrap:wrap;">
@@ -3120,13 +3511,33 @@ api.attach = root => {
             <div id="sm-list" class="stack-sm"></div>
           </div>
         </div>`;
-      document.getElementById('sem-sel').addEventListener('change', e => { state.activeSemId = e.target.value; saveNow(); syncAllViews(); });
-      document.getElementById('sem-yl').addEventListener('change', e => { getSem().yearLevel = e.target.value; saveNow(); renderSemView(); });
-      document.getElementById('btn-sem-add').addEventListener('click', () => {
-        const s = { id: uid(), name: `HK${state.semesters.length+1} · ${state.settings.yearStart}–${+state.settings.yearStart+1}`, yearLevel: '1', isFinalTerm: false, courses: [], drl: defaultDrl() };
-        state.semesters.push(s); state.activeSemId = s.id; saveNow(); syncAllViews(); showToast(`Đã thêm ${s.name}.`);
+      document.getElementById('sem-sel').addEventListener('change', e => {
+        const selected = state.semesters.find(s => s.id === e.target.value);
+        if (!selected) return renderSemView();
+        state.activeSemId = selected.id;
+        saveNow(); syncAllViews();
       });
+      document.getElementById('sem-yl').addEventListener('change', e => {
+        state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
+        const selectedLevel = normalizeYearLevel(e.target.value);
+        const current = getSem();
+        const yearOneLevels = ['y1_s1', 'y1_s2'];
+        const firstYear = academicYearLabel(String(state.settings?.yearStart || '2026').match(/20\d{2}/)?.[0] || '2026');
+        const targetSem = yearOneLevels.includes(selectedLevel)
+          ? state.semesters.find(s => s.academicYear === firstYear && normalizeYearLevel(s.yearLevel) === selectedLevel)
+          : state.semesters.find(s => normalizeYearLevel(s.yearLevel) === selectedLevel && s.term === current.term)
+            || state.semesters.find(s => normalizeYearLevel(s.yearLevel) === selectedLevel);
+        if (!targetSem) {
+          showToast(`Chưa có học kỳ của ${YEAR_LEVELS[selectedLevel].label}. Hãy tạo học kỳ đó trước.`);
+          renderSemView();
+          return;
+        }
+        state.activeSemId = targetSem.id;
+        saveNow(); syncAllViews();
+      });
+      document.getElementById('btn-sem-add').addEventListener('click', openAddSemesterModal);
       document.getElementById('btn-sem-del').addEventListener('click', () => {
+        if (['y1_s1', 'y1_s2'].includes(normalizeYearLevel(getSem().yearLevel))) return showToast('HK1 và HK2 Năm 1 là hai học kỳ cố định, không thể xóa.');
         if (state.semesters.length <= 1) return showToast('Cần giữ ít nhất 1 học kỳ.');
         saveUndo('Đã xóa học kỳ.'); state.semesters = state.semesters.filter(s => s.id !== state.activeSemId);
         state.activeSemId = state.semesters[0].id; saveNow(); syncAllViews();
@@ -3155,16 +3566,31 @@ api.attach = root => {
       });
     }
     function renderSemView() {
-      const sem = getSem(), st = computeSemStats(sem);
-      document.getElementById('sem-sel').innerHTML = state.semesters.map(s => `<option value="${s.id}" ${s.id===sem.id?'selected':''}>${esc(s.name)}</option>`).join('');
-      document.getElementById('sem-yl').value = sem.yearLevel || '1';
+      state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
+      if (!state.semesters.some(item => item.id === state.activeSemId)) state.activeSemId = state.semesters[0].id;
+      const sem = getSem();
+      state.activeSemId = sem.id;
+      const st = computeSemStats(sem);
+      const termOrder = { HK1: 0, HK2: 1, SUMMER: 2 };
+      const sortedSemesters = [...state.semesters].sort((a, b) => {
+        const yearA = Number(a.academicYear?.match(/20\d{2}/)?.[0]) || 0;
+        const yearB = Number(b.academicYear?.match(/20\d{2}/)?.[0]) || 0;
+        return yearA - yearB || (termOrder[a.term] ?? 9) - (termOrder[b.term] ?? 9);
+      });
+      document.getElementById('sem-sel').innerHTML = sortedSemesters.map(s => `<option value="${esc(s.id)}" ${s.id===sem.id?'selected':''}>${esc(s.name)} · ${esc(YEAR_LEVELS[normalizeYearLevel(s.yearLevel)]?.label || '')}</option>`).join('');
+      const yearLevelSelect = document.getElementById('sem-yl');
+      yearLevelSelect.value = normalizeYearLevel(sem.yearLevel);
+      yearLevelSelect.disabled = false;
+      yearLevelSelect.title = 'Chọn trình độ để chuyển sang học kỳ tương ứng đã tạo.';
       document.getElementById('sm-gpa4').textContent = st.gpaCr ? fmt(st.gpa4, 2) : '—';
       document.getElementById('sm-gpa10').textContent = st.gpaCr ? fmt(st.gpa10, 2) : '—';
       document.getElementById('sm-cnt').textContent = `${st.gpaCr} TC${st.nonGpaCr ? ` (+${st.nonGpaCr})` : ''}`;
       const wb = document.getElementById('sm-warn-b');
-      wb.textContent = st.warnings.length ? `${st.warnings.length} cảnh báo` : 'An toàn';
-      wb.className = 'badge ' + (st.warnings.length ? 'b-bad' : 'b-ok');
-      document.getElementById('sm-warn-t').textContent = st.warnings.join(' · ');
+      wb.textContent = st.isSummer ? 'Không xét (Kỳ phụ)' : st.warnings.length ? `${st.warnings.length} cảnh báo` : 'An toàn';
+      wb.className = 'badge ' + (st.isSummer ? 'b-muted' : st.warnings.length ? 'b-bad' : 'b-ok');
+      document.getElementById('sm-warn-t').textContent = st.isSummer
+        ? `Không xét cảnh báo TT08 cho kỳ phụ · Nợ đọng tích lũy: ${st.cumulativeFailCr} TC`
+        : st.warnings.join(' · ');
 
       const f = state.semFilter || 'all';
       document.querySelectorAll('#sm-filters [data-sf]').forEach(b => b.className = 'btn btn-sm ' + (b.dataset.sf === f ? 'btn-primary' : 'btn-glass'));
@@ -3221,20 +3647,23 @@ api.attach = root => {
                   <span id="d-formula-chip" class="badge b-accent tabular">D = 65 + 0 − 0 = 65 → Khá</span>
                   <button type="button" id="btn-d-reset" class="btn btn-glass btn-sm">Đặt lại phiếu</button>
                 </div>
-                <label class="row" style="gap:6px;font-size:12.5px;cursor:pointer;"><input id="d-auto-gpa" type="checkbox" class="chk" checked/>Tự cộng điểm học tập từ GPA hệ 10 (&gt;9: +5 · 8–9: +3 · 7–8: +2)</label>
+                <label class="row" style="gap:6px;font-size:12.5px;cursor:pointer;"><input id="d-auto-gpa" type="checkbox" class="chk" checked/>Tự cộng mục B.I.1 theo điểm trung bình học tập hệ 10</label>
+                <div class="glass-sub between" style="padding:10px 12px;font-size:12.5px;"><span>${DRL_AUTO_STUDY_TIER.label}</span><strong id="dv-auto-study" class="tabular" style="color:var(--ok);">+0đ</strong></div>
                 <div id="d-acc-root" class="stack-xs">
                   ${[...DRL_PLUS.map(g=>({g,bag:'plus',sign:'+',clr:'var(--ok)'})), ...DRL_MINUS.map(g=>({g,bag:'minus',sign:'−',clr:'var(--bad)'}))].map(({g,bag,sign,clr}) => `
                     <div class="acc-item ${g.open?'is-open':''}" id="acc-${g.id}">
                       <button type="button" class="acc-head" data-acc="acc-${g.id}"><span style="color:${bag==='minus'?'var(--bad)':'var(--ink)'};">${g.title}</span><span class="acc-chev">▼</span></button>
                       <div class="acc-body"><div class="acc-inner stack-xs" style="padding:0 14px 12px;">
-                        ${g.items.map(it=>`<div class="between" style="font-size:12.5px;"><span>${it.label} <strong style="color:${clr};">(${sign}${it.pts})</strong></span>
-                          <div class="row" style="gap:6px;"><button type="button" data-dstep="${bag}:${it.id}:-1" class="btn btn-glass btn-sm" style="padding:2px 9px;">−</button>
+                        ${g.items.map(it=>`<div class="stack-xs" style="font-size:12.5px;padding:5px 0;"><div class="between" style="gap:8px;"><span><strong>${it.no}.</strong> ${it.label} <strong style="color:${clr};">(${sign}${it.pts})</strong></span>
+                          <div class="row" style="gap:6px;flex-shrink:0;"><button type="button" data-dstep="${bag}:${it.id}:-1" class="btn btn-glass btn-sm" style="padding:2px 9px;">−</button>
                           <span id="dv-${bag}-${it.id}" class="tabular" style="min-width:16px;text-align:center;font-weight:700;">0</span>
-                          <button type="button" data-dstep="${bag}:${it.id}:1" class="btn ${bag==='plus'?'btn-soft':'btn-danger'} btn-sm" style="padding:2px 9px;">+</button></div></div>`).join('')}
+                          <button type="button" data-dstep="${bag}:${it.id}:1" class="btn ${bag==='plus'?'btn-soft':'btn-danger'} btn-sm" style="padding:2px 9px;">+</button></div></div>
+                          ${it.hasNote?`<input type="text" class="in in-sm" data-dnote="${bag}:${it.id}" placeholder="Ghi chú thành tích / vi phạm (không bắt buộc)" />`:''}</div>`).join('')}
                       </div></div>
                     </div>`).join('')}
                 </div>
-                <select id="d-sanction" class="in in-sm"><option value="none">Không vi phạm quy chế thi</option><option value="khientrach">Khiển trách thi (hạ 1 bậc)</option><option value="canhcao">Cảnh cáo thi (tối đa Khá)</option><option value="dinhchi">Đình chỉ thi (tối đa Trung bình)</option></select>
+                <select id="d-sanction" class="in in-sm"><option value="none">Không có trường hợp đặc biệt</option><option value="khientrach">Kỷ luật khiển trách (tối đa loại Khá)</option><option value="canhcao">Kỷ luật cảnh cáo (tối đa Trung bình)</option><option value="khonghop">Không dự họp xét, không lý do (hạ một bậc)</option><option value="khongnop">Không nộp phiếu (loại Kém)</option><option value="dinhchi">Đang bị đình chỉ học tập (không đánh giá)</option></select>
+                <div class="glass-sub stack-xs" style="padding:12px;font-size:11.5px;line-height:1.5;"><strong>Ghi chú đặc biệt theo phiếu ĐRL</strong>${DRL_SPECIAL_NOTES.map(n=>`<div>• ${esc(n)}</div>`).join('')}</div>
               </div>
 
               <div class="glass-card stack-sm" style="padding:20px;">
@@ -3291,6 +3720,12 @@ api.attach = root => {
         document.getElementById(`dv-${bag}-${id}`).textContent = String(d[bag][id]);
         scheduleSave(); updateDrlDynamic();
       });
+      document.getElementById('d-acc-root').addEventListener('input', e => {
+        const field = e.target.closest('[data-dnote]'); if (!field) return;
+        const [bag, id] = field.dataset.dnote.split(':');
+        const d = getSem().drl; d.notes ||= {}; d.notes[`${bag}:${id}`] = field.value;
+        scheduleSave();
+      });
       document.getElementById('hb-final').addEventListener('change', e => { getSem().isFinalTerm = e.target.checked; scheduleSave(); updateDrlDynamic(); });
       document.getElementById('hb-nodisc').addEventListener('change', e => { getSem().drl.noDiscipline = e.target.checked; scheduleSave(); updateDrlDynamic(); });
       document.getElementById('hb-noretake').addEventListener('change', e => { getSem().drl.noRetakeOk = e.target.checked; scheduleSave(); updateDrlDynamic(); });
@@ -3308,8 +3743,16 @@ api.attach = root => {
       document.getElementById('hb-noretake').checked = d.noRetakeOk !== false;
       document.getElementById('hb-tuition').value = String(state.settings.tuitionPerCredit || 550000);
       document.getElementById('hb-avgcr').value = String(state.settings.avgCredits748 || 18);
-      DRL_PLUS.forEach(g => g.items.forEach(it => { const s = document.getElementById(`dv-plus-${it.id}`); if (s) s.textContent = String(d.plus?.[it.id] || 0); }));
-      DRL_MINUS.forEach(g => g.items.forEach(it => { const s = document.getElementById(`dv-minus-${it.id}`); if (s) s.textContent = String(d.minus?.[it.id] || 0); }));
+      DRL_PLUS.forEach(g => g.items.forEach(it => {
+        const s = document.getElementById(`dv-plus-${it.id}`); if (s) s.textContent = String(d.plus?.[it.id] || 0);
+      }));
+      DRL_MINUS.forEach(g => g.items.forEach(it => {
+        const s = document.getElementById(`dv-minus-${it.id}`); if (s) s.textContent = String(d.minus?.[it.id] || 0);
+      }));
+      document.querySelectorAll('[data-dnote]').forEach(field => {
+        const [bag, id] = field.dataset.dnote.split(':');
+        field.value = d.notes?.[`${bag}:${id}`] || '';
+      });
     }
     function updateDrlDynamic() {
       const sem = getSem(), d = sem.drl, drl = computeDrl(d, sem), hb = computeScholarship(sem);
@@ -3318,7 +3761,9 @@ api.attach = root => {
       document.getElementById('d-slider-box').classList.toggle('hidden', d.mode!=='slider');
       document.getElementById('d-form-box').classList.toggle('hidden', d.mode!=='form');
       document.getElementById('d-quick-badge').textContent = `${drl.score}đ · ${drl.label}`;
-      document.getElementById('d-formula-chip').textContent = `D = 65 + ${drl.plus} − ${drl.minus} = ${drl.score} → ${drl.label}`;
+      document.getElementById('d-formula-chip').textContent = `ĐRL = ${DRL_DEFAULT_SCORE} + ${drl.plus} − ${drl.minus} = ${drl.score} → ${drl.label}`;
+      const autoLine = document.getElementById('dv-auto-study');
+      if (autoLine) autoLine.textContent = d.autoGpaSync ? `+${drl.autoBonus}đ${drl.autoTier ? ` · ${drl.autoTier.label}` : ' · chưa đạt ngưỡng'}` : 'Tắt tự cộng';
       setWaveGauge('drl-gauge', drl.score, drl.color, String(drl.score), drl.label);
       document.getElementById('d-out-score').textContent = `${drl.score} / 100`;
       document.getElementById('d-out-note').textContent = drl.note || 'Lưu riêng cho từng học kỳ';
@@ -3430,14 +3875,20 @@ api.attach = root => {
       requestAnimationFrame(() => root.classList.add('is-open'));
       if (bindFn) bindFn(root);
     }
-    function closeModal() { document.getElementById('overlay-root').classList.remove('is-open'); }
+    function closeModal() {
+      previewPalette = null;
+      const root = document.getElementById('overlay-root');
+      root.classList.remove('palette-preview');
+      applyAppearance();
+      root.classList.remove('is-open');
+    }
     function openSettingsModal() {
       const s = state.settings;
       openModal(`<div class="glass-modal modal-body stack-md">
         <div class="between"><h2 class="tight" style="font-size:22px;font-weight:800;">Cài đặt</h2><button type="button" id="m-x" class="btn btn-glass btn-sm">✕</button></div>
         <div><label class="field-label" for="s-nick">Biệt danh</label><input id="s-nick" class="in" value="${esc(s.nickname)}" /></div>
         <div class="stack-xs"><span class="field-label" style="margin:0;">Giao diện</span><div class="row-wrap">${[['system','Theo thiết bị'],['light','Sáng'],['dark','Tối']].map(([v,l])=>`<button type="button" data-th="${v}" class="btn btn-sm ${s.theme===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
-        <div class="stack-xs"><span class="field-label" style="margin:0;">Bảng màu kính (4 themes)</span><div class="row-wrap">${[['sapphire','Sapphire'],['emerald','Emerald'],['rose-quartz','Rose Quartz'],['obsidian-gold','Obsidian Gold']].map(([p,l])=>`<button type="button" data-pa="${p}" class="btn btn-sm ${s.palette===p?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
+        <div class="stack-xs"><span class="field-label" style="margin:0;">Bảng màu kính (8 themes)</span><div id="palette-options" class="row-wrap">${[['sapphire','Sapphire'],['emerald','Emerald'],['rose-quartz','Rose Quartz'],['obsidian-gold','Obsidian Gold'],['amethyst','Amethyst'],['sunset','Sunset'],['crimson','Crimson'],['arctic','Arctic']].map(([p,l])=>`<button type="button" data-pa="${p}" class="btn btn-sm ${s.palette===p?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
         <div class="glass-sub stack-xs" style="padding:14px;"><div class="between"><strong style="font-size:12.5px;">Độ trong kính (Live preview)</strong><span id="s-cl-v" class="badge b-accent tabular">${Math.round((s.glassClarity??0.32)*100)}%</span></div>${sliderMarkup('s-cl-sl',{min:0,max:1,step:0.02,value:s.glassClarity??0.32,label:'Độ trong kính'})}</div>
         <div class="stack-xs"><span class="field-label" style="margin:0;">Nền động &amp; giọt nước 3D</span><div class="row-wrap">${[['full','Đầy đủ'],['lite','Nhẹ máy'],['off','Tắt']].map(([v,l])=>`<button type="button" data-fx="${v}" class="btn btn-sm ${(s.fxLevel||'full')===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
         <div class="stack-xs" style="font-size:13px;">
@@ -3455,7 +3906,48 @@ api.attach = root => {
         r.querySelector('#m-x').addEventListener('click', closeModal);
         r.querySelector('#s-nick').addEventListener('input', e => { state.settings.nickname = e.target.value; scheduleSave(); queueUpdate('home'); });
         r.querySelectorAll('[data-th]').forEach(b => b.addEventListener('click', () => { state.settings.theme = b.dataset.th; scheduleSave(); applyAppearance(); openSettingsModal(); }));
-        r.querySelectorAll('[data-pa]').forEach(b => b.addEventListener('click', () => { state.settings.palette = b.dataset.pa; scheduleSave(); applyAppearance(); openSettingsModal(); }));
+        const paletteGroup = r.querySelector('#palette-options');
+        const previewPaletteFrom = (b, e) => {
+          if (previewPalette === b.dataset.pa) return;
+          previewPalette = b.dataset.pa;
+          const root = document.getElementById('overlay-root');
+          const rect = b.getBoundingClientRect();
+          const x = e && Number.isFinite(e.clientX) ? e.clientX : rect.left + rect.width / 2;
+          const y = e && Number.isFinite(e.clientY) ? e.clientY : rect.top + rect.height / 2;
+          root.style.setProperty('--drop-x', `${x}px`);
+          root.style.setProperty('--drop-y', `${y}px`);
+          root.classList.remove('palette-preview');
+          applyAppearance();
+          requestAnimationFrame(() => {
+            root.classList.remove('palette-preview');
+            void root.offsetWidth;
+            root.classList.add('palette-preview');
+          });
+        };
+        paletteGroup.addEventListener('mouseenter', e => {
+          const b = e.target.closest('[data-pa]'); if (b) previewPaletteFrom(b, e);
+        }, true);
+        paletteGroup.addEventListener('focusin', e => {
+          const b = e.target.closest('[data-pa]'); if (b) previewPaletteFrom(b, e);
+        });
+        const restorePalette = () => {
+          if (paletteGroup.matches(':hover') || paletteGroup.contains(document.activeElement)) return;
+          if (previewPalette !== null) {
+            previewPalette = null;
+            document.getElementById('overlay-root').classList.remove('palette-preview');
+            applyAppearance();
+          }
+        };
+        paletteGroup.addEventListener('mouseleave', restorePalette);
+        paletteGroup.addEventListener('focusout', e => {
+          if (!paletteGroup.contains(e.relatedTarget)) restorePalette();
+        });
+        paletteGroup.querySelectorAll('[data-pa]').forEach(b => b.addEventListener('click', () => {
+          state.settings.palette = b.dataset.pa;
+          previewPalette = null;
+          document.getElementById('overlay-root').classList.remove('palette-preview');
+          scheduleSave(); applyAppearance(); openSettingsModal();
+        }));
         r.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { state.settings.fxLevel = b.dataset.fx; scheduleSave(); applyAppearance(); openSettingsModal(); }));
         r.querySelector('#s-tint').addEventListener('change', e => { state.settings.fxTint = e.target.checked; scheduleSave(); applyAppearance(); });
         r.querySelector('#s-3d').addEventListener('change', e => { state.settings.enable3D = e.target.checked; scheduleSave(); });
@@ -3465,7 +3957,15 @@ api.attach = root => {
         r.querySelector('#s-exp').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = 'unetif_backup.json'; a.click(); });
         r.querySelector('#s-imp').addEventListener('change', ev => {
           const f = ev.target.files[0]; if (!f) return; const fr = new FileReader();
-          fr.onload = () => { try { state = { ...defaultState(), ...JSON.parse(fr.result) }; saveNow(); closeModal(); syncAllViews(); showToast('Đã nhập sao lưu JSON!'); } catch { showToast('File không hợp lệ.'); } };
+          fr.onload = () => { try {
+            const imported = JSON.parse(fr.result);
+            state = { ...defaultState(), ...imported };
+            if (Array.isArray(state.semesters)) state.semesters = ensureYearOneSemesters(
+              state.semesters.map(sem => normalizeSemester(sem, state.settings?.yearStart || '2026')),
+              state.settings?.yearStart || '2026'
+            );
+            saveNow(); closeModal(); syncAllViews(); showToast('Đã nhập sao lưu JSON!');
+          } catch { showToast('File không hợp lệ.'); } };
           fr.readAsText(f);
         });
         r.querySelector('#s-wipe').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); state = defaultState(); closeModal(); syncAllViews(); showToast('Đã xóa toàn bộ dữ liệu.'); });
@@ -3486,6 +3986,8 @@ api.attach = root => {
        M. GLOBAL INTERACTIONS (3D TILT, GLARE, RIPPLES, BUBBLES, ACCORDION)
     ===================================================================== */
     function syncAllViews() {
+      state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
+      if (!state.semesters.some(sem => sem.id === state.activeSemId)) state.activeSemId = state.semesters[0]?.id || null;
       applyAppearance(); updateHomeDynamic(); syncCalcInputs(); updateCalcDynamic();
       syncTargetUI('all');
       renderSemView(); syncDrlControls(); updateDrlDynamic();
@@ -3518,32 +4020,37 @@ api.attach = root => {
         const ring = document.createElement('div'); ring.className = 'ripple-ring';
         ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
         layer.appendChild(ring); ring.addEventListener('animationend', () => ring.remove(), { once: true });
-        UFX.splash(e.clientX, e.clientY);
+        // Keep the lightweight CSS ripple; avoid WebGL drop bursts that can create banding.
       });
 
       // Live cursor specular glare + 3D tilt (paused while dragging slider)
-      let activeTilt = null;
+      let activeTilt = null, activeTiltRect = null;
       document.addEventListener('pointermove', e => {
         if (state.settings.reduceMotion || isDraggingSlider) return;
         const activeEl = document.activeElement;
         if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT') && activeEl.closest('.hero-3d-card')) return;
         const card = e.target.closest('.glass-card');
         if (!card) {
-          if (activeTilt) { activeTilt.style.transform = ''; activeTilt = null; }
+          if (activeTilt) { activeTilt.style.transform = ''; activeTilt = null; activeTiltRect = null; }
           return;
         }
-        const r = card.getBoundingClientRect();
+        const canTilt = state.settings.enable3D !== false && card.classList.contains('tilt-card');
+        if (canTilt && activeTilt !== card) {
+          if (activeTilt) activeTilt.style.transform = '';
+          activeTilt = card;
+          // Keep the original bounds: measuring after rotation feeds the tilt back into itself.
+          activeTiltRect = card.getBoundingClientRect();
+        }
+        const r = canTilt && activeTilt === card && activeTiltRect ? activeTiltRect : card.getBoundingClientRect();
         const x = e.clientX - r.left, y = e.clientY - r.top;
         card.style.setProperty('--mx', x + 'px'); card.style.setProperty('--my', y + 'px');
-        if (state.settings.enable3D !== false && (card.classList.contains('tilt-card') || card.classList.contains('hero-3d-card'))) {
-          if (activeTilt && activeTilt !== card) activeTilt.style.transform = '';
-          activeTilt = card;
+        if (canTilt) {
           const nx = (x / r.width) * 2 - 1, ny = (y / r.height) * 2 - 1;
           const max = card.classList.contains('hero-3d-card') ? 9 : 4.5;
           card.style.transform = `perspective(1000px) rotateX(${(-ny * max).toFixed(2)}deg) rotateY(${(nx * max).toFixed(2)}deg)`;
         }
       });
-      document.addEventListener('pointerleave', () => { if (activeTilt) { activeTilt.style.transform = ''; activeTilt = null; } });
+      document.addEventListener('pointerleave', () => { if (activeTilt) { activeTilt.style.transform = ''; activeTilt = null; activeTiltRect = null; } });
       window.addEventListener('scroll', () => document.getElementById('top-header').classList.toggle('is-scrolled', window.scrollY > 18), { passive: true });
       window.addEventListener('resize', () => requestAnimationFrame(() => moveDockPill(false)));
     }
