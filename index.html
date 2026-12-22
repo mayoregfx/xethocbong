@@ -439,7 +439,7 @@
     }
     .hero-eyebrow > span:first-child {
       width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%;
-      background: #0ea5e9; box-shadow: 0 0 8px rgba(14,165,233,0.7);
+      background: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7);
     }
     .hero-eyebrow > span:last-child { min-width: 0; overflow-wrap: anywhere; }
     [data-theme="dark"] .hero-eyebrow {
@@ -2583,7 +2583,7 @@ api.attach = root => {
         settings: {
           nickname: 'bạn', yearStart: '2026', currentTerm: '1',
           theme: 'light', palette: 'sapphire', glassClarity: 0.32,
-          fxLevel: 'full', fxTint: false, fxSeen: 1,
+          fxLevel: 'full', fxTint: true, fxSeen: 1,
           enable3D: true, reduceMotion: false,
           tuitionPerCredit: 540000, avgCredits748: 18, hbReg: '863',
         },
