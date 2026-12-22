@@ -1384,7 +1384,7 @@
         <p class="cng-fb-rating-label" id="cngRatingLabel">Rất hài lòng</p>
         <textarea id="cngFeedbackText" class="cng-fb-textarea" maxlength="500" placeholder="Bạn muốn CUNOGPA cải thiện điều gì?"></textarea>
         <div class="cng-fb-meta"><span>Góp ý không bắt buộc.</span><span id="cngFeedbackCount">0/500</span></div>
-                 <p class="cng-fb-note">Không nhập tên, email, MSSV, điểm số hoặc thông tin cá nhân. Phản hồi sẽ được chuyển qua Google Apps Script để lưu vào Google Sheets và gửi về Gmail CUNOGPA. <button type="button" data-cng-modal="privacy">Chính sách quyền riêng tư</button>.</p>
+                 <p class="cng-fb-note">Không nên nhập tên, email, MSSV, điểm số hoặc thông tin cá nhân. Phản hồi sẽ được chuyển qua Google Apps Script để lưu vào Google Sheets và gửi về Gmail CUNOGPA. <button type="button" data-cng-modal="privacy">Chính sách quyền riêng tư</button>.</p>
         <button type="submit" class="cng-fb-submit" id="cngFeedbackSubmit">Gửi đánh giá</button>
         <p class="cng-fb-status" id="cngFeedbackStatus" role="status" aria-live="polite"></p>
       </form>
@@ -1416,7 +1416,7 @@
           <div class="cng-stu-field"><label for="cngStuClass">Lớp</label><input id="cngStuClass" type="text" maxlength="30" placeholder="VD: DHTI18A1HN" autocomplete="off" /></div>
         </div>
         <p class="cng-stu-error" id="cngStuError" role="alert"></p>
-        <p class="cng-stu-privacy">Chỉ lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>), không gửi về máy chủ.</p>
+        <p class="cng-stu-privacy">Thông tin được lưu trên trình duyệt và chỉ gửi qua Google Apps Script khi bạn bấm “Lưu”; nếu không muốn gửi, hãy chọn “Để sau”.</p>
         <div class="cng-stu-actions">
           <button type="button" class="cng-stu-btn-ghost" id="cngStuSkipBtn">Để sau</button>
           <button type="submit" class="cng-stu-btn-primary"><span>Lưu &amp; vào CUNOGPA</span><span aria-hidden="true">→</span></button>
@@ -4384,8 +4384,8 @@ api.attach = root => {
           <label class="between" style="cursor:pointer;"><span>Giảm chuyển động</span><input id="s-rm" type="checkbox" class="chk" ${s.reduceMotion?'checked':''}/></label>
         </div>
         <div class="row-wrap" style="padding-top:8px;border-top:1px solid rgba(255,255,255,0.22);">
-          <button type="button" id="s-exp" class="btn btn-glass btn-sm">Xuất JSON</button>
-          <label class="btn btn-glass btn-sm" style="cursor:pointer;">Nhập JSON<input id="s-imp" type="file" accept=".json" class="hidden"/></label>
+          <button type="button" id="s-exp" class="btn btn-glass btn-sm">Sao lưu dữ liệu</button>
+          <label class="btn btn-glass btn-sm" style="cursor:pointer;">Khôi phục dữ liệu<input id="s-imp" type="file" accept=".json" class="hidden"/></label>
           <button type="button" id="s-samp" class="btn btn-soft btn-sm">Tải lại 6 môn mẫu</button>
           <button type="button" id="s-wipe" class="btn btn-danger btn-sm">Xóa dữ liệu</button>
         </div>
@@ -4557,9 +4557,10 @@ api.attach = root => {
   (() => {
     'use strict';
     const RATING_LABELS = { 1: 'Rất chưa hài lòng', 2: 'Chưa hài lòng', 3: 'Bình thường', 4: 'Hài lòng', 5: 'Rất hài lòng' };
-    const CONTACT_EMAIL = 'cunogpa.contact@gmail.com';
-         const FEEDBACK_ENDPOINT = "https://script.google.com/macros/s/AKfycbw8xOfwRKgf3u9u0kpeimjj6xCirvQ_SjpZofRQDWJ59DGLOdJL4WlnUPIwC_LsHIJ9/exec";
-    const COOLDOWN_MS = 30 * 1000;
+             const CONTACT_EMAIL = 'cunogpa.contact@gmail.com';
+          const FEEDBACK_ENDPOINT = "https://script.google.com/macros/s/AKfycbw8xOfwRKgf3u9u0kpeimjj6xCirvQ_SjpZofRQDWJ59DGLOdJL4WlnUPIwC_LsHIJ9/exec";
+     window.CNG_FEEDBACK_ENDPOINT = FEEDBACK_ENDPOINT;
+     const COOLDOWN_MS = 30 * 1000;
     const LAST_SENT_KEY = 'cng_feedback_last_sent';
     const LEGAL_CONTENT = {
       guide: {
@@ -4600,12 +4601,13 @@ api.attach = root => {
         title: 'Quyền riêng tư',
         html: `
           <h4>Dữ liệu học tập</h4>
-          <p>Bạn có thể sử dụng CUNOGPA mà không cần đăng ký tài khoản. Điểm, tín chỉ, tên học phần, ĐRL và tùy chọn giao diện được xử lý và lưu trực tiếp trên trình duyệt bạn đang dùng (<code>localStorage</code>). CUNOGPA không đồng bộ dữ liệu học tập giữa các thiết bị và không gửi những dữ liệu này đến hệ thống phản hồi.</p>
+          <p>Bạn có thể sử dụng CUNOGPA mà không cần đăng ký tài khoản. Điểm, tín chỉ, tên học phần, ĐRL và tùy chọn giao diện được xử lý và lưu trực tiếp trên trình duyệt bạn đang dùng (<code>localStorage</code>). CUNOGPA không đồng bộ dữ liệu học tập giữa các thiết bị và không gửi dữ liệu điểm học tập đến hệ thống phản hồi.</p>
+          <p>Họ tên, MSSV và lớp chỉ được gửi khi bạn chủ động lưu thông tin sinh viên. Thông tin này được chuyển qua Google Apps Script để lưu vào Google Sheets và gửi thông báo về Gmail CUNOGPA; bạn có thể chọn “Để sau” để không gửi. Khi gửi Feedback, hồ sơ đã lưu cũng được đính kèm để đối chiếu phản hồi.</p>
           <p>Dữ liệu có thể bị mất khi bạn xóa bộ nhớ trang web hoặc đóng phiên trình duyệt ẩn danh.</p>
           <h4>Phân tích và cookie</h4>
           <p>CUNOGPA hiện không gắn Google Analytics (GA4), không sử dụng quảng cáo cá nhân hóa, không mua bán dữ liệu và không yêu cầu đăng nhập. Nền tảng lưu trữ có thể có cookie/kỹ thuật cần thiết để vận hành trang.</p>
           <h4>Đánh giá và góp ý</h4>
-          <p>Khi bạn bấm “Gửi đánh giá”, hệ thống chỉ gửi số sao, nội dung góp ý (không bắt buộc), mã phản hồi ngẫu nhiên, thời điểm gửi và đường dẫn trang thông qua Google Apps Script để lưu vào bảng tính nội bộ (Google Sheets) và gửi thông báo về Gmail <code>${CONTACT_EMAIL}</code>. Biểu mẫu không yêu cầu họ tên, email hay MSSV — vui lòng <strong>không nhập thông tin cá nhân hoặc bảng điểm thật</strong> vào ô góp ý.</p>
+          <p>Khi bạn bấm “Gửi đánh giá”, hệ thống gửi số sao, nội dung góp ý (không bắt buộc), mã phản hồi, thời điểm, đường dẫn trang và họ tên/MSSV/lớp nếu bạn đã lưu hồ sơ sinh viên. Dữ liệu được chuyển qua Google Apps Script để lưu vào Google Sheets và gửi thông báo về Gmail <code>${CONTACT_EMAIL}</code>. Vui lòng <strong>không nhập bảng điểm thật hoặc thông tin nhạy cảm</strong> vào ô góp ý.</p>
           <h4>Dịch vụ bên thứ ba và quyền của bạn</h4>
           <p>Website được lưu trữ trên Vercel. Nền tảng lưu trữ có thể tự động xử lý các dữ liệu kỹ thuật cơ bản (như địa chỉ IP, thông tin trình duyệt, nhật ký truy cập) để đảm bảo vận hành và bảo mật.</p>
           <p>Bạn có thể yêu cầu tra cứu hoặc xóa phản hồi đã gửi bằng cách gửi mã phản hồi tới <a href="mailto:cunogpa.contact@gmail.com">cunogpa.contact@gmail.com</a>.</p>
@@ -4694,11 +4696,23 @@ api.attach = root => {
           return;
         }
 
-        const message = textarea ? textarea.value.trim() : "";
-        const feedbackId = genFeedbackId();
-        const payload = {
-          honey: "",
-          feedbackId,
+                 const message = textarea ? textarea.value.trim() : "";
+         const feedbackId = genFeedbackId();
+         let studentInfo = { name: "", mssv: "", className: "" };
+         try {
+           const savedStudent = JSON.parse(localStorage.getItem('cng_student_profile') || 'null');
+           if (savedStudent && typeof savedStudent === 'object') {
+             studentInfo = {
+               name: String(savedStudent.name || ''),
+               mssv: String(savedStudent.mssv || ''),
+               className: String(savedStudent.className || '')
+             };
+           }
+         } catch {}
+         const payload = {
+           honey: "",
+           student: studentInfo,
+           feedbackId,
           rating: selectedRating,
           ratingLabel: RATING_LABELS[selectedRating] || "",
           message,
@@ -4946,7 +4960,31 @@ api.attach = root => {
         event.preventDefault();
         const name = nameInput.value.trim(), mssv = idInput.value.trim().toUpperCase(), className = classInput.value.trim().toUpperCase();
         if (!name && !mssv && !className) { errorEl.textContent = 'Bạn hãy nhập ít nhất 1 thông tin hoặc bấm “Để sau” nhé.'; return; }
-        errorEl.textContent = ''; safeSet(PROFILE_KEY, JSON.stringify({ name, mssv, className })); safeRemove(SKIPPED_KEY);
+        errorEl.textContent = '';
+        const hadProfile = !!loadProfile();
+        const profile = { name, mssv, className };
+        safeSet(PROFILE_KEY, JSON.stringify(profile)); safeRemove(SKIPPED_KEY);
+        const signature = JSON.stringify(profile);
+        const lastSentSignature = safeGet('cng_student_last_sent_sig');
+        if (signature !== lastSentSignature && window.CNG_FEEDBACK_ENDPOINT) {
+          safeSet('cng_student_last_sent_sig', signature);
+          try {
+            fetch(window.CNG_FEEDBACK_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                type: "student_profile",
+                honey: "",
+                action: hadProfile ? "Cập nhật" : "Mới",
+                name,
+                mssv,
+                className,
+                createdAt: new Date().toISOString(),
+                page: window.location.href
+              })
+            }).catch(() => {});
+          } catch {}
+        }
         renderBadge(true); closeModal(false);
       });
       closeBtn.addEventListener('click', () => closeModal(true));
