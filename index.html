@@ -466,7 +466,7 @@
     }
     .hero-title-script .fx-word { font-family: inherit; }
     .hero-script-mark { position: relative; display: inline-block; isolation: isolate; padding-bottom: 0.12em; }
-    .hero-underline { position: absolute; left: 0; bottom: -5px; z-index: -1; width: 100%; height: 13px; overflow: visible; pointer-events: none; }
+    .hero-underline { position: absolute; left: 0; bottom: 1px; z-index: -1; width: 100%; height: 13px; overflow: visible; pointer-events: none; }
     .hero-underline path { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; transition: stroke 240ms ease; }
     .hero-description { margin-top: 18px; }
     .hero-action-arrow {
@@ -891,6 +891,12 @@
     .semester-modal select.in option { min-height: 1.5em; }
     @media (max-width: 520px) {
       .hero-eyebrow { max-width: 100%; }
+    }
+    .score-entry-groups { display: grid; gap: 12px; }
+    .score-entry-group { min-width: 0; }
+    .score-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 640px) {
+      .score-entry-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -2503,6 +2509,18 @@ api.attach = root => {
       return Object.hasOwn(YEAR_LEVELS, v) ? v : (legacy[v] || 'y1_s1');
     };
     const academicYearLabel = start => `${start}–${Number(start) + 1}`;
+    function normalizeScoreList(values, source, prefix) {
+      const list = Array.isArray(values) ? values.slice(0, 4) : [];
+      return Array.from({ length: 4 }, (_, i) => {
+        const separate = source?.[`${prefix}${i + 1}`] ?? source?.[`${prefix}_${i + 1}`];
+        const value = list[i] ?? separate;
+        return value === undefined || value === null ? '' : String(value);
+      });
+    }
+    function normalizeScoreRecord(record) {
+      const source = record && typeof record === 'object' ? record : {};
+      return { ...source, tx: normalizeScoreList(source.tx, source, 'tx'), dk: normalizeScoreList(source.dk, source, 'dk') };
+    }
     function normalizeSemester(sem, fallbackYear = '2026') {
       sem = sem && typeof sem === 'object' ? sem : {};
       const name = String(sem.name || '');
@@ -2535,7 +2553,8 @@ api.attach = root => {
       const prefix = term === 'SUMMER' ? 'Hè' : term;
       const defaults = defaultDrl();
       const drl = { ...defaults, ...(sem.drl || {}), plus: { ...defaults.plus, ...(sem.drl?.plus || {}) }, minus: { ...defaults.minus, ...(sem.drl?.minus || {}) }, notes: { ...defaults.notes, ...(sem.drl?.notes || {}) } };
-      return { ...sem, id: sem.id || uid(), name: `${prefix} · ${cleanAcademicYear}`, academicYear: cleanAcademicYear, yearLevel, term, termCode: term, termType, courses: Array.isArray(sem.courses) ? sem.courses : [], drl };
+      const courses = Array.isArray(sem.courses) ? sem.courses.map(normalizeScoreRecord) : [];
+      return { ...sem, id: sem.id || uid(), name: `${prefix} · ${cleanAcademicYear}`, academicYear: cleanAcademicYear, yearLevel, term, termCode: term, termType, courses, drl };
     }
     function ensureYearOneSemesters(semesters, yearStart = '2026') {
       const normalized = (Array.isArray(semesters) ? semesters : []).map(s => normalizeSemester(s, yearStart));
@@ -2573,7 +2592,7 @@ api.attach = root => {
       return {
         editingId: null, name: '', credits: 3, type: 'lt', // 'lt' | 'th' | 'pf'
         wQt: 40, wCk: 60, cc: '10', ccDeduct: '10',
-        tx: ['8,5', ''], dk: ['8,0', '8,5'], dkWeight: 2,
+        tx: ['8,5', '', '', ''], dk: ['8,0', '8,5', '', ''], dkWeight: 2,
         simCk: 8.5, banned: false, isRetake: false, passCond: true,
       };
     }
@@ -2600,11 +2619,11 @@ api.attach = root => {
 
     function createSampleCourses() {
       return [
-        { id: uid(), name: 'Triết học Mác - Lênin', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '10', tx: ['8,0', ''], dk: ['7,5', ''], qt: 8.5, ck: 7.5, final10: 7.9, letter: 'B+', g4: 3.5, isRetake: false },
-        { id: uid(), name: 'Đại số tuyến tính', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '9,5', tx: ['8,0', ''], dk: ['8,0', ''], qt: 8.8, ck: 8.0, final10: 8.3, letter: 'B+', g4: 3.5, isRetake: false },
-        { id: uid(), name: 'Vật lý đại cương', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '9,0', tx: ['7,5', ''], dk: ['7,0', ''], qt: 8.1, ck: 7.0, final10: 7.4, letter: 'B', g4: 3.0, isRetake: false },
-        { id: uid(), name: 'Kỹ thuật lập trình', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '10', tx: ['8,5', ''], dk: ['8,5', ''], qt: 9.3, ck: 8.5, final10: 8.8, letter: 'A', g4: 4.0, isRetake: false },
-        { id: uid(), name: 'Nhập môn Trí tuệ nhân tạo', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '10', tx: ['9,0', ''], dk: ['8,5', ''], qt: 9.3, ck: 8.8, final10: 9.0, letter: 'A', g4: 4.0, isRetake: false },
+        { id: uid(), name: 'Triết học Mác - Lênin', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '10', tx: ['8,0', '', '', ''], dk: ['7,5', '', '', ''], qt: 8.5, ck: 7.5, final10: 7.9, letter: 'B+', g4: 3.5, isRetake: false },
+        { id: uid(), name: 'Đại số tuyến tính', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '9,5', tx: ['8,0', '', '', ''], dk: ['8,0', '', '', ''], qt: 8.8, ck: 8.0, final10: 8.3, letter: 'B+', g4: 3.5, isRetake: false },
+        { id: uid(), name: 'Vật lý đại cương', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '9,0', tx: ['7,5', '', '', ''], dk: ['7,0', '', '', ''], qt: 8.1, ck: 7.0, final10: 7.4, letter: 'B', g4: 3.0, isRetake: false },
+        { id: uid(), name: 'Kỹ thuật lập trình', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '10', tx: ['8,5', '', '', ''], dk: ['8,5', '', '', ''], qt: 9.3, ck: 8.5, final10: 8.8, letter: 'A', g4: 4.0, isRetake: false },
+        { id: uid(), name: 'Nhập môn Trí tuệ nhân tạo', credits: 3, type: 'lt', wQt: 40, dkWeight: 2, cc: '10', tx: ['9,0', '', '', ''], dk: ['8,5', '', '', ''], qt: 9.3, ck: 8.8, final10: 9.0, letter: 'A', g4: 4.0, isRetake: false },
         { id: uid(), name: 'Giáo dục thể chất 1', credits: 1, type: 'pf', passCond: true, isRetake: false, tag: 'GDTC · Điều kiện' },
       ];
     }
@@ -2629,7 +2648,7 @@ api.attach = root => {
           subjectTarget: Number.isFinite(parsedTarget) ? clamp(parsedTarget, 0, 10) : 7.0,
           settings: { ...d.settings, ...(p.settings || {}) },
           goal: { ...d.goal, ...(p.goal || {}) },
-          draft: { ...d.draft, ...(p.draft || {}) },
+          draft: normalizeScoreRecord({ ...d.draft, ...(p.draft || {}) }),
           semesters: ensureYearOneSemesters(
             (Array.isArray(p.semesters) && p.semesters.length ? p.semesters : d.semesters)
               .map(sem => normalizeSemester(sem, p.settings?.yearStart || d.settings.yearStart)),
@@ -2641,6 +2660,7 @@ api.attach = root => {
     function saveNow() {
       clearTimeout(saveTimer);
       state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
+      state.draft = normalizeScoreRecord(state.draft);
       if (!state.semesters.some(sem => sem.id === state.activeSemId)) state.activeSemId = state.semesters[0]?.id || null;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
@@ -2684,12 +2704,19 @@ api.attach = root => {
       const wQt = clamp(Number(d.wQt ?? 40), 0, 100);
       const wCk = 100 - wQt;
       let sum = 0, wSum = 0;
-      const cc = parseNum(d.cc);
+      const validScore = value => {
+        if (typeof value === 'number') return Number.isFinite(value) && value >= 0 && value <= 10 ? value : NaN;
+        const text = String(value ?? '').trim().replace(',', '.');
+        if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return NaN;
+        const number = Number(text);
+        return number >= 0 && number <= 10 ? number : NaN;
+      };
+      const cc = validScore(d.cc);
       const ccW = Math.max(1, Number(d.credits) || 1);
       if (!Number.isNaN(cc)) { sum += cc * ccW; wSum += ccW; }
-      (d.tx || []).forEach(v => { const n = parseNum(v); if (!Number.isNaN(n)) { sum += n; wSum += 1; } });
+      normalizeScoreList(d.tx, d, 'tx').forEach(v => { const n = validScore(v); if (!Number.isNaN(n)) { sum += n; wSum += 1; } });
       const dkW = Math.max(1, Number(d.dkWeight) || 2);
-      (d.dk || []).forEach(v => { const n = parseNum(v); if (!Number.isNaN(n)) { sum += n * dkW; wSum += dkW; } });
+      normalizeScoreList(d.dk, d, 'dk').forEach(v => { const n = validScore(v); if (!Number.isNaN(n)) { sum += n * dkW; wSum += dkW; } });
       const qt = wSum > 0 ? round1(sum / wSum) : 0;
       const ck = d.banned ? 0 : clamp(round1(Number(d.simCk) || 0), 0, 10);
       const raw = d.type === 'th' ? ck : (qt * wQt + ck * wCk) / 100;
@@ -3219,11 +3246,19 @@ api.attach = root => {
                     <option value="0">Nghỉ ≥50% → 0 (Cấm thi)</option>
                   </select>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
-                  <div><label class="field-label" for="c-tx1">TX 1 (HS 1)</label><input id="c-tx1" data-fast="1" class="in in-sm tabular" placeholder="—" /></div>
-                  <div><label class="field-label" for="c-tx2">TX 2 (HS 1)</label><input id="c-tx2" data-fast="1" class="in in-sm tabular" placeholder="—" /></div>
-                  <div><label class="field-label" for="c-dk1">ĐK 1 (HS 2)</label><input id="c-dk1" data-fast="1" class="in in-sm tabular" placeholder="—" /></div>
-                  <div><label class="field-label" for="c-dk2">ĐK 2 (HS 2)</label><input id="c-dk2" data-fast="1" class="in in-sm tabular" placeholder="—" /></div>
+                <div class="score-entry-groups">
+                  <div class="score-entry-group stack-xs">
+                    <strong class="soft" style="font-size:11.5px;">Thường xuyên (HS 1)</strong>
+                    <div class="score-entry-grid">
+                      ${[1,2,3,4].map(i => `<div><label class="field-label" for="c-tx${i}">TX ${i} (HS 1)</label><input id="c-tx${i}" data-fast="1" class="in in-sm tabular" placeholder="—" /></div>`).join('')}
+                    </div>
+                  </div>
+                  <div class="score-entry-group stack-xs">
+                    <strong class="soft" style="font-size:11.5px;">Định kỳ (HS 2)</strong>
+                    <div class="score-entry-grid">
+                      ${[1,2,3,4].map(i => `<div><label class="field-label" for="c-dk${i}">ĐK ${i} (HS 2)</label><input id="c-dk${i}" data-fast="1" class="in in-sm tabular" placeholder="—" /></div>`).join('')}
+                    </div>
+                  </div>
                 </div>
                 <div class="acc-item" id="acc-weights">
                   <button type="button" class="acc-head" data-acc="acc-weights"><span>Tùy chỉnh tỷ trọng ĐQT / CK (mặc định 40% / 60%)</span><span class="acc-chev">▼</span></button>
@@ -3325,10 +3360,8 @@ api.attach = root => {
       // Fast-entry listeners: 2-digit scores (20–99) auto-format (89 -> 8,9) & jump to next field
       const fastMap = [
         ['c-cc', ['cc']],
-        ['c-tx1', ['tx', 0]],
-        ['c-tx2', ['tx', 1]],
-        ['c-dk1', ['dk', 0]],
-        ['c-dk2', ['dk', 1]],
+        ...[1,2,3,4].map(i => [`c-tx${i}`, ['tx', i - 1]]),
+        ...[1,2,3,4].map(i => [`c-dk${i}`, ['dk', i - 1]]),
       ];
       const fastEls = fastMap.map(([id]) => document.getElementById(id));
       let pastingFast = false;
@@ -3375,10 +3408,9 @@ api.attach = root => {
       document.getElementById('c-banned').checked = !!d.banned;
       document.getElementById('c-retake').checked = !!d.isRetake;
       document.getElementById('c-cc').value = d.cc || '10';
-      document.getElementById('c-tx1').value = d.tx?.[0] || '';
-      document.getElementById('c-tx2').value = d.tx?.[1] || '';
-      document.getElementById('c-dk1').value = d.dk?.[0] || '';
-      document.getElementById('c-dk2').value = d.dk?.[1] || '';
+      const scores = normalizeScoreRecord(d);
+      scores.tx.forEach((value, i) => { document.getElementById(`c-tx${i + 1}`).value = value; });
+      scores.dk.forEach((value, i) => { document.getElementById(`c-dk${i + 1}`).value = value; });
       document.getElementById('c-wqt').value = d.wQt ?? 40;
       document.getElementById('c-dkw').value = d.dkWeight ?? 2;
       setSliderVal('c-ck-slider', d.simCk, v => fmt(v, 1));
@@ -3560,7 +3592,7 @@ api.attach = root => {
             saveNow(); syncAllViews();
           }, state.settings.reduceMotion ? 0 : 210);
         } else if (b.dataset.act === 'edit') {
-          state.draft = { ...defaultDraft(), editingId: c.id, name: c.name, credits: c.credits, type: c.type || 'lt', wQt: c.wQt ?? 40, dkWeight: c.dkWeight ?? 2, cc: c.cc || '10', tx: c.tx || ['8,5',''], dk: c.dk || ['8,0','8,5'], simCk: c.ck ?? 8.0, isRetake: !!c.isRetake, banned: !!c.banned, passCond: c.passCond !== false };
+          state.draft = normalizeScoreRecord({ ...defaultDraft(), editingId: c.id, name: c.name, credits: c.credits, type: c.type || 'lt', wQt: c.wQt ?? 40, dkWeight: c.dkWeight ?? 2, cc: c.cc || '10', tx: c.tx || ['8,5',''], dk: c.dk || ['8,0','8,5'], simCk: c.ck ?? 8.0, isRetake: !!c.isRetake, banned: !!c.banned, passCond: c.passCond !== false });
           syncCalcInputs(); switchTab('calc');
         }
       });
@@ -3960,6 +3992,7 @@ api.attach = root => {
           fr.onload = () => { try {
             const imported = JSON.parse(fr.result);
             state = { ...defaultState(), ...imported };
+            state.draft = normalizeScoreRecord(state.draft);
             if (Array.isArray(state.semesters)) state.semesters = ensureYearOneSemesters(
               state.semesters.map(sem => normalizeSemester(sem, state.settings?.yearStart || '2026')),
               state.settings?.yearStart || '2026'
@@ -3975,7 +4008,7 @@ api.attach = root => {
       openModal(`<div class="glass-modal modal-body stack-sm" style="font-size:13px;line-height:1.58;">
         <div class="between"><h2 class="tight" style="font-size:22px;font-weight:800;">Cách tính &amp; Thang điểm UNETI</h2><button type="button" id="m-x" class="btn btn-glass btn-sm">✕</button></div>
         <p><strong>Thang 9 bậc (QĐ 832):</strong> A (8,5–10 → 4,0) · B+ (7,8–8,4 → 3,5) · B (7,0–7,7 → 3,0) · C+ (6,3–6,9 → 2,5) · C (5,5–6,2 → 2,0) · D+ (4,8–5,4 → 1,5) · D (4,0–4,7 → 1,0) · F+ (3,0–3,9 → 0,0) · F (0,0–2,9 → 0,0).</p>
-        <p><strong>Điểm học phần:</strong> Mặc định 40% ĐQT (CC HS = TC + TX HS 1 + ĐK HS 2) + 60% Thi cuối kỳ, làm tròn 1 chữ số thập phân trước khi quy đổi.</p>
+        <p><strong>Điểm học phần:</strong> Mặc định 40% ĐQT (CC HS = TC + tối đa 4 ô TX HS 1 + tối đa 4 ô ĐK HS 2; chỉ ô có điểm hợp lệ mới được tính) + 60% Thi cuối kỳ, làm tròn 1 chữ số thập phân trước khi quy đổi.</p>
         <p><strong>ĐRL (QĐ 848/2023):</strong> D = 65 + Cộng (B.I–B.V) − Trừ (C.I–C.V), giới hạn 0–100.</p>
         <p><strong>Học bổng KKHT (QĐ 863/2025):</strong> XS ×1,2 | Giỏi ×1,1 | Khá ×1,0 trên tổng TC tính điểm (so với QĐ 748/2018: ×1,4 | ×1,2 | ×1,0 trên TC bình quân).</p>
         <p><strong>Mẹo nhập nhanh:</strong> Gõ 2 chữ số <code>20–99</code> (ví dụ <code>89</code> → <code>8,9</code>) để tự định dạng &amp; nhảy ô tiếp theo.</p>
