@@ -1,0 +1,27 @@
+{
+  "id": "/xethocbong/",
+  "name": "CUNOGPA",
+  "short_name": "CUNOGPA",
+  "description": "Tính điểm GPA, ĐRL & Học bổng UNETI",
+  "lang": "vi",
+  "start_url": "/xethocbong/",
+  "scope": "/xethocbong/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#005baa",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
