@@ -1293,6 +1293,9 @@
     .cng-stu-clear:hover { opacity:1; text-decoration:underline; }
     @media (prefers-reduced-motion:reduce) { .cng-stu-backdrop,.cng-stu-dialog,.cng-stu-pill,.cng-stu-btn-primary,.cng-stu-btn-ghost { transition:none!important; animation:none!important; } }
   </style>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#005baa">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
   <!-- Subtle SVG optical filter (applied strictly to sliding droplet pill rim) -->
@@ -5148,5 +5151,12 @@ api.attach = root => {
     else initStudentProfile();
   })();
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' });
+    });
+  }
+</script>
 </body>
 </html>
