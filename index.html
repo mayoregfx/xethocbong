@@ -1290,8 +1290,8 @@
     .cng-stu-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; backdrop-filter: blur(10px) saturate(150%); -webkit-backdrop-filter: blur(10px) saturate(150%); }
     .cng-stu-backdrop.is-closing { opacity: 0; visibility: visible; pointer-events: none; backdrop-filter: blur(0px) saturate(100%); -webkit-backdrop-filter: blur(0px) saturate(100%); }
     .cng-stu-dialog {
-      position: relative; isolation: isolate; width: 100%; max-width: 440px; max-height: 90vh; max-height: calc(100dvh - 32px);
-      overflow-y: auto; padding: 24px 26px; border-radius: 26px;
+      position: relative; isolation: isolate; width: 100%; max-width: 440px;
+      overflow: visible; padding: 18px 22px; border-radius: 26px;
       background: var(--card-bg);
       backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
       -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
@@ -1305,7 +1305,7 @@
      .cng-stu-backdrop.is-closing .cng-stu-dialog { animation: cngStuPopOut .24s var(--ease-exit,cubic-bezier(.4,0,1,1)) both; }
      @keyframes cngStuJumpIn { 0%{opacity:0;transform:translate3d(0,48px,0) scale(.86)} 56%{opacity:1;transform:translate3d(0,-7px,0) scale(1.018)} 80%{transform:translate3d(0,2px,0) scale(.995)} 100%{opacity:1;transform:translate3d(0,0,0) scale(1)} }
      @keyframes cngStuPopOut { 0%{opacity:1;transform:translate3d(0,0,0) scale(1)} 26%{opacity:1;transform:translate3d(0,-4px,0) scale(1.015)} 100%{opacity:0;transform:translate3d(0,32px,0) scale(.88)} }
-           .cng-stu-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+           .cng-stu-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:8px; }
      .cng-stu-eyebrow { margin:0 0 4px; font-size:11px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; color:var(--accent,#0071E3); }
      .cng-stu-title { margin:0; font-size:20px; font-weight:800; letter-spacing:-.025em; line-height:1.25; }
            .cng-stu-sub { margin:5px 0 0; font-size:13px; line-height:1.4; color:#1E293B; }
@@ -1314,9 +1314,10 @@
      [data-theme="dark"] .cng-stu-close { color:#cbd5e1; }
      .cng-stu-close:hover { background:rgba(148,163,184,.18); }
      .cng-stu-close:active { transform:scale(.92); }
-     .cng-stu-form { display:flex; flex-direction:column; gap:12px; }
+     .cng-stu-form { display:flex; flex-direction:column; gap:9px; }
      .cng-stu-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; min-width:0; }
-     .cng-stu-row--cohort { grid-template-columns:140px minmax(0,1fr); }
+     .cng-stu-row--cohort { grid-template-columns:126px minmax(0,1fr); }
+     .cng-stu-row--cohort > .cng-stu-field:first-child { justify-self:start; width:100%; }
      @media (max-width:479px) { .cng-stu-row--cohort { grid-template-columns:minmax(0,1fr); } }
      .cng-stu-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
            .cng-stu-field label { font-size:12.5px; font-weight:700; color:#1E293B; letter-spacing:-.005em; }
@@ -1335,7 +1336,7 @@
      .cng-stu-chevron { width:16px; height:16px; flex:0 0 16px; color:#64748b; transition:transform .2s ease,color .2s ease; }
      [data-theme="dark"] .cng-stu-chevron { color:#cbd5e1; }
      .cng-stu-select.is-open .cng-stu-chevron, .cng-major-control.is-open .cng-stu-chevron { transform:rotate(180deg); color:var(--accent); }
-     .cng-major-control input { min-width:0; height:42px; padding:0 74px 0 13px; border:0; border-radius:inherit; background:transparent; color:inherit; box-shadow:none; }
+     .cng-major-control input { min-width:0; height:42px; padding:0 52px 0 13px; border:0; border-radius:inherit; background:transparent; color:inherit; box-shadow:none; }
      .cng-major-control input:focus { border:0; box-shadow:none; outline:none; }
      .cng-major-control input.is-invalid { border:0; }
      .cng-major-actions { position:absolute; right:5px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:2px; }
@@ -1346,10 +1347,15 @@
      .cng-major-action-clear svg { width:13px; height:13px; }
      .cng-major-error { min-height:0; margin:0; color:var(--bad,#E11D48); font-size:11.5px; line-height:1.35; }
      .cng-major-error:empty { display:none; }
-           .cng-major-list { position:fixed; z-index:10020; display:none; margin:0; padding:6px; max-height:220px; overflow-y:auto; overscroll-behavior:contain; list-style:none; border:1px solid rgba(255,255,255,.9); border-radius:14px; background:rgba(255,255,255,.78); -webkit-backdrop-filter:blur(28px) saturate(1.85); backdrop-filter:blur(28px) saturate(1.85); color:#0A0F1E; box-shadow:0 18px 44px -12px rgba(12,26,58,.24), inset 0 1px 0 rgba(255,255,255,.95); scrollbar-width:thin; }
-      .cng-major-list.is-open { display:block; }
+                       .cng-major-list { position:fixed; z-index:10020; display:none; margin:0; padding:6px; overscroll-behavior:contain; list-style:none; border:1px solid rgba(255,255,255,.9); border-radius:14px; background:rgba(255,255,255,.78); -webkit-backdrop-filter:blur(28px) saturate(1.85); backdrop-filter:blur(28px) saturate(1.85); color:#0A0F1E; box-shadow:0 18px 44px -12px rgba(12,26,58,.24), inset 0 1px 0 rgba(255,255,255,.95); scrollbar-width:thin; }
+       .cng-major-list:not(.is-cohort-menu) { max-height:220px; overflow-y:auto; }
+       .cng-major-list.is-cohort-menu { position:absolute; left:0; right:auto; top:calc(100% + 6px); width:100%; min-width:max-content; }
+       .cng-major-list.is-open { display:block; }
       [data-theme="dark"] .cng-major-list { border-color:rgba(255,255,255,.18); background:rgba(18,24,42,.82); color:#F1F5F9; -webkit-backdrop-filter:blur(28px) saturate(1.8); backdrop-filter:blur(28px) saturate(1.8); }
-     .cng-major-option { width:100%; display:grid; grid-template-columns:16px minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 10px; border:0; border-radius:9px; background:transparent; color:inherit; font:inherit; font-size:13px; line-height:1.3; text-align:left; white-space:nowrap; cursor:pointer; }
+           .cng-major-option { width:100%; display:grid; grid-template-columns:16px minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 10px; border:0; border-radius:9px; background:transparent; color:inherit; font:inherit; font-size:13px; line-height:1.3; text-align:left; white-space:nowrap; cursor:pointer; }
+      .cng-cohort-option { position:relative; display:flex; align-items:center; justify-content:center; text-align:center; white-space:nowrap; padding:9px 28px; }
+      .cng-cohort-option .cng-major-check { position:absolute; left:10px; }
+
      .cng-major-option:hover, .cng-major-option.is-active, .cng-major-option.is-selected { background:rgba(var(--accent-rgb,0,113,227),.10); color:var(--accent,#0071E3); }
      .cng-major-check { display:inline-block; color:var(--accent,#0071E3); font-size:13px; font-weight:700; text-align:center; }
      .major-course-count { color:#64748b; font-size:10px; font-weight:600; }
@@ -1373,7 +1379,7 @@
      html[data-theme="dark"][data-perf="ultra-lite"] .cng-stu-dialog { background:#1A2232 !important; }
      html[data-perf="ultra-lite"] .cng-major-list { background:#fff !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
      html[data-theme="dark"][data-perf="ultra-lite"] .cng-major-list { background:#1A2232 !important; }
-           @media (max-width:480px) { .cng-stu-dialog { padding:20px 18px; max-height:calc(100dvh - 24px); } }
+                       @media (max-width:480px) { .cng-stu-dialog { padding:16px 16px; } }
 
     @media (prefers-reduced-motion:reduce) { .cng-stu-backdrop,.cng-stu-dialog,.cng-stu-pill,.cng-stu-btn-primary,.cng-stu-btn-ghost { transition:none!important; animation:none!important; } }
 
@@ -1579,7 +1585,7 @@
            <div class="cng-stu-field"><label for="cngStuClass">Lớp</label><input id="cngStuClass" type="text" maxlength="30" placeholder="VD: DHTI18A1HN" autocomplete="off" /></div>
          </div>
                    <div class="cng-stu-row cng-stu-row--cohort">
-            <div class="cng-stu-field"><label id="cngStuCohortLabel">Khóa</label><input id="cngStuCohort" type="hidden" value="" /><div class="cng-stu-select" id="cngCohortControl"><button type="button" id="cngCohortToggle" class="cng-stu-select-trigger" aria-label="Chọn khóa" aria-haspopup="listbox" aria-expanded="false" aria-controls="cngMajorOptions"><span id="cngCohortValue" class="cng-stu-select-value">— Chọn khóa —</span><svg class="cng-stu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+            <div class="cng-stu-field"><label id="cngStuCohortLabel">Khóa</label><input id="cngStuCohort" type="hidden" value="" /><div class="cng-stu-select" id="cngCohortControl"><button type="button" id="cngCohortToggle" class="cng-stu-select-trigger" aria-label="Chọn khóa" aria-haspopup="listbox" aria-expanded="false" aria-controls="cngMajorOptions"><span id="cngCohortValue" class="cng-stu-select-value">Chọn khóa</span><svg class="cng-stu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
             <div class="cng-stu-field" id="cngMajorField"><label for="cngStuMajor">Ngành</label><div class="cng-major-control" id="cngMajorControl"><input id="cngStuMajor" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cngMajorOptions" placeholder="Tìm hoặc chọn ngành" autocomplete="off" /><span class="cng-major-actions"><button type="button" id="cngMajorClear" class="cng-major-action cng-major-action-clear hidden" aria-label="Xóa ngành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><button type="button" id="cngMajorToggle" class="cng-major-action" aria-label="Mở danh sách ngành" aria-haspopup="listbox" aria-expanded="false" aria-controls="cngMajorOptions"><svg class="cng-stu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span></div><p id="cngMajorError" class="cng-major-error" aria-live="polite"></p></div>
           </div>
          <p class="cng-stu-error" id="cngStuError" role="alert"></p>
@@ -3725,7 +3731,7 @@ api.attach = root => {
                 Công cụ hỗ trợ tính điểm và dự phóng học bổng dành riêng cho sinh viên UNETI. Tích hợp thang 9 bậc QĐ 832, Phiếu ĐRL QĐ 848/2023 và xét Học bổng KKHT QĐ 863/2025.
               </p>
               <div class="row-wrap" style="padding-top:4px;">
-                <span class="lm-stage" style="--h:54px;--fs:17px;"><span class="lm-plate" aria-hidden="true"></span><button type="button" data-go="calc" class="lm-btn hero-start-btn"><span class="lbl">Nhập điểm của bạn </span><span class="hero-action-arrow" aria-hidden="true">→</span></button></span>
+                <span class="lm-stage" style="--h:54px;--fs:17px;"><span class="lm-plate" aria-hidden="true"></span><button type="button" data-action="semester-entry" class="lm-btn hero-start-btn"><span class="lbl">Nhập điểm của bạn </span><span class="hero-action-arrow" aria-hidden="true">→</span></button></span>
                 <button type="button" id="btn-home-sample" class="btn btn-glass btn-lg">Tải lại 6 môn mẫu</button>
               </div>
             </div>
@@ -4252,6 +4258,7 @@ api.attach = root => {
               <div id="sm-filters" class="row-wrap">${[['all','Tất cả'],['pass','Đạt'],['fail','F+ / F'],['pf','Ngoài GPA (GDTC/QP)'],['retake','Học lại']].map(([k,l])=>`<button type="button" data-sf="${k}" class="btn btn-sm btn-glass">${l}</button>`).join('')}</div>
               <div class="row-wrap">
                 <button type="button" data-action="pick-major-courses" class="btn btn-glass btn-sm">Chọn môn theo ngành</button>
+                <button type="button" data-action="manual-course" class="btn btn-glass btn-sm">+ Thêm môn thủ công</button>
                 <button type="button" id="btn-sm-sample" class="btn btn-soft btn-sm">Tải lại 6 môn mẫu</button>
                 <button type="button" id="btn-sm-add-pf" class="btn btn-glass btn-sm">+ Thêm GDTC / GDQP-AN</button>
                 <span class="lm-stage" style="--h:38px;--fs:13.5px;"><span class="lm-plate" aria-hidden="true"></span><button type="button" data-go="calc" class="lm-btn"><svg class="ico" viewBox="0 0 115 115" aria-hidden="true"><g stroke="currentColor" stroke-width="17" stroke-linecap="round"><path d="M57.5 8.5 V106.5"/><path d="M8.5 57.5 H106.5"/></g></svg><span class="lbl">Thêm môn</span></button></span>
@@ -4791,15 +4798,66 @@ api.attach = root => {
      window.CNG_EXTRACT_MAJOR_ENTRY = extractMajorEntry;
      window.CNG_FIND_CURRICULUM_MAJOR = findCurriculumMajor;
 
-    function openManualCourseEntry() {
-      const root = document.getElementById('overlay-root');
-      if (root) { root.dataset.coursePickerToken = ''; root.classList.remove('is-open'); closeModal(); }
-      document.body.style.removeProperty('overflow');
-      const sem = getSem(); if (!Array.isArray(sem.courses)) sem.courses = [];
-      if (!state.semesters.includes(sem)) state.semesters.push(sem);
-      switchTab('calc');
-    }
-    function openCoursePickerOrProfile() {
+         function closeTransientOverlays() {
+       const root = document.getElementById('overlay-root');
+       if (root) {
+         root.dataset.coursePickerToken = '';
+         root.classList.remove('is-open', 'palette-preview');
+         root.innerHTML = '';
+       }
+       window.dispatchEvent(new CustomEvent('cng:close-overlays'));
+       document.querySelectorAll('.cng-modal-backdrop, .cng-stu-backdrop').forEach(backdrop => {
+         backdrop.classList.remove('is-open', 'is-closing');
+         backdrop.setAttribute('aria-hidden', 'true');
+       });
+       document.getElementById('cngMajorOptions')?.classList.remove('is-open');
+       document.body.style.removeProperty('overflow');
+     }
+     async function routeToSemesterAction(action) {
+       closeTransientOverlays();
+       const sem = getSem();
+       if (!Array.isArray(sem.courses)) sem.courses = [];
+       if (!state.semesters.includes(sem)) state.semesters.push(sem);
+       if (state.activeTab !== 'sem') {
+         switchTab('sem');
+         await new Promise(resolve => setTimeout(resolve, 210));
+         await new Promise(resolve => requestAnimationFrame(resolve));
+       }
+       if (action === 'major') openCoursePickerOrProfile();
+       else if (action === 'manual') openManualCourseEntry();
+     }
+     function openManualCourseEntry() {
+       const sem = getSem();
+       if (!Array.isArray(sem.courses)) sem.courses = [];
+       openModal(`<div class="glass-modal modal-body stack-sm" style="max-width:480px;">
+         <div class="between"><h2 class="tight" style="font-size:21px;font-weight:800;">Thêm môn thủ công</h2><button type="button" id="manual-course-close" class="btn btn-glass btn-sm">Đóng</button></div>
+         <label class="stack-xs"><span class="field-label">Tên môn học</span><input id="manual-course-name" class="in" maxlength="120" placeholder="VD: Lập trình Web" /></label>
+         <div class="row-wrap">
+           <label class="stack-xs" style="flex:1;min-width:120px;"><span class="field-label">Số tín chỉ</span><input id="manual-course-credits" class="in" type="number" min="1" max="15" value="3" /></label>
+           <label class="stack-xs" style="flex:1;min-width:120px;"><span class="field-label">Điểm tổng kết (0–10)</span><input id="manual-course-score" class="in" inputmode="decimal" placeholder="VD: 8,5" /></label>
+         </div>
+         <div class="row-wrap" style="justify-content:flex-end;"><button type="button" id="manual-course-cancel" class="btn btn-glass">Hủy</button><button type="button" id="manual-course-save" class="btn btn-primary">Thêm môn</button></div>
+       </div>`, root => {
+         const nameInput = root.querySelector('#manual-course-name');
+         const creditsInput = root.querySelector('#manual-course-credits');
+         const scoreInput = root.querySelector('#manual-course-score');
+         const close = () => closeModal();
+         root.querySelector('#manual-course-close').addEventListener('click', close);
+         root.querySelector('#manual-course-cancel').addEventListener('click', close);
+         root.querySelector('#manual-course-save').addEventListener('click', () => {
+           const name = nameInput.value.trim();
+           const credits = clamp(Math.round(Number(creditsInput.value) || 3), 1, 15);
+           const score = parseNum(scoreInput.value);
+           if (!name) { try { nameInput.focus(); } catch {} return; }
+           if (!Number.isFinite(score) || score < 0 || score > 10) { try { scoreInput.focus(); } catch {} return; }
+           const grade = scoreToGrade(score);
+           sem.courses.push({ id: uid(), name, credits, type: 'lt', wQt: 40, dkWeight: 2, cc: '', tx: ['','','',''], dk: ['','','',''], qt: null, ck: grade.score10, final10: grade.score10, letter: grade.letter, g4: grade.g4, isRetake: false, banned: false, passCond: true });
+           saveNow(); closeModal(); syncAllViews(); showToast(`Đã thêm "${name}" vào ${displaySemesterName(sem)}.`);
+         });
+         try { nameInput.focus({ preventScroll: true }); } catch { try { nameInput.focus(); } catch {} }
+       });
+     }
+     function openCoursePickerOrProfile() {
       let profile = null;
       try { profile = JSON.parse(localStorage.getItem('cng_student_profile') || 'null'); } catch {}
       if (!profile?.cohort || !profile?.major) { window.dispatchEvent(new CustomEvent('cng:edit-student-profile')); return; }
@@ -5052,8 +5110,9 @@ api.attach = root => {
     function initGlobalEvents() {
       document.addEventListener('click', e => {
         const action = e.target.closest('[data-action]');
-        if (action?.dataset.action === 'manual-course') { openManualCourseEntry(); return; }
-        if (action?.dataset.action === 'pick-major-courses') { openCoursePickerOrProfile(); return; }
+        if (action?.dataset.action === 'semester-entry') { routeToSemesterAction('entry'); return; }
+        if (action?.dataset.action === 'manual-course') { routeToSemesterAction('manual'); return; }
+        if (action?.dataset.action === 'pick-major-courses') { routeToSemesterAction('major'); return; }
         const acc = e.target.closest('[data-acc]');
         if (acc) { document.getElementById(acc.dataset.acc)?.classList.toggle('is-open'); return; }
         const go = e.target.closest('[data-go]'); if (go) { if (go.dataset.go === 'calc') getSem(); switchTab(go.dataset.go); return; }
@@ -5504,6 +5563,7 @@ api.attach = root => {
       });
     }
     fbOpen?.addEventListener('click', openFeedbackModal);
+    window.addEventListener('cng:close-overlays', () => { closeFeedbackModal(); closeLegalModal(); });
     fbClose?.addEventListener('click', closeFeedbackModal);
     fbBackdrop?.addEventListener('click', event => { if (event.target === fbBackdrop) closeFeedbackModal(); });
     document.querySelectorAll('[data-cng-modal]').forEach(button => button.addEventListener('click', () => openLegalModal(button.dataset.cngModal)));
@@ -5541,7 +5601,7 @@ api.attach = root => {
      const normalizeMajor = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLocaleLowerCase('vi').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
            const majorByNormalized = new Map(MAJOR_OPTIONS.flatMap(item => [item.name, ...item.aliases].map(value => [normalizeMajor(value), item.name])));
       window.CNG_MAJOR_ALIAS_MAP = Object.fromEntries(majorByNormalized);
-      const cohortOptions = [{ value:'', label:'— Chọn khóa —' }, { value:'K18', label:'KHÓA 18' }, { value:'K19', label:'KHÓA 19' }, { value:'K20', label:'KHÓA 20' }];
+             const cohortOptions = [{ value:'', label:'Chọn khóa' }, { value:'K18', label:'KHÓA 18' }, { value:'K19', label:'KHÓA 19' }, { value:'K20', label:'KHÓA 20' }];
 
     function loadProfile() {
       try {
@@ -5645,9 +5705,9 @@ api.attach = root => {
         let majorListVersion = 0;
         const exactMajor = value => majorByNormalized.get(normalizeMajor(value)) || '';
         const majorMatches = (major, query) => [major.name, ...major.aliases].some(value => normalizeMajor(value).includes(query));
-        const cohortLabel = value => cohortOptions.find(option => option.value === value)?.label || '— Chọn khóa —';
-        function positionOptionList() {
-          if (!optionList.classList.contains('is-open') || !activeMenu) return;
+                 const cohortLabel = value => cohortOptions.find(option => option.value === value)?.label || 'Chọn khóa';
+         function positionOptionList() {
+           if (!optionList.classList.contains('is-open') || !activeMenu || activeMenu === 'cohort') return;
           const anchor = activeMenu === 'major' ? majorControl : cohortControl;
           const rect = anchor.getBoundingClientRect(), gap = 6;
           const roomBelow = Math.max(0, window.innerHeight - rect.bottom - gap);
@@ -5669,9 +5729,11 @@ api.attach = root => {
             ? `${Math.max(8, rect.top - Math.min(optionList.scrollHeight || maxHeight, maxHeight) - gap)}px`
             : `${rect.bottom + gap}px`;
         }
-        function closeMenu(restoreDraft = false) {
-          if (restoreDraft && activeMenu === 'major') majorInput.value = committedMajor;
-          optionList.classList.remove('is-open');
+                 function closeMenu(restoreDraft = false) {
+           if (restoreDraft && activeMenu === 'major') majorInput.value = committedMajor;
+           optionList.classList.remove('is-open', 'is-cohort-menu');
+           document.body.appendChild(optionList);
+           optionList.style.left = ''; optionList.style.right = ''; optionList.style.top = ''; optionList.style.width = ''; optionList.style.minWidth = ''; optionList.style.maxHeight = '';
           majorInput.setAttribute('aria-expanded', 'false'); majorToggle.setAttribute('aria-expanded', 'false');
           cohortToggle.setAttribute('aria-expanded', 'false'); majorControl.classList.remove('is-open'); cohortControl.classList.remove('is-open');
           majorInput.removeAttribute('aria-activedescendant'); activeOptionIndex = -1; activeMenu = null;
@@ -5691,11 +5753,14 @@ api.attach = root => {
            });
 
         }
-        function optionMarkup(label, value, index, selected, kind, badge = '') {
-          return `<li role="option" id="cng-option-${kind}-${index}" aria-selected="${selected ? 'true' : 'false'}"><button type="button" class="cng-major-option${selected ? ' is-selected' : ''}" data-option-kind="${kind}" data-option-index="${index}" data-option-value="${value}"><span class="cng-major-check" aria-hidden="true">${selected ? '✓' : ''}</span><span>${label}</span>${kind === 'major' ? `<span class="major-course-count">${badge}</span>` : '<span></span>'}</button></li>`;
-        }
-        function renderMajorOptions(query = null) {
-          activeMenu = 'major'; majorControl.classList.add('is-open'); cohortControl.classList.remove('is-open'); cohortToggle.setAttribute('aria-expanded', 'false');
+                 function optionMarkup(label, value, index, selected, kind, badge = '') {
+           return `<li role="option" id="cng-option-${kind}-${index}" aria-selected="${selected ? 'true' : 'false'}"><button type="button" class="cng-major-option${kind === 'cohort' ? ' cng-cohort-option' : ''}${selected ? ' is-selected' : ''}" data-option-kind="${kind}" data-option-index="${index}" data-option-value="${value}"><span class="cng-major-check" aria-hidden="true">${selected ? '✓' : ''}</span><span>${label}</span>${kind === 'major' ? `<span class="major-course-count">${badge}</span>` : '<span></span>'}</button></li>`;
+         }
+         function renderMajorOptions(query = null) {
+           activeMenu = 'major';
+           optionList.classList.remove('is-cohort-menu'); document.body.appendChild(optionList);
+           optionList.style.left = ''; optionList.style.right = ''; optionList.style.top = ''; optionList.style.width = ''; optionList.style.minWidth = ''; optionList.style.maxHeight = '';
+           majorControl.classList.add('is-open'); cohortControl.classList.remove('is-open'); cohortToggle.setAttribute('aria-expanded', 'false');
           const needle = query === null ? '' : normalizeMajor(query);
           filteredMajors = MAJOR_OPTIONS.filter(item => !needle || majorMatches(item, needle)).map(item => item.name);
           activeOptionIndex = -1;
@@ -5711,14 +5776,16 @@ api.attach = root => {
           });
           loadMajorCounts(cohortInput.value, version);
         }
-        function renderCohortOptions() {
-          activeMenu = 'cohort'; cohortControl.classList.add('is-open'); majorControl.classList.remove('is-open');
-          majorInput.setAttribute('aria-expanded', 'false'); majorToggle.setAttribute('aria-expanded', 'false');
-          const selected = cohortInput.value;
-          optionList.innerHTML = cohortOptions.map((option, index) => optionMarkup(option.label, option.value, index, option.value === selected, 'cohort')).join('');
-          optionList.classList.add('is-open'); cohortToggle.setAttribute('aria-expanded', 'true');
-          requestAnimationFrame(() => { positionOptionList(); optionList.querySelector('.is-selected')?.scrollIntoView({ block:'nearest' }); });
-        }
+                 function renderCohortOptions() {
+           activeMenu = 'cohort'; cohortControl.classList.add('is-open'); majorControl.classList.remove('is-open');
+           majorInput.setAttribute('aria-expanded', 'false'); majorToggle.setAttribute('aria-expanded', 'false');
+           const selected = cohortInput.value;
+           optionList.innerHTML = cohortOptions.map((option, index) => optionMarkup(option.value ? option.label : 'Chọn khóa', option.value, index, option.value === selected, 'cohort')).join('');
+           optionList.classList.add('is-open', 'is-cohort-menu'); cohortControl.appendChild(optionList);
+           optionList.style.left = '0'; optionList.style.right = 'auto'; optionList.style.top = 'calc(100% + 6px)'; optionList.style.width = '100%'; optionList.style.minWidth = 'max-content'; optionList.style.maxHeight = '';
+           cohortToggle.setAttribute('aria-expanded', 'true');
+           requestAnimationFrame(() => { try { optionList.querySelector('.is-selected')?.scrollIntoView({ block:'nearest' }); } catch {} });
+         }
         function syncCohortDetails() {
           cohortValue.textContent = cohortLabel(cohortInput.value);
           const examples = { K18:['24103100001','DHTI18A1HN'], K19:['25103100001','DHTI19A1HN'], K20:['26103100001','DHTI20A1HN'] }[cohortInput.value];
@@ -5873,6 +5940,7 @@ api.attach = root => {
          const honeyEl = document.getElementById("cngStuHoney");
          sendStudentProfile({ name, mssv, className, cohort: profile.cohort, major: profile.major }, hadProfile, honeyEl ? honeyEl.value : "");
       });
+      window.addEventListener('cng:close-overlays', () => { closeMenu(true); closeModal(false); });
       closeBtn.addEventListener('click', () => closeModal(true));
       skipBtn.addEventListener('click', () => closeModal(true));
       clearBtn.addEventListener('click', () => {
