@@ -1279,8 +1279,28 @@
     .cng-stu-field input { width:100%; padding:11px 13px; border-radius:14px; border:1px solid rgba(110,140,195,.28); background:var(--input-bg,rgba(255,255,255,.72)); color:var(--ink,#0A0F1E); font:inherit; font-size:14px; font-weight:500; outline:none; box-sizing:border-box; transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
     [data-theme="dark"] .cng-stu-field input { border-color:rgba(145,180,255,.22); color:var(--ink,#F4F7FC); }
     .cng-stu-field input::placeholder { color:var(--ink-3,#687791); opacity:.72; font-weight:400; }
-    .cng-stu-field input:focus { border-color:var(--accent,#0071E3); box-shadow:0 0 0 3px rgba(var(--accent-rgb,0,113,227),.18); }
-    .cng-stu-error { margin:0; min-height:16px; font-size:12.5px; font-weight:500; color:var(--bad,#E11D48); }
+         .cng-stu-field input:focus, .cng-stu-field select:focus { border-color:var(--accent,#0071E3); box-shadow:0 0 0 3px rgba(var(--accent-rgb,0,113,227),.18); }
+     .cng-stu-field select { width:100%; padding:11px 38px 11px 13px; border-radius:var(--r-input,14px); border:1px solid rgba(110,140,195,.28); background-color:var(--input-bg,rgba(255,255,255,.72)); color:var(--ink,#0A0F1E); font:inherit; font-size:14px; font-weight:500; outline:none; box-sizing:border-box; appearance:none; -webkit-appearance:none; color-scheme:light dark; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23687791' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 13px center; }
+     [data-theme="dark"] .cng-stu-field select { border-color:rgba(145,180,255,.22); color:var(--ink,#F4F7FC); }
+     .cng-stu-field select option { color:#172033; background:#fff; }
+     .cng-stu-field input:focus, .cng-stu-field select:focus { border-color:var(--accent,#0071E3); box-shadow:0 0 0 3px rgba(var(--accent-rgb,0,113,227),.18); }
+     .cng-major-control { display:flex; min-width:0; position:relative; }
+     .cng-major-control input { min-width:0; padding-right:76px; border-radius:var(--r-input,14px); }
+     .cng-major-control input.is-invalid { border-color:var(--bad,#E11D48); }
+     .cng-major-actions { position:absolute; right:5px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:1px; }
+     .cng-major-action { width:30px; height:32px; display:inline-flex; align-items:center; justify-content:center; border-radius:9px; color:var(--ink-2,#3A465E); font-size:19px; line-height:1; }
+     .cng-major-action:hover { color:var(--accent,#0071E3); background:rgba(var(--accent-rgb,0,113,227),.10); }
+     .cng-major-error { min-height:0; margin:0; color:var(--bad,#E11D48); font-size:11.5px; line-height:1.35; }
+     .cng-major-error:empty { display:none; }
+     .cng-major-list { position:fixed; z-index:10002; display:none; margin:0; padding:5px; overflow-y:auto; overscroll-behavior:contain; list-style:none; border:1px solid rgba(var(--accent-rgb,0,113,227),.26); border-radius:14px; background:var(--card-bg,rgba(255,255,255,.98)); color:var(--ink,#0A0F1E); box-shadow:0 14px 34px rgba(10,18,42,.20), inset 0 1px 0 var(--rim-top,rgba(255,255,255,.88)); }
+     .cng-major-list.is-open { display:block; }
+     .cng-major-option { width:100%; display:block; padding:9px 11px; border:0; border-radius:9px; background:transparent; color:inherit; font:inherit; font-size:13px; line-height:1.3; text-align:left; cursor:pointer; }
+     .cng-major-option:hover, .cng-major-option.is-active { background:rgba(var(--accent-rgb,0,113,227),.13); color:var(--accent,#0071E3); }
+     .cng-major-empty { padding:10px 11px; color:var(--ink-2,#3A465E); font-size:12px; line-height:1.4; }
+     [data-theme="dark"] .cng-major-list { background:#172033; border-color:rgba(145,180,255,.3); color:#F4F7FC; }
+     [data-theme="dark"] .cng-major-option:hover, [data-theme="dark"] .cng-major-option.is-active { background:rgba(var(--accent-rgb,75,163,255),.2); color:var(--accent,#4BA3FF); }
+     [data-theme="dark"] .cng-major-empty { color:#B3C0D8; }
+     .cng-stu-error { margin:0; min-height:16px; font-size:12.5px; font-weight:500; color:var(--bad,#E11D48); }
     .cng-stu-privacy { margin:-4px 0 2px; font-size:11.8px; line-height:1.45; color:var(--ink-3,#687791); }
     .cng-stu-actions { display:flex; align-items:center; gap:10px; margin-top:2px; }
     .cng-stu-btn-primary { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 16px; border:0; border-radius:14px; background:linear-gradient(135deg,var(--accent,#0071E3),color-mix(in srgb,var(--accent,#0071E3) 50%,var(--accent-2,#22B8CF))); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 10px 22px -8px rgba(var(--accent-rgb,0,113,227),.56),inset 0 1px .5px rgba(255,255,255,.5); transition:transform .22s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)),filter .2s ease; }
@@ -1490,11 +1510,15 @@
              <form class="cng-stu-form" id="cngStudentForm" novalidate>
          <input type="text" id="cngStuHoney" name="honey" class="cng-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
          <div class="cng-stu-field"><label for="cngStuName">Họ và tên</label><input id="cngStuName" type="text" maxlength="60" placeholder="VD: Nguyễn Văn A" autocomplete="name" /></div>
-        <div class="cng-stu-row">
-          <div class="cng-stu-field"><label for="cngStuId">Mã sinh viên</label><input id="cngStuId" type="text" maxlength="24" placeholder="VD: 24103100001" autocomplete="off" /></div>
-          <div class="cng-stu-field"><label for="cngStuClass">Lớp</label><input id="cngStuClass" type="text" maxlength="30" placeholder="VD: DHTI18A1HN" autocomplete="off" /></div>
-        </div>
-        <p class="cng-stu-error" id="cngStuError" role="alert"></p>
+                 <div class="cng-stu-row">
+           <div class="cng-stu-field"><label for="cngStuId">Mã sinh viên</label><input id="cngStuId" type="text" maxlength="24" placeholder="VD: 24103100001" autocomplete="off" /></div>
+           <div class="cng-stu-field"><label for="cngStuClass">Lớp</label><input id="cngStuClass" type="text" maxlength="30" placeholder="VD: DHTI18A1HN" autocomplete="off" /></div>
+         </div>
+         <div class="cng-stu-row">
+           <div class="cng-stu-field"><label for="cngStuCohort">Khóa</label><select id="cngStuCohort" aria-label="Chọn khóa"><option value="">— Chọn khóa —</option><option value="K18">KHÓA 18</option><option value="K19">KHÓA 19</option><option value="K20">KHÓA 20</option></select></div>
+           <div class="cng-stu-field" id="cngMajorField"><label for="cngStuMajor">Ngành</label><div class="cng-major-control" id="cngMajorControl"><input id="cngStuMajor" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cngMajorOptions" placeholder="Tìm hoặc chọn ngành" autocomplete="off" /><span class="cng-major-actions"><button type="button" id="cngMajorClear" class="cng-major-action hidden" aria-label="Xóa ngành">×</button><button type="button" id="cngMajorToggle" class="cng-major-action" aria-label="Mở danh sách ngành" aria-expanded="false">▾</button></span></div><p id="cngMajorError" class="cng-major-error" aria-live="polite"></p></div>
+         </div>
+         <p class="cng-stu-error" id="cngStuError" role="alert"></p>
                  <p class="cng-stu-privacy">Chào mừng bạn đến với CUNOGPA! Hành trình đại học không chỉ là những con điểm, mà còn là từng bước nỗ lực mỗi ngày để chạm tới phiên bản tốt hơn của chính mình. Chúc bạn một học kỳ thật nhiều năng lượng, bứt phá GPA và tự tin chinh phục những suất học bổng UNETI nhé!</p>
         <div class="cng-stu-actions">
           <button type="button" class="cng-stu-btn-ghost" id="cngStuSkipBtn">Để sau</button>
@@ -3160,7 +3184,7 @@ api.attach = root => {
           theme: 'light', palette: 'sapphire', glassClarity: 0.32,
           fxLevel: 'full', fxTint: true, fxSeen: 1,
           enable3D: true, reduceMotion: false,
-          tuitionPerCredit: 600000, avgCredits748: 18, hbReg: '863',
+          tuitionPerCredit: 540000, avgCredits748: 18, hbReg: '863',
         },
         activeTab: 'home', activeSemId: s1, semFilter: 'all',
         subjectTarget: 7.0,
@@ -4769,7 +4793,7 @@ api.attach = root => {
           <ul style="margin:6px 0 12px;padding-left:18px;list-style:disc;">
             <li style="margin-bottom:4px;">Mã phản hồi đánh số thứ tự tự động (ví dụ: <code>00001</code>, <code>00002</code>, ...) và thời điểm gửi.</li>
             <li style="margin-bottom:4px;">Số sao đánh giá (1–5), nhãn đánh giá, nội dung góp ý bạn nhập và đường dẫn trang gửi.</li>
-            <li style="margin-bottom:4px;">Họ và tên, MSSV, Lớp (chỉ có nếu bạn đã nhập trước đó trong biểu mẫu chào mừng).</li>
+                         <li style="margin-bottom:4px;">Họ và tên, MSSV, Lớp, Khóa, Ngành (chỉ có nếu bạn đã nhập trước đó trong biểu mẫu chào mừng).</li>
           </ul>
           <p>Dữ liệu này được gửi trực tiếp qua <strong>Google Apps Script</strong> vào <strong>Google Sheets</strong> và thông báo qua <strong>Gmail</strong> của tác giả.</p>
 
@@ -4916,11 +4940,13 @@ api.attach = root => {
          try {
            const savedStudent = JSON.parse(localStorage.getItem('cng_student_profile') || 'null');
            if (savedStudent && typeof savedStudent === 'object') {
-             studentInfo = {
-               name: String(savedStudent.name || ''),
-               mssv: String(savedStudent.mssv || ''),
-               className: String(savedStudent.className || '')
-             };
+                       studentInfo = {
+                name: String(savedStudent.name || ''),
+                mssv: String(savedStudent.mssv || ''),
+                className: String(savedStudent.className || ''),
+                cohort: String(savedStudent.cohort || ''),
+                major: String(savedStudent.major || '')
+              };
            }
          } catch {}
          const payload = {
@@ -5086,13 +5112,20 @@ api.attach = root => {
     const safeSet = (key, val) => { try { localStorage.setItem(key, val); } catch {} };
     const safeRemove = key => { try { localStorage.removeItem(key); } catch {} };
 
+    const STUDENT_MAJORS = ['TCNH','Bảo hiểm','QTDVDL&LH','QTKS','NNA','CNKT Điện Tử VT','CNKT Máy tính','CN Dệt may','CN vật liệu dệt may','KDTM','Logistics & QL chuỗi cung ứng','Kế toán','Kiểm toán','CNTT','MMT&TTDL','CNKT Cơ khí','CNKT Cơ Điện tử','CNKT Ô tô','CN Thực phẩm','Khoa học dữ liệu','CNKT Điện, Điện tử','CNKT Điều khiển & TĐH','QTKD','Marketing','ĐBCL&ATTP'];
+    const normalizeMajor = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+    const majorByNormalized = new Map(STUDENT_MAJORS.map(name => [normalizeMajor(name), name]));
     function loadProfile() {
       try {
         const raw = safeGet(PROFILE_KEY);
         if (!raw) return null;
         const obj = JSON.parse(raw);
-        const profile = { name: String(obj.name || '').trim(), mssv: String(obj.mssv || '').trim(), className: String(obj.className || '').trim() };
-        return profile.name || profile.mssv || profile.className ? profile : null;
+        const profile = {
+          name: String(obj.name || '').trim(), mssv: String(obj.mssv || '').trim(), className: String(obj.className || '').trim(),
+          cohort: ['K18','K19','K20'].includes(obj.cohort) ? obj.cohort : '',
+          major: majorByNormalized.get(normalizeMajor(obj.major)) || ''
+        };
+        return profile.name || profile.mssv || profile.className || profile.cohort || profile.major ? profile : null;
       } catch { return null; }
     }
          function saveProfile(profile) {
@@ -5118,9 +5151,11 @@ api.attach = root => {
          type: "student_profile",
          honey: "",
          action: isUpdate ? "Cập nhật" : "Mới",
-         name: profile.name,
-         mssv: profile.mssv,
-         className: profile.className,
+                   name: profile.name,
+          mssv: profile.mssv,
+          className: profile.className,
+          cohort: profile.cohort,
+          major: profile.major,
          createdAt: new Date().toISOString(),
          page: window.location.href
        };
@@ -5157,13 +5192,93 @@ api.attach = root => {
       const form = document.getElementById('cngStudentForm');
       const nameInput = document.getElementById('cngStuName');
       const idInput = document.getElementById('cngStuId');
-      const classInput = document.getElementById('cngStuClass');
-      const errorEl = document.getElementById('cngStuError');
+             const classInput = document.getElementById('cngStuClass');
+       const cohortInput = document.getElementById('cngStuCohort');
+       const majorInput = document.getElementById('cngStuMajor');
+       const majorControl = document.getElementById('cngMajorControl');
+       const majorField = document.getElementById('cngMajorField');
+       const majorError = document.getElementById('cngMajorError');
+       const majorClear = document.getElementById('cngMajorClear');
+       const majorToggle = document.getElementById('cngMajorToggle');
+       const errorEl = document.getElementById('cngStuError');
       const closeBtn = document.getElementById('cngStuCloseBtn');
       const skipBtn = document.getElementById('cngStuSkipBtn');
       const clearBtn = document.getElementById('cngStuClearBtn');
-      if (!slot || !backdrop || !form) return;
-      let closeTimer = null;
+             if (!slot || !backdrop || !form) return;
+       let closeTimer = null;
+       const optionList = document.createElement('ul');
+       optionList.id = 'cngMajorOptions'; optionList.className = 'cng-major-list';
+       optionList.setAttribute('role', 'listbox'); optionList.setAttribute('aria-label', 'Danh sách ngành');
+       document.body.appendChild(optionList);
+       let filteredMajors = STUDENT_MAJORS.slice(), activeMajorIndex = -1;
+       const exactMajor = value => majorByNormalized.get(normalizeMajor(value)) || '';
+       function positionMajorList() {
+         if (!optionList.classList.contains('is-open')) return;
+         const rect = majorControl.getBoundingClientRect(), gap = 5, roomBelow = window.innerHeight - rect.bottom - gap, roomAbove = rect.top - gap;
+         const placeAbove = roomBelow < 190 && roomAbove > roomBelow;
+         const maxHeight = Math.max(100, Math.min(280, placeAbove ? roomAbove : roomBelow));
+         optionList.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8))}px`;
+         optionList.style.width = `${rect.width}px`; optionList.style.maxHeight = `${maxHeight}px`;
+         optionList.style.top = placeAbove ? `${Math.max(8, rect.top - Math.min(optionList.scrollHeight || maxHeight, maxHeight) - gap)}px` : `${rect.bottom + gap}px`;
+       }
+       function closeMajorList() {
+         optionList.classList.remove('is-open'); majorInput.setAttribute('aria-expanded', 'false'); majorToggle.setAttribute('aria-expanded', 'false'); majorInput.removeAttribute('aria-activedescendant'); activeMajorIndex = -1;
+       }
+       function renderMajorOptions(query = '') {
+         const needle = normalizeMajor(query);
+         filteredMajors = STUDENT_MAJORS.filter(name => !needle || normalizeMajor(name).includes(needle));
+         activeMajorIndex = -1;
+         optionList.innerHTML = filteredMajors.length
+           ? filteredMajors.map((name, index) => `<li role="option" id="cng-major-option-${index}" aria-selected="false"><button type="button" class="cng-major-option" data-major-index="${index}">${name}</button></li>`).join('')
+           : '<li class="cng-major-empty">Không tìm thấy ngành phù hợp — vui lòng xóa hoặc chọn trong danh sách</li>';
+         optionList.classList.add('is-open'); majorInput.setAttribute('aria-expanded', 'true'); majorToggle.setAttribute('aria-expanded', 'true');
+         majorClear.classList.toggle('hidden', !majorInput.value);
+         requestAnimationFrame(positionMajorList);
+       }
+       function setActiveMajor(index) {
+         if (!filteredMajors.length) return;
+         activeMajorIndex = (index + filteredMajors.length) % filteredMajors.length;
+         optionList.querySelectorAll('[role="option"]').forEach((option, i) => {
+           option.setAttribute('aria-selected', i === activeMajorIndex ? 'true' : 'false');
+           option.querySelector('button')?.classList.toggle('is-active', i === activeMajorIndex);
+         });
+         const active = optionList.querySelector(`#cng-major-option-${activeMajorIndex}`);
+         if (active) { majorInput.setAttribute('aria-activedescendant', active.id); active.scrollIntoView({ block:'nearest' }); }
+       }
+       function commitMajor(value = majorInput.value) {
+         const normalized = exactMajor(value);
+         if (normalized) { majorInput.value = normalized; majorInput.classList.remove('is-invalid'); majorError.textContent = ''; majorInput.removeAttribute('aria-invalid'); majorClear.classList.remove('hidden'); closeMajorList(); return normalized; }
+         majorInput.classList.toggle('is-invalid', !!value.trim());
+         majorError.textContent = value.trim() ? 'Chưa đúng tên ngành, bấm × để chọn lại' : '';
+         if (value.trim()) majorInput.setAttribute('aria-invalid', 'true'); else majorInput.removeAttribute('aria-invalid');
+         closeMajorList(); return '';
+       }
+       function chooseMajor(value) { majorInput.value = value; majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; majorClear.classList.remove('hidden'); closeMajorList(); }
+       function syncMajorClear() { majorClear.classList.toggle('hidden', !majorInput.value); }
+       function setProfileInputs(profile) {
+         nameInput.value = profile?.name || ''; idInput.value = profile?.mssv || ''; classInput.value = profile?.className || '';
+         cohortInput.value = profile?.cohort || ''; majorInput.value = profile?.major || '';
+         majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; syncMajorClear(); closeMajorList();
+       }
+       majorInput.addEventListener('focus', () => renderMajorOptions(majorInput.value));
+       majorInput.addEventListener('click', () => { if (!optionList.classList.contains('is-open')) renderMajorOptions(majorInput.value); });
+       majorInput.addEventListener('input', () => { majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; syncMajorClear(); renderMajorOptions(majorInput.value); });
+       majorInput.addEventListener('blur', () => setTimeout(() => { if (!optionList.contains(document.activeElement)) commitMajor(); }, 0));
+       majorInput.addEventListener('keydown', event => {
+         if (event.key === 'ArrowDown') { event.preventDefault(); if (!optionList.classList.contains('is-open')) renderMajorOptions(majorInput.value); setActiveMajor(activeMajorIndex + 1); }
+         else if (event.key === 'ArrowUp') { event.preventDefault(); if (!optionList.classList.contains('is-open')) renderMajorOptions(majorInput.value); setActiveMajor(activeMajorIndex < 0 ? filteredMajors.length - 1 : activeMajorIndex - 1); }
+         else if (event.key === 'Enter') { const exact = exactMajor(majorInput.value); if (activeMajorIndex >= 0 && filteredMajors[activeMajorIndex]) { event.preventDefault(); chooseMajor(filteredMajors[activeMajorIndex]); } else if (exact) { event.preventDefault(); chooseMajor(exact); } }
+         else if (event.key === 'Escape') { closeMajorList(); }
+       });
+       majorToggle.addEventListener('pointerdown', event => event.preventDefault());
+       majorToggle.addEventListener('click', () => optionList.classList.contains('is-open') ? closeMajorList() : renderMajorOptions(majorInput.value));
+       majorClear.addEventListener('pointerdown', event => event.preventDefault());
+       majorClear.addEventListener('click', () => { majorInput.value = ''; majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; syncMajorClear(); majorInput.focus({ preventScroll:true }); renderMajorOptions(''); });
+       optionList.addEventListener('pointerdown', event => { if (event.target.closest('[data-major-index]')) event.preventDefault(); });
+       optionList.addEventListener('click', event => { const option = event.target.closest('[data-major-index]'); if (option) chooseMajor(filteredMajors[Number(option.dataset.majorIndex)]); });
+       document.addEventListener('pointerdown', event => { if (!majorControl.contains(event.target) && !optionList.contains(event.target)) closeMajorList(); });
+       window.addEventListener('resize', positionMajorList);
+       window.addEventListener('scroll', positionMajorList, true);
       const createSep = () => {
         const sep = document.createElement('span');
         sep.className = 'cng-stu-sep'; sep.textContent = '·'; sep.setAttribute('aria-hidden', 'true');
@@ -5175,12 +5290,12 @@ api.attach = root => {
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = profile ? 'cng-stu-pill' : 'cng-stu-pill cng-stu-pill--empty';
         if (animatePop) btn.classList.add('is-pop');
-        btn.title = profile ? 'Bấm để sửa thông tin sinh viên' : 'Nhập họ tên, MSSV, lớp';
+                 btn.title = profile ? 'Bấm để sửa thông tin sinh viên' : 'Nhập họ tên, MSSV, lớp, khóa và ngành';
         btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-controls', 'cngStudentModal');
         if (profile) {
           const dot = document.createElement('span'); dot.className = 'cng-stu-dot'; dot.setAttribute('aria-hidden', 'true'); btn.appendChild(dot);
           const parts = [];
-          [['name', 'cng-stu-name'], ['mssv', 'cng-stu-meta'], ['className', 'cng-stu-meta']].forEach(([key, cls]) => {
+                     [['name', 'cng-stu-name'], ['mssv', 'cng-stu-meta'], ['className', 'cng-stu-meta'], ['cohort', 'cng-stu-meta'], ['major', 'cng-stu-meta']].forEach(([key, cls]) => {
             if (!profile[key]) return;
             const span = document.createElement('span'); span.className = cls; span.textContent = profile[key]; parts.push(span);
           });
@@ -5201,10 +5316,8 @@ api.attach = root => {
       function openModal() {
         clearTimeout(closeTimer);
         const profile = loadProfile();
-        nameInput.value = profile ? profile.name : '';
-        idInput.value = profile ? profile.mssv : '';
-        classInput.value = profile ? profile.className : '';
-        errorEl.textContent = '';
+                 setProfileInputs(profile);
+         errorEl.textContent = '';
         clearBtn.classList.toggle('hidden', !profile);
         backdrop.classList.remove('is-closing'); void backdrop.offsetWidth; backdrop.classList.add('is-open');
         backdrop.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
@@ -5222,11 +5335,13 @@ api.attach = root => {
       }
       form.addEventListener('submit', event => {
         event.preventDefault();
-        const name = nameInput.value.trim(), mssv = idInput.value.trim().toUpperCase(), className = classInput.value.trim().toUpperCase();
-        if (!name && !mssv && !className) { errorEl.textContent = 'Bạn hãy nhập ít nhất 1 thông tin hoặc bấm “Để sau” nhé.'; return; }
-        errorEl.textContent = '';
-                 const hadProfile = Boolean(loadProfile());
-         const profile = { name, mssv, className };
+                 const name = nameInput.value.trim(), mssv = idInput.value.trim().toUpperCase(), className = classInput.value.trim().toUpperCase();
+         const major = exactMajor(majorInput.value);
+         if (majorInput.value.trim() && !major) { commitMajor(); majorInput.focus({ preventScroll:true }); return; }
+         if (!name && !mssv && !className && !cohortInput.value && !major) { errorEl.textContent = 'Bạn hãy nhập ít nhất 1 thông tin hoặc bấm “Để sau” nhé.'; return; }
+         errorEl.textContent = '';
+                  const hadProfile = Boolean(loadProfile());
+          const profile = { name, mssv, className, cohort: cohortInput.value, major };
          saveProfile(profile);
          renderBadge(true); closeModal(false);
          const honeyEl = document.getElementById("cngStuHoney");
@@ -5256,29 +5371,6 @@ api.attach = root => {
       navigator.serviceWorker.register('./sw.js', { scope: './' });
     });
   }
-</script>
-  <script>
-// --- TẢI DỮ LIỆU K18, K19, K20 ---
-const DATA_FILES = {
-  K18: './UNETI_2026_K18.json',
-  K19: './UNETI_2026_K19.json',
-  K20: './UNETI_2026_K20.json',
-};
-
-const DATA_CACHE = {};
-
-async function loadKhoaData(khoa) {
-  if (DATA_CACHE[khoa]) return DATA_CACHE[khoa];
-  const res = await fetch(DATA_FILES[khoa]);
-  if (!res.ok) throw new Error(`Không tải được ${DATA_FILES[khoa]}`);
-  DATA_CACHE[khoa] = await res.json();
-  return DATA_CACHE[khoa];
-}
-
-async function onChangeKhoa(khoa) {
-  const data = await loadKhoaData(khoa);
-  console.log(`Đã tải dữ liệu ${khoa}:`, data);
-}
 </script>
 </body>
 </html>
