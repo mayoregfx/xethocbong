@@ -5257,5 +5257,28 @@ api.attach = root => {
     });
   }
 </script>
+  <script>
+// --- TẢI DỮ LIỆU K18, K19, K20 ---
+const DATA_FILES = {
+  K18: './UNETI_2026_K18.json',
+  K19: './UNETI_2026_K19.json',
+  K20: './UNETI_2026_K20.json',
+};
+
+const DATA_CACHE = {};
+
+async function loadKhoaData(khoa) {
+  if (DATA_CACHE[khoa]) return DATA_CACHE[khoa];
+  const res = await fetch(DATA_FILES[khoa]);
+  if (!res.ok) throw new Error(`Không tải được ${DATA_FILES[khoa]}`);
+  DATA_CACHE[khoa] = await res.json();
+  return DATA_CACHE[khoa];
+}
+
+async function onChangeKhoa(khoa) {
+  const data = await loadKhoaData(khoa);
+  console.log(`Đã tải dữ liệu ${khoa}:`, data);
+}
+</script>
 </body>
 </html>
