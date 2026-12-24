@@ -1292,6 +1292,58 @@
     .cng-stu-clear { align-self:center; margin-top:2px; padding:4px 10px; font:inherit; font-size:12.5px; font-weight:600; color:var(--bad,#E11D48); background:none; border:0; cursor:pointer; opacity:.85; }
     .cng-stu-clear:hover { opacity:1; text-decoration:underline; }
     @media (prefers-reduced-motion:reduce) { .cng-stu-backdrop,.cng-stu-dialog,.cng-stu-pill,.cng-stu-btn-primary,.cng-stu-btn-ghost { transition:none!important; animation:none!important; } }
+
+    /* Siêu nhẹ: giao diện phẳng, bề mặt đặc và không chạy hiệu ứng trang trí. */
+    html[data-perf="ultra-lite"] { --glass-blur: 0px; --glass-clarity: 0; }
+    html[data-theme="light"][data-perf="ultra-lite"] {
+      --bg: #F3F6FC; --nav-bg: #FFFFFF; --card-bg: #FFFFFF; --sub-bg: #F7F9FC; --input-bg: #FFFFFF;
+      --shadow-glass: none; --shadow-nav: none;
+    }
+    html[data-theme="dark"][data-perf="ultra-lite"] {
+      --bg: #101522; --nav-bg: #1A2232; --card-bg: #1A2232; --sub-bg: #222C3E; --input-bg: #151D2B;
+      --shadow-glass: none; --shadow-nav: none;
+    }
+    html[data-perf="ultra-lite"], html[data-perf="ultra-lite"] body {
+      background: var(--bg) !important; transition: none !important; scroll-behavior: auto !important;
+    }
+    html[data-perf="ultra-lite"] *, html[data-perf="ultra-lite"] *::before, html[data-perf="ultra-lite"] *::after {
+      animation: none !important; transition: none !important; backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important; filter: none !important; box-shadow: none !important;
+      text-shadow: none !important; will-change: auto !important;
+    }
+    html[data-perf="ultra-lite"] *:hover, html[data-perf="ultra-lite"] *:active {
+      transform: none !important; translate: none !important; scale: none !important; rotate: none !important;
+    }
+    html[data-perf="ultra-lite"] .ambient-bg, html[data-perf="ultra-lite"] .ambient-orb,
+    html[data-perf="ultra-lite"] .orb-1, html[data-perf="ultra-lite"] .orb-2,
+    html[data-perf="ultra-lite"] .orb-3, html[data-perf="ultra-lite"] .orb-4,
+    html[data-perf="ultra-lite"] .grain-layer, html[data-perf="ultra-lite"] .bg-bubble,
+    html[data-perf="ultra-lite"] #fx-bg, html[data-perf="ultra-lite"] #ripple-layer,
+    html[data-perf="ultra-lite"] .fx-dew, html[data-perf="ultra-lite"] .lm-canvas,
+    html[data-perf="ultra-lite"] .dock-pill.is-stretching { display: none !important; }
+    html[data-perf="ultra-lite"] .glass-card, html[data-perf="ultra-lite"] .glass-nav,
+    html[data-perf="ultra-lite"] .glass-modal, html[data-perf="ultra-lite"] .glass-sub,
+    html[data-perf="ultra-lite"] .acc-item, html[data-perf="ultra-lite"] .course-row,
+    html[data-perf="ultra-lite"] .cng-fb-card, html[data-perf="ultra-lite"] .cng-modal,
+    html[data-perf="ultra-lite"] .cng-stu-dialog {
+      border: 1px solid #C8D1DF !important; background: var(--card-bg) !important;
+    }
+    html[data-theme="dark"][data-perf="ultra-lite"] .glass-card,
+    html[data-theme="dark"][data-perf="ultra-lite"] .glass-nav,
+    html[data-theme="dark"][data-perf="ultra-lite"] .glass-modal,
+    html[data-theme="dark"][data-perf="ultra-lite"] .glass-sub,
+    html[data-theme="dark"][data-perf="ultra-lite"] .acc-item,
+    html[data-theme="dark"][data-perf="ultra-lite"] .course-row,
+    html[data-theme="dark"][data-perf="ultra-lite"] .cng-fb-card,
+    html[data-theme="dark"][data-perf="ultra-lite"] .cng-modal,
+    html[data-theme="dark"][data-perf="ultra-lite"] .cng-stu-dialog { border-color: #3A465B !important; }
+    html[data-perf="ultra-lite"] .glass-card::before, html[data-perf="ultra-lite"] .glass-card::after,
+    html[data-perf="ultra-lite"] .glass-nav::before, html[data-perf="ultra-lite"] .glass-modal::before { display: none !important; }
+    html[data-perf="ultra-lite"] .overlay, html[data-perf="ultra-lite"] .cng-modal-backdrop,
+    html[data-perf="ultra-lite"] .cng-stu-backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    html[data-perf="ultra-lite"] .cng-modal-backdrop .cng-modal,
+    html[data-perf="ultra-lite"] .cng-stu-backdrop .cng-stu-dialog,
+    html[data-perf="ultra-lite"] .overlay .glass-modal { transform: none !important; opacity: 1 !important; }
   </style>
   <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#005baa">
@@ -1901,7 +1953,7 @@
       gl.uniform4fv(P2.u.u_d, dArr); gl.uniform4fv(P2.u.u_v, vArr);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    const running = () => ok && cfg.level !== 'off' && !calm() && !document.hidden;
+    const running = () => ok && (cfg.level === 'full' || cfg.level === 'lite') && !calm() && !document.hidden;
     function frame(now) {
       rafId = 0; if (!running()) return;
       rafId = requestAnimationFrame(frame);
@@ -1919,11 +1971,18 @@
       draw();
     }
     function kick() {
-      document.body.classList.toggle('fx-gl', ok && cfg.level !== 'off');
+      const enabled = cfg.level === 'full' || cfg.level === 'lite';
+      document.body.classList.toggle('fx-gl', ok && enabled);
       document.body.classList.toggle('fx-off', cfg.level === 'off');
       if (running()) { if (!rafId) { last = performance.now(); rafId = requestAnimationFrame(frame); } }
-      else if (ok && cfg.level !== 'off') { if (!clock) { clock = 12; } drops.forEach(d => { d.a = d.cursor ? 0 : 1; }); draw(); }
-      if (window.LiquidMetal) LiquidMetal.wake();
+      else {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        if (ok && enabled) { if (!clock) clock = 12; drops.forEach(d => { d.a = d.cursor ? 0 : 1; }); draw(); }
+      }
+      if (window.LiquidMetal) {
+        if (cfg.level === 'ultra-lite') LiquidMetal.pause();
+        else LiquidMetal.wake();
+      }
     }
 
     /* ---------- Chuyển động giao diện (Web Animations API) ---------- */
@@ -1946,7 +2005,7 @@
     function enter(panel, dir) {
       if (io) io.disconnect();
       $$('.fx-wait').forEach(e => e.classList.remove('fx-wait'));
-      if (cfg.level === 'off' || calm() || !panel.animate) return;
+      if (cfg.level === 'off' || cfg.level === 'ultra-lite' || calm() || !panel.animate) return;
       const items = $$('.glass-card, .course-row, .stack-md > .between:first-child, .stack-md > div:first-child:not(.between):not(.glass-card), .stack-sm > .between:first-child, .hero-title ~ *', panel)
         .filter(e => !(e.closest('.glass-card') && !e.matches('.glass-card, .course-row')) && !e.parentElement.closest('.hero-title') && !e.classList.contains('hero-3d-card'));
       items.forEach(e => e.classList.add('fx-wait'));
@@ -2021,7 +2080,10 @@
       });
     }
 
-    function init() {
+    let initialized = false;
+    function init(settings) {
+      cfg.level = settings?.fxLevel || cfg.level;
+      if (cfg.level === 'ultra-lite' || initialized) return;
       canvas = document.getElementById('fx-bg');
       ok = initGL();
       canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; kick(); });
@@ -2039,7 +2101,7 @@
         if (!mouse.on) { const c = drops.find(d => d.cursor); if (c) { c.x = e.clientX; c.y = e.clientY; c.vx = c.vy = 0; } }
         mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
         // nút hút nhẹ theo con trỏ
-        const t = !calm() && cfg.level !== 'off' && e.target.closest && e.target.closest('.lm-stage, .btn-lg, .icon-btn');
+        const t = !calm() && cfg.level !== 'off' && cfg.level !== 'ultra-lite' && e.target.closest && e.target.closest('.lm-stage, .btn-lg, .icon-btn');
         if (mag && mag !== t) drop();
         if (t) {
           if (mag !== t) { mag = t; const r = t.getBoundingClientRect(); t._c = [r.left + r.width / 2, r.top + r.height / 2]; }
@@ -2049,16 +2111,18 @@
       document.documentElement.addEventListener('pointerleave', () => { mouse.on = false; drop(); });
       document.addEventListener('visibilitychange', kick);
       mq.addEventListener && mq.addEventListener('change', kick);
+      initialized = true;
     }
          const HUES = { sapphire: -42, emerald: -105, 'rose-quartz': 62, 'obsidian-gold': 132, amethyst: 78, sunset: 28, crimson: 8, arctic: -72, 'mint-ice': -88, 'indigo-neon': -35, 'coral-peach': 18, 'matcha-lime': -125, 'plum-berry': 52, 'cobalt-steel': -20, 'solar-amber': 145, monochrome: 0 };
     function apply(s, dark) {
       const lv = cfg.level;
       cfg.level = s.fxLevel || 'full'; cfg.reduce = !!s.reduceMotion; cfg.dark = dark;
+      if (cfg.level !== 'ultra-lite' && !initialized) init(s);
       cfg.mono = s.palette === 'monochrome';
       cfg.coral = s.palette === 'coral-peach' && !!s.fxTint;
       cfg.hue = s.fxTint && !cfg.mono && !cfg.coral ? (HUES[s.palette] || 0) : 0;
       cfg.accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').split(',').map(v => +v / 255);
-      if (lv !== cfg.level) { tier = 0; seen = 0; slow = 0; resize(); }
+      if (lv !== cfg.level) { tier = 0; seen = 0; slow = 0; if (ok) resize(); }
       kick();
     }
     return { init, apply, enter, sweep, splash, dock, calm, get level() { return cfg.level; }, get tier() { return tier; } };
@@ -2069,9 +2133,12 @@
      Shader, thông số và các lượt vẽ là nguyên văn; chỉ phần gắn vào trang đổi:
      một canvas dùng chung, bề rộng nút theo nhãn, dừng khi khuất màn hình.
   ======================================================================= */
-  const LiquidMetal = { attach(){}, wake(){} };
-  window.LiquidMetal = LiquidMetal;
-  function initLiquidMetal(){ try { (api => {
+      const LiquidMetal = { attach(){}, wake(){}, pause(){} };
+    window.LiquidMetal = LiquidMetal;
+    let liquidMetalReady = false;
+    function initLiquidMetal(ultraLite = false){
+      if (ultraLite || liquidMetalReady) return;
+      try { (api => {
 /* =====================================================================
    Liquid metal — a dispersion shader.
 
@@ -2840,7 +2907,8 @@ window.addEventListener('pointercancel', () => { on.press = false; sync(); });
 
 document.querySelectorAll('.lm-btn').forEach(bind);
 // một canvas dùng chung: chuyển sang nút kim loại của tab đang mở
-api.wake = wake;
+api.wake = () => { if (UFX.level !== 'ultra-lite') wake(); };
+api.pause = () => { visible = false; if(raf){ cancelAnimationFrame(raf); raf = 0; } };
 api.attach = root => {
   const st = root && root.querySelector('.lm-stage');
   if(st !== stage){
@@ -2853,7 +2921,7 @@ api.attach = root => {
 };
 }
 
-  })(LiquidMetal); } catch(e){ console.warn('LiquidMetal:', e.message); document.documentElement.classList.add('lm-fallback'); } }
+  })(LiquidMetal); liquidMetalReady = true; } catch(e){ console.warn('LiquidMetal:', e.message); document.documentElement.classList.add('lm-fallback'); } }
   </script>
 
   <script>
@@ -3391,6 +3459,7 @@ api.attach = root => {
        F. APPEARANCE, ELASTIC DOCK & SMOOTH ENTER/EXIT TAB SWITCHER
     ===================================================================== */
     function spawnBgBubbles() {
+      if (state.settings.fxLevel === 'ultra-lite') return;
       const bg = document.getElementById('ambient-bg');
       for (let i = 0; i < 10; i++) {
         const b = document.createElement('div');
@@ -3403,17 +3472,41 @@ api.attach = root => {
         bg.appendChild(b);
       }
     }
+    let tiltPointerHandler = null, tiltLeaveHandler = null, tiltHandlersBound = false;
+    function syncTiltHandlers() {
+      if (!tiltPointerHandler) return;
+      const shouldBind = state.settings.fxLevel !== 'ultra-lite';
+      if (shouldBind === tiltHandlersBound) return;
+      if (shouldBind) {
+        document.addEventListener('pointermove', tiltPointerHandler);
+        document.addEventListener('pointerleave', tiltLeaveHandler);
+      } else {
+        document.removeEventListener('pointermove', tiltPointerHandler);
+        document.removeEventListener('pointerleave', tiltLeaveHandler);
+      }
+      tiltHandlersBound = shouldBind;
+    }
     function applyAppearance() {
       const s = state.settings;
+      const ultraLite = s.fxLevel === 'ultra-lite';
       const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const dark = s.theme === 'dark' || (s.theme === 'system' && sysDark);
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-palette', previewPalette || s.palette || 'sapphire');
+      if (ultraLite) document.documentElement.setAttribute('data-perf', 'ultra-lite');
+      else document.documentElement.removeAttribute('data-perf');
       document.documentElement.style.setProperty('--glass-clarity', String(clamp(Number(s.glassClarity ?? 0.32), 0, 1)));
       document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
       const ic = document.getElementById('btn-theme-quick');
       if (ic) ic.textContent = dark ? '☀️' : '🌙';
+      if (ultraLite) document.querySelectorAll('.bg-bubble').forEach(b => b.remove());
       UFX.apply(s, dark);
+      syncTiltHandlers();
+      if (!ultraLite) {
+        initLiquidMetal(false);
+        const activePanel = document.getElementById('view-' + (state.activeTab || 'home'));
+        if (activePanel) LiquidMetal.attach(activePanel);
+      }
     }
     function moveDockPill(animateStretch = false) {
       const tab = state.activeTab || 'home';
@@ -3457,7 +3550,8 @@ api.attach = root => {
         else if (nextTab === 'drl') { syncDrlControls(); updateDrlDynamic(); }
         else if (nextTab === 'goal') { renderGoalChecklist(); updateGoalDynamic(); }
         if (!instant) window.scrollTo(0, 0);
-        LiquidMetal.attach(nextEl);
+        if (state.settings.fxLevel !== 'ultra-lite') LiquidMetal.attach(nextEl);
+        else LiquidMetal.pause();
         UFX.enter(nextEl, instant ? 0 : goRight ? 1 : -1);
       };
 
@@ -4417,7 +4511,7 @@ api.attach = root => {
         <div class="stack-xs"><span class="field-label" style="margin:0;">Giao diện</span><div class="row-wrap">${[['system','Theo thiết bị'],['light','Sáng'],['dark','Tối']].map(([v,l])=>`<button type="button" data-th="${v}" class="btn btn-sm ${s.theme===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
                  <div class="stack-xs"><span class="field-label" style="margin:0;">Bảng màu kính (15 palettes)</span><div id="palette-options" class="row-wrap">${[['sapphire','Sapphire'],['emerald','Emerald'],['rose-quartz','Rose Quartz'],['obsidian-gold','Obsidian Gold'],['amethyst','Amethyst'],['sunset','Sunset'],['crimson','Crimson'],['arctic','Arctic'],['mint-ice','Mint Ice'],['indigo-neon','Indigo Neon'],['coral-peach','Coral Peach'],['matcha-lime','Matcha Lime'],['plum-berry','Plum Berry'],['cobalt-steel','Cobalt Steel'],['solar-amber','Solar Amber'],['monochrome','Đen · Trắng']].map(([p,l])=>`<button type="button" data-pa="${p}" class="btn btn-sm ${s.palette===p?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
         <div class="glass-sub stack-xs" style="padding:14px;"><div class="between"><strong style="font-size:12.5px;">Độ trong kính (Live preview)</strong><span id="s-cl-v" class="badge b-accent tabular">${Math.round((s.glassClarity??0.32)*100)}%</span></div>${sliderMarkup('s-cl-sl',{min:0,max:1,step:0.02,value:s.glassClarity??0.32,label:'Độ trong kính'})}</div>
-        <div class="stack-xs"><span class="field-label" style="margin:0;">Nền động &amp; giọt nước 3D</span><div class="row-wrap">${[['full','Đầy đủ'],['lite','Nhẹ máy'],['off','Tắt']].map(([v,l])=>`<button type="button" data-fx="${v}" class="btn btn-sm ${(s.fxLevel||'full')===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
+        <div class="stack-xs"><span class="field-label" style="margin:0;">Hiệu ứng nền &amp; giao diện</span><div class="row-wrap">${[['full','Đầy đủ'],['lite','Nhẹ máy'],['off','Tắt'],['ultra-lite','Siêu nhẹ — phẳng hoàn toàn']].map(([v,l])=>`<button type="button" data-fx="${v}" class="btn btn-sm ${(s.fxLevel||'full')===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
         <div class="stack-xs" style="font-size:13px;">
           <label class="between" style="cursor:pointer;"><span>Nhuộm nền theo bảng màu kính</span><input id="s-tint" type="checkbox" class="chk" ${s.fxTint?'checked':''}/></label>
           <label class="between" style="cursor:pointer;"><span>Hiệu ứng 3D &amp; nghiêng thẻ</span><input id="s-3d" type="checkbox" class="chk" ${s.enable3D!==false?'checked':''}/></label>
@@ -4543,6 +4637,7 @@ api.attach = root => {
       // Gợn nước + giọt 3D văng ra
       document.addEventListener('pointerdown', e => {
         if (state.settings.reduceMotion) return;
+        if (state.settings.fxLevel === 'ultra-lite') return;
         const t = e.target.closest('.btn, .lm-btn, .icon-btn, .nav-btn, .mnav-btn'); if (!t) return;
         const layer = document.getElementById('ripple-layer');
         const ring = document.createElement('div'); ring.className = 'ripple-ring';
@@ -4551,10 +4646,10 @@ api.attach = root => {
         // Keep the lightweight CSS ripple; avoid WebGL drop bursts that can create banding.
       });
 
-      // Live cursor specular glare + 3D tilt (paused while dragging slider)
+      // Live cursor specular glare + 3D tilt (listener is removed in ultra-lite mode).
       let activeTilt = null, activeTiltRect = null;
-      document.addEventListener('pointermove', e => {
-        if (state.settings.reduceMotion || isDraggingSlider) return;
+      tiltPointerHandler = e => {
+        if (state.settings.fxLevel === 'ultra-lite' || state.settings.reduceMotion || isDraggingSlider) return;
         const activeEl = document.activeElement;
         if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT') && activeEl.closest('.hero-3d-card')) return;
         const card = e.target.closest('.glass-card');
@@ -4577,16 +4672,20 @@ api.attach = root => {
           const max = card.classList.contains('hero-3d-card') ? 9 : 4.5;
           card.style.transform = `perspective(1000px) rotateX(${(-ny * max).toFixed(2)}deg) rotateY(${(nx * max).toFixed(2)}deg)`;
         }
-      });
-      document.addEventListener('pointerleave', () => { if (activeTilt) { activeTilt.style.transform = ''; activeTilt = null; activeTiltRect = null; } });
+      };
+      tiltLeaveHandler = () => { if (activeTilt) { activeTilt.style.transform = ''; activeTilt = null; activeTiltRect = null; } };
+      syncTiltHandlers();
       window.addEventListener('scroll', () => document.getElementById('top-header').classList.toggle('is-scrolled', window.scrollY > 18), { passive: true });
-      window.addEventListener('resize', () => requestAnimationFrame(() => moveDockPill(false)));
+      window.addEventListener('resize', () => {
+        if (state.settings.fxLevel === 'ultra-lite') return;
+        requestAnimationFrame(() => moveDockPill(false));
+      });
     }
 
     function boot() {
-      spawnBgBubbles();
+      if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
       buildHomeView(); buildCalcView(); buildSemView(); buildDrlView(); buildGoalView();
-      UFX.init(); initLiquidMetal();
+      UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
       initGlobalEvents(); syncAllViews(); switchTab(state.activeTab || 'home', true);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
