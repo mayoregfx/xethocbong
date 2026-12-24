@@ -972,7 +972,19 @@
     .course-picker-row { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 13px; background: var(--sub-bg); }
     .course-picker-row > input[type="checkbox"] { margin: 3px 0 0; accent-color: var(--accent); }
     .course-picker-group { margin: 12px 0 7px; color: var(--accent); font-size: 12px; font-weight: 700; }
-    .course-picker-note { font-size: 11.5px; line-height: 1.4; }
+         .course-picker-note { font-size: 11.5px; line-height: 1.4; }
+     .course-picker-modal.glass-modal {
+       background: var(--card-bg); backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
+       -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.04);
+       border: 1px solid var(--rim-b1);
+       box-shadow: 0 24px 60px -18px rgba(10,18,42,.28), inset 0 1px .5px var(--rim-top), inset 0 -1px .5px var(--rim-bottom);
+     }
+     .course-picker-modal .course-picker-note { color:#334155; font-weight:500; }
+     .course-picker-modal .course-picker-error { color:#1E293B; }
+     [data-theme="dark"] .course-picker-modal .course-picker-note,
+     [data-theme="dark"] .course-picker-modal .course-picker-error { color:#E2E8F0; }
+     html[data-perf="ultra-lite"] .course-picker-modal.glass-modal { background:var(--card-bg) !important; }
+
     .course-picker-stepper { display:flex; align-items:center; gap:4px; white-space:nowrap; }
     .course-picker-stepper button, .course-credit-stepper button { width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(var(--accent-rgb),.22); border-radius:9px; background:var(--sub-bg); color:var(--ink); font-size:17px; font-weight:700; }
     .course-picker-stepper input, .course-credit-stepper input { width:48px; height:30px; padding:2px 4px; border:1px solid rgba(110,140,195,.30); border-radius:8px; background:var(--input-bg); color:var(--ink); text-align:center; font:inherit; font-size:12px; font-weight:700; }
@@ -4642,7 +4654,8 @@ api.attach = root => {
           if (!/json/i.test(contentType)) throw new Error(`Phản hồi không phải JSON (${contentType || 'không có content-type'}): ${path}`);
           let data;
           try { data = await res.json(); } catch { throw new Error(`File JSON sai cú pháp: ${path}`); }
-          if (!data || typeof data !== 'object' || !data.majors || typeof data.majors !== 'object') throw new Error(`Cấu trúc CTĐT không hợp lệ: ${path} thiếu majors`);
+                     if (!data || typeof data !== 'object') throw new Error(`Cấu trúc CTĐT không hợp lệ: ${path} không phải object JSON`);
+
           return data;
         };
         try {
@@ -4663,20 +4676,119 @@ api.attach = root => {
       curriculumCache.set(cohort, promise);
       return promise;
     }
-    function findCurriculumMajor(data, selectedMajor) {
-      const majors = data?.majors || {};
-      if (majors[selectedMajor]) return majors[selectedMajor];
-      const target = normalizeMajorKey(selectedMajor);
-      const entries = Object.entries(majors);
-      const exact = entries.find(([key, major]) => [key, major?.fullName, major?.id].some(value => normalizeMajorKey(value) === target));
-      if (exact) return exact[1];
-      const partial = entries.filter(([key, major]) => [key, major?.fullName, major?.id].some(value => {
-        const candidate = normalizeMajorKey(value); return candidate && target && (candidate.includes(target) || target.includes(candidate));
-      }));
-      return partial.length === 1 ? partial[0][1] : null;
-    }
-    window.CNG_GET_CURRICULUM = getCurriculum;
-    window.CNG_FIND_CURRICULUM_MAJOR = findCurriculumMajor;
+         function normKey(value) {
+       return String(value ?? '').normalize('NFC').toLocaleLowerCase('vi')
+         .replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+         .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+     }
+     function extractMajorEntry(data, selectedMajor, aliasMap = window.CNG_MAJOR_ALIAS_MAP) {
+       if (!data || typeof data !== 'object') return null;
+       const aliases = aliasMap instanceof Map ? [...aliasMap.entries()] : Object.entries(aliasMap || {});
+       const selectedKey = normKey(selectedMajor);
+       const canonical = aliases.find(([alias]) => normKey(alias) === selectedKey)?.[1]
+         || aliases.find(([, full]) => normKey(full) === selectedKey)?.[1]
+         || String(selectedMajor || '');
+       const canonicalKey = normKey(canonical);
+       const targets = new Set([selectedKey, canonicalKey]);
+       aliases.forEach(([alias, full]) => {
+         if (normKey(full) === canonicalKey) targets.add(normKey(alias));
+       });
+       const metadataRows = Array.isArray(data.tong_hop) ? data.tong_hop : [];
+       const read = (obj, keys) => {
+         for (const key of keys) if (obj?.[key] !== undefined && obj[key] !== null && obj[key] !== '') return obj[key];
+         return '';
+       };
+       const identityValues = (value, key = '') => {
+         if (!value || typeof value !== 'object') return [key];
+         return [key, value.fullName, value.name, value['Ngành'], value['Tên sheet'], value.id,
+           value['Mã ngành'], value.ma_nganh, value.maNganh, value.code];
+       };
+       const matches = value => identityValues(value).some(item => targets.has(normKey(item)));
+       const summary = metadataRows.find(row => row && typeof row === 'object' &&
+         [row['Ngành'], row['Tên sheet'], row['Mã ngành'], row.ma_nganh, row.maNganh].some(value => targets.has(normKey(value))));
+       if (summary) {
+         [summary['Mã ngành'], summary['Tên sheet'], summary['Ngành']].forEach(value => { if (value !== '') targets.add(normKey(value)); });
+       }
+       const courseLike = item => item && typeof item === 'object' && !Array.isArray(item) &&
+         ['code','ma_hp','Mã học phần','Mã HP','name','ten_hp','Tên học phần','Tên môn','tc','credits','Số tín chỉ','STC']
+           .some(key => item[key] !== undefined);
+       const normalizeRows = rows => rows.filter(courseLike).map(course => {
+         const rawTc = read(course, ['tc','credits','Số tín chỉ','STC']);
+         const tc = Number(String(rawTc).replace(',', '.')) || 0;
+         const code = read(course, ['code','ma_hp','Mã học phần','Mã HP']);
+         const name = read(course, ['name','ten_hp','Tên học phần','Tên môn']);
+         const group = read(course, ['group','nhom','Nhóm kiến thức','Khối kiến thức']) || 'Khác';
+         const req = read(course, ['req','type','Bắt buộc / Tự chọn','Loại']);
+         const nonGpaText = normKey(`${name} ${group}`);
+         return { ...course, code:String(code || ''), name:String(name || ''), tc, group:String(group), req:String(req || ''),
+           nonGpa:Boolean(course.nonGpa) || /gdtc|gdqp|giao duc the chat|giao duc quoc phong/.test(nonGpaText) };
+       }).filter(course => course.code && Number.isFinite(course.tc) && course.tc > 0);
+       const rowsFrom = value => {
+         if (Array.isArray(value)) {
+           const rows = normalizeRows(value);
+           return rows.length ? rows : null;
+         }
+         if (!value || typeof value !== 'object') return null;
+         const namedLists = ['courses','subjects','courseList','course_list','hoc_phan','danh_sach_hoc_phan','mon_hoc','môn học','Học phần'];
+         for (const key of namedLists) if (Array.isArray(value[key])) {
+           const rows = normalizeRows(value[key]); if (rows.length) return rows;
+         }
+         for (const child of Object.values(value)) if (Array.isArray(child)) {
+           const rows = normalizeRows(child); if (rows.length) return rows;
+         }
+         const mappedRows = Object.values(value).filter(courseLike);
+         const rows = normalizeRows(mappedRows);
+         return rows.length ? rows : null;
+       };
+       const containers = ['majors','sheets','chi_tiet','nganh','programs','data'].map(key => data[key]).filter(Boolean);
+       containers.push(data);
+       const candidates = [], seen = new Set();
+       const addCandidate = (key, value, depth = 0) => {
+         if (!value || typeof value !== 'object' || value === data.tong_hop || seen.has(value)) return;
+         seen.add(value); candidates.push({ key, value });
+         if (depth < 1 && !Array.isArray(value)) Object.entries(value).forEach(([childKey, child]) => {
+           if (childKey !== 'tong_hop') addCandidate(childKey, child, depth + 1);
+         });
+       };
+       containers.forEach(container => {
+         if (Array.isArray(container)) container.forEach((value, index) => addCandidate(String(index), value));
+         else if (container && typeof container === 'object') Object.entries(container).forEach(([key, value]) => {
+           if (key !== 'tong_hop') addCandidate(key, value);
+         });
+       });
+       for (const candidate of candidates) {
+         const matched = targets.has(normKey(candidate.key)) || matches(candidate.value);
+         if (!matched) continue;
+         let courses = rowsFrom(candidate.value);
+         if (!courses && candidate.value && !Array.isArray(candidate.value)) {
+           for (const [key, child] of Object.entries(candidate.value)) {
+             if (key === 'tong_hop' || !child || typeof child !== 'object') continue;
+             courses = rowsFrom(child);
+             if (courses) break;
+           }
+         }
+         if (courses) {
+           const code = read(candidate.value, ['Mã ngành','ma_nganh','maNganh','id']) || summary?.['Mã ngành'] || '';
+           return { ...candidate.value, courses, fullName:String(read(candidate.value, ['fullName','name','Ngành','Tên sheet']) || summary?.['Ngành'] || canonical),
+             maNganh:code, tcChuan:read(candidate.value, ['tcChuan','TC chuẩn (PDF)']) || summary?.['TC chuẩn (PDF)'] || '',
+             soHp:read(candidate.value, ['soHp','Số HP']) || summary?.['Số HP'] || '',
+             status:read(candidate.value, ['status','Trạng thái']) || summary?.['Trạng thái'] || '',
+             unopened:/chua mo|chua tuyen|unopened/.test(normKey(read(candidate.value, ['status','Trạng thái']) || summary?.['Trạng thái'])) };
+         }
+       }
+       if (summary) return { courses:[], missingDetails:true, fullName:String(summary['Ngành'] || canonical), maNganh:summary['Mã ngành'] || '',
+         tcChuan:summary['TC chuẩn (PDF)'] || '', soHp:summary['Số HP'] || '', status:summary['Trạng thái'] || '',
+         unopened:/chua mo|chua tuyen|unopened/.test(normKey(summary['Trạng thái'])) };
+       return null;
+     }
+     function findCurriculumMajor(data, selectedMajor) {
+       return extractMajorEntry(data, selectedMajor);
+     }
+
+         window.CNG_GET_CURRICULUM = getCurriculum;
+     window.CNG_EXTRACT_MAJOR_ENTRY = extractMajorEntry;
+     window.CNG_FIND_CURRICULUM_MAJOR = findCurriculumMajor;
+
     function openManualCourseEntry() {
       const root = document.getElementById('overlay-root');
       if (root) { root.dataset.coursePickerToken = ''; root.classList.remove('is-open'); closeModal(); }
@@ -4695,20 +4807,27 @@ api.attach = root => {
       const root = document.getElementById('overlay-root');
       const token = String(Date.now()) + Math.random();
       root.dataset.coursePickerToken = token;
-      openModal(`<div class="glass-modal modal-body stack-sm" style="max-width:760px;"><div class="between"><div><h2 class="tight" style="font-size:21px;font-weight:800;">Chọn môn theo ngành</h2><p id="course-picker-meta" class="soft course-picker-note">Đang tải chương trình đào tạo…</p></div><button type="button" id="course-picker-close" class="btn btn-glass btn-sm">Đóng</button></div><div id="course-picker-content" class="stack-sm"><div class="soft">Đang tải dữ liệu CTĐT…</div></div></div>`, r => r.querySelector('#course-picker-close').addEventListener('click', closeModal));
+             openModal(`<div class="glass-modal modal-body stack-sm course-picker-modal" style="max-width:760px;"><div class="between"><div><h2 class="tight" style="font-size:21px;font-weight:800;">Chọn môn theo ngành</h2><p id="course-picker-meta" class="soft course-picker-note">Đang tải chương trình đào tạo…</p></div><button type="button" id="course-picker-close" class="btn btn-glass btn-sm">Đóng</button></div><div id="course-picker-content" class="stack-sm"><div class="soft course-picker-note">Đang tải dữ liệu CTĐT…</div></div></div>`, r => r.querySelector('#course-picker-close').addEventListener('click', closeModal));
+
       const result = await getCurriculum(profile.cohort);
       if (root.dataset.coursePickerToken !== token) return;
       const content = root.querySelector('#course-picker-content'), meta = root.querySelector('#course-picker-meta');
-      const majorData = result.data ? findCurriculumMajor(result.data, profile.major) : null;
-      if (!result.data || !majorData || !Array.isArray(majorData.courses)) {
-        meta.textContent = result.note || 'Không nạp được danh sách CTĐT.';
-        const reason = result.error || `Không khớp ngành [${profile.major || 'chưa chọn'}] trong dữ liệu ${profile.cohort}.`;
-        content.innerHTML = `<div class="glass-sub stack-sm" style="padding:16px;"><p class="muted" style="line-height:1.5;">${esc(reason)}</p><div class="row-wrap"><button type="button" id="course-picker-retry" class="btn btn-soft">Thử tải lại</button><button type="button" data-action="manual-course" class="btn btn-primary">+ Thêm môn thủ công</button></div></div>`;
+             const majorData = result.data ? extractMajorEntry(result.data, profile.major) : null;
+       if (!result.data || !majorData || majorData.missingDetails || !Array.isArray(majorData.courses)) {
+         meta.textContent = result.note || 'Không nạp được danh sách CTĐT.';
+         const topKeys = Object.keys(result.data || {});
+         if (result.data) console.warn('CTDT keys:', topKeys);
+         const reason = result.error || (majorData?.missingDetails
+           ? 'File JSON chưa chứa danh sách chi tiết môn học.'
+           : `Không khớp ngành [${profile.major || 'chưa chọn'}] trong dữ liệu ${profile.cohort}.`);
+         content.innerHTML = `<div class="glass-sub stack-sm" style="padding:16px;"><p class="course-picker-error" style="line-height:1.5;">${esc(reason)}<br><span class="course-picker-note">Các nhánh trong file JSON: ${esc(topKeys.join(', ') || '(không có)')}</span></p><div class="row-wrap"><button type="button" id="course-picker-retry" class="btn btn-soft">Thử tải lại</button><button type="button" data-action="manual-course" class="btn btn-primary">+ Thêm môn thủ công</button></div></div>`;
+
         content.querySelector('#course-picker-retry').addEventListener('click', () => { curriculumCache.delete(profile.cohort); openCoursePicker(profile); });
         return;
       }
       const courses = Array.isArray(majorData.courses) ? majorData.courses : [];
-      if (profile.cohort === 'K18' && (majorData.unopened === true || courses.length === 0)) {
+             if (profile.cohort === 'K18' && (majorData.unopened === true || (courses.length === 0 && ['ĐBCL & An toàn thực phẩm','Công nghệ vật liệu dệt, may'].includes(majorData.fullName)))) {
+
         meta.textContent = `${profile.cohort} · ${majorData.fullName || profile.major}`;
         content.innerHTML = `<div class="glass-sub stack-sm" style="padding:16px;"><p class="muted" style="line-height:1.5;">Ngành này chưa mở ở K18 (mở từ 2025 / tuyển từ K19).</p><div class="row-wrap"><button type="button" id="course-picker-k19" class="btn btn-soft">Xem khung K19 đối chiếu</button><button type="button" data-action="manual-course" class="btn btn-primary">+ Thêm môn thủ công</button></div></div>`;
         content.querySelector('#course-picker-k19').addEventListener('click', () => openCoursePicker({ ...profile, cohort: 'K19' }));
@@ -5418,8 +5537,10 @@ api.attach = root => {
      ].map(([name, ...aliases]) => ({ name, aliases }));
      const STUDENT_MAJORS = MAJOR_OPTIONS.map(item => item.name);
      const normalizeMajor = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLocaleLowerCase('vi').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
-     const majorByNormalized = new Map(MAJOR_OPTIONS.flatMap(item => [item.name, ...item.aliases].map(value => [normalizeMajor(value), item.name])));
-     const cohortOptions = [{ value:'', label:'— Chọn khóa —' }, { value:'K18', label:'KHÓA 18' }, { value:'K19', label:'KHÓA 19' }, { value:'K20', label:'KHÓA 20' }];
+           const majorByNormalized = new Map(MAJOR_OPTIONS.flatMap(item => [item.name, ...item.aliases].map(value => [normalizeMajor(value), item.name])));
+      window.CNG_MAJOR_ALIAS_MAP = Object.fromEntries(majorByNormalized);
+      const cohortOptions = [{ value:'', label:'— Chọn khóa —' }, { value:'K18', label:'KHÓA 18' }, { value:'K19', label:'KHÓA 19' }, { value:'K20', label:'KHÓA 20' }];
+
     function loadProfile() {
       try {
         const raw = safeGet(PROFILE_KEY);
@@ -5558,15 +5679,15 @@ api.attach = root => {
           if (!['K18','K19','K20'].includes(cohort) || !window.CNG_GET_CURRICULUM) return;
           const result = await window.CNG_GET_CURRICULUM(cohort);
           if (version !== majorListVersion || activeMenu !== 'major' || !optionList.classList.contains('is-open')) return;
-          const entries = result.data?.majors || {};
-          optionList.querySelectorAll('[data-major-name]').forEach(button => {
-            const item = MAJOR_OPTIONS.find(major => major.name === button.dataset.majorName);
-            const entry = item && (window.CNG_FIND_CURRICULUM_MAJOR?.({ majors: entries }, item.name)
-              || item.aliases.map(alias => window.CNG_FIND_CURRICULUM_MAJOR?.({ majors: entries }, alias)).find(Boolean));
-            const badge = button.querySelector('.major-course-count');
-            const k18Closed = cohort === 'K18' && ['ĐBCL & An toàn thực phẩm','Công nghệ vật liệu dệt, may'].includes(button.dataset.majorName);
-            if (badge) badge.textContent = k18Closed || entry?.unopened === true ? 'Chưa mở' : Number(entry?.courses?.length) > 0 ? `${entry.courses.length} môn` : '';
-          });
+                    optionList.querySelectorAll('[data-major-name]').forEach(button => {
+             const item = MAJOR_OPTIONS.find(major => major.name === button.dataset.majorName);
+             const entry = item && window.CNG_EXTRACT_MAJOR_ENTRY?.(result.data, item.name, window.CNG_MAJOR_ALIAS_MAP);
+             const badge = button.querySelector('.major-course-count');
+             const k18Closed = cohort === 'K18' && ['ĐBCL & An toàn thực phẩm','Công nghệ vật liệu dệt, may'].includes(button.dataset.majorName);
+             const count = Number(entry?.soHp || entry?.courses?.length) || 0;
+             if (badge) badge.textContent = k18Closed || entry?.unopened === true ? 'Chưa mở' : count > 0 ? `${count} môn` : '';
+           });
+
         }
         function optionMarkup(label, value, index, selected, kind, badge = '') {
           return `<li role="option" id="cng-option-${kind}-${index}" aria-selected="${selected ? 'true' : 'false'}"><button type="button" class="cng-major-option${selected ? ' is-selected' : ''}" data-option-kind="${kind}" data-option-index="${index}" data-option-value="${value}"><span class="cng-major-check" aria-hidden="true">${selected ? '✓' : ''}</span><span>${label}</span>${kind === 'major' ? `<span class="major-course-count">${badge}</span>` : '<span></span>'}</button></li>`;
