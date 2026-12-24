@@ -1277,67 +1277,90 @@
     [data-theme="dark"] .cng-stu-backdrop { background: rgba(2,6,18,.66); }
     .cng-stu-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; backdrop-filter: blur(12px) saturate(165%); -webkit-backdrop-filter: blur(12px) saturate(165%); }
     .cng-stu-backdrop.is-closing { opacity: 0; visibility: visible; pointer-events: none; backdrop-filter: blur(0px) saturate(100%); -webkit-backdrop-filter: blur(0px) saturate(100%); }
-    .cng-stu-dialog {
-      position: relative; isolation: isolate; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 24px 24px 22px;
-      border-radius: 26px; background: color-mix(in srgb,var(--card-bg,rgba(255,255,255,.88)) 88%,#fff);
-      backdrop-filter: blur(28px) saturate(195%); -webkit-backdrop-filter: blur(28px) saturate(195%);
-      border: 1px solid var(--rim-b1,rgba(255,255,255,.88));
-      box-shadow: 0 34px 86px -18px rgba(10,18,42,.36), 0 8px 24px -8px rgba(var(--accent-rgb,0,113,227),.22), inset 0 1px .5px var(--rim-top,rgba(255,255,255,.92));
-      color: var(--ink,#0A0F1E); text-align: left; box-sizing: border-box; opacity: 0;
-      transform: translate3d(0,48px,0) scale(.86); transform-origin: center bottom;
-    }
-    [data-theme="dark"] .cng-stu-dialog { background: color-mix(in srgb,var(--card-bg,rgba(18,24,42,.92)) 88%,#0b1120); color: var(--ink,#F4F7FC); }
-    .cng-stu-backdrop.is-open .cng-stu-dialog { opacity: 1; transform: translate3d(0,0,0) scale(1); animation: cngStuJumpIn .46s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)) backwards; }
-    .cng-stu-backdrop.is-closing .cng-stu-dialog { animation: cngStuPopOut .24s var(--ease-exit,cubic-bezier(.4,0,1,1)) both; }
-    @keyframes cngStuJumpIn { 0%{opacity:0;transform:translate3d(0,48px,0) scale(.86)} 56%{opacity:1;transform:translate3d(0,-7px,0) scale(1.018)} 80%{transform:translate3d(0,2px,0) scale(.995)} 100%{opacity:1;transform:translate3d(0,0,0) scale(1)} }
-    @keyframes cngStuPopOut { 0%{opacity:1;transform:translate3d(0,0,0) scale(1)} 26%{opacity:1;transform:translate3d(0,-4px,0) scale(1.015)} 100%{opacity:0;transform:translate3d(0,32px,0) scale(.88)} }
-    .cng-stu-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
-    .cng-stu-eyebrow { margin:0 0 4px; font-size:11px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; color:var(--accent,#0071E3); }
-    .cng-stu-title { margin:0; font-size:20px; font-weight:800; letter-spacing:-.025em; line-height:1.25; }
-    .cng-stu-sub { margin:5px 0 0; font-size:13px; line-height:1.45; color:var(--ink-3,#687791); }
-    .cng-stu-close { flex-shrink:0; padding:6px 10px; border-radius:10px; font:inherit; font-size:13.5px; font-weight:600; color:var(--ink-2,#3A465E); background:transparent; cursor:pointer; transition:background-color .18s ease, transform .2s ease; }
-    .cng-stu-close:hover { background:rgba(148,163,184,.18); }
-    .cng-stu-close:active { transform:scale(.92); }
-    .cng-stu-form { display:flex; flex-direction:column; gap:12px; }
-    .cng-stu-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    @media (max-width:440px) { .cng-stu-row { grid-template-columns:1fr; } }
-    .cng-stu-field { display:flex; flex-direction:column; gap:5px; }
-    .cng-stu-field label { font-size:12.5px; font-weight:700; color:var(--ink-2,#3A465E); letter-spacing:-.005em; }
-    .cng-stu-field input { width:100%; padding:11px 13px; border-radius:14px; border:1px solid rgba(110,140,195,.28); background:var(--input-bg,rgba(255,255,255,.72)); color:var(--ink,#0A0F1E); font:inherit; font-size:14px; font-weight:500; outline:none; box-sizing:border-box; transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
-    [data-theme="dark"] .cng-stu-field input { border-color:rgba(145,180,255,.22); color:var(--ink,#F4F7FC); }
-    .cng-stu-field input::placeholder { color:var(--ink-3,#687791); opacity:.72; font-weight:400; }
-         .cng-stu-field input:focus, .cng-stu-field select:focus { border-color:var(--accent,#0071E3); box-shadow:0 0 0 3px rgba(var(--accent-rgb,0,113,227),.18); }
-     .cng-stu-field select { width:100%; padding:11px 38px 11px 13px; border-radius:var(--r-input,14px); border:1px solid rgba(110,140,195,.28); background-color:var(--input-bg,rgba(255,255,255,.72)); color:var(--ink,#0A0F1E); font:inherit; font-size:14px; font-weight:500; outline:none; box-sizing:border-box; appearance:none; -webkit-appearance:none; color-scheme:light dark; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23687791' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 13px center; }
-     [data-theme="dark"] .cng-stu-field select { border-color:rgba(145,180,255,.22); color:var(--ink,#F4F7FC); }
-     .cng-stu-field select option { color:#172033; background:#fff; }
-     .cng-stu-field input:focus, .cng-stu-field select:focus { border-color:var(--accent,#0071E3); box-shadow:0 0 0 3px rgba(var(--accent-rgb,0,113,227),.18); }
-     .cng-major-control { display:flex; min-width:0; position:relative; }
-     .cng-major-control input { min-width:0; padding-right:76px; border-radius:var(--r-input,14px); }
-     .cng-major-control input.is-invalid { border-color:var(--bad,#E11D48); }
-     .cng-major-actions { position:absolute; right:5px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:1px; }
-     .cng-major-action { width:30px; height:32px; display:inline-flex; align-items:center; justify-content:center; border-radius:9px; color:var(--ink-2,#3A465E); font-size:19px; line-height:1; }
+         .cng-stu-dialog {
+       position: relative; isolation: isolate; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 24px 24px 22px;
+       border-radius: 26px; background: rgba(250,252,255,.86);
+       backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5);
+       border: 1px solid rgba(255,255,255,.9);
+       box-shadow: 0 24px 60px -16px rgba(15,23,42,.22);
+       color: #0f172a; text-align: left; box-sizing: border-box; opacity: 0;
+       transform: translate3d(0,48px,0) scale(.86); transform-origin: center bottom;
+     }
+     [data-theme="dark"] .cng-stu-dialog { background: rgba(18,24,42,.88); border-color: rgba(255,255,255,.14); color: #f1f5f9; }
+     .cng-stu-backdrop.is-open .cng-stu-dialog { opacity: 1; transform: translate3d(0,0,0) scale(1); animation: cngStuJumpIn .46s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)) backwards; }
+     .cng-stu-backdrop.is-closing .cng-stu-dialog { animation: cngStuPopOut .24s var(--ease-exit,cubic-bezier(.4,0,1,1)) both; }
+     @keyframes cngStuJumpIn { 0%{opacity:0;transform:translate3d(0,48px,0) scale(.86)} 56%{opacity:1;transform:translate3d(0,-7px,0) scale(1.018)} 80%{transform:translate3d(0,2px,0) scale(.995)} 100%{opacity:1;transform:translate3d(0,0,0) scale(1)} }
+     @keyframes cngStuPopOut { 0%{opacity:1;transform:translate3d(0,0,0) scale(1)} 26%{opacity:1;transform:translate3d(0,-4px,0) scale(1.015)} 100%{opacity:0;transform:translate3d(0,32px,0) scale(.88)} }
+     .cng-stu-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+     .cng-stu-eyebrow { margin:0 0 4px; font-size:11px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; color:var(--accent,#0071E3); }
+     .cng-stu-title { margin:0; font-size:20px; font-weight:800; letter-spacing:-.025em; line-height:1.25; }
+     .cng-stu-sub { margin:5px 0 0; font-size:13px; line-height:1.45; color:#475569; }
+     [data-theme="dark"] .cng-stu-sub { color:#cbd5e1; }
+     .cng-stu-close { flex-shrink:0; padding:6px 10px; border-radius:10px; font:inherit; font-size:13.5px; font-weight:600; color:#334155; background:transparent; cursor:pointer; transition:background-color .18s ease, transform .2s ease; }
+     [data-theme="dark"] .cng-stu-close { color:#cbd5e1; }
+     .cng-stu-close:hover { background:rgba(148,163,184,.18); }
+     .cng-stu-close:active { transform:scale(.92); }
+     .cng-stu-form { display:flex; flex-direction:column; gap:12px; }
+     .cng-stu-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; min-width:0; }
+     .cng-stu-row--cohort { grid-template-columns:140px minmax(0,1fr); }
+     @media (max-width:479px) { .cng-stu-row--cohort { grid-template-columns:minmax(0,1fr); } }
+     .cng-stu-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
+     .cng-stu-field label { font-size:12.5px; font-weight:700; color:#334155; letter-spacing:-.005em; }
+     [data-theme="dark"] .cng-stu-field label { color:#cbd5e1; }
+     .cng-stu-field input { width:100%; height:44px; padding:0 13px; border-radius:14px; border:1px solid rgba(15,23,42,.10); background:rgba(255,255,255,.72); color:#0f172a; font:inherit; font-size:14px; font-weight:500; outline:none; box-sizing:border-box; transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+     [data-theme="dark"] .cng-stu-field input { border-color:rgba(15,23,42,.10); background:rgba(255,255,255,.08); color:#f1f5f9; }
+     .cng-stu-field input::placeholder { color:#64748b; opacity:.78; font-weight:400; }
+     [data-theme="dark"] .cng-stu-field input::placeholder { color:#94a3b8; }
+     .cng-stu-field input:focus, .cng-stu-select:focus-visible { border-color:rgba(var(--accent-rgb,0,113,227),.55); box-shadow:0 0 0 3px rgba(var(--accent-rgb,0,113,227),.14); outline:none; }
+     .cng-stu-select, .cng-major-control { position:relative; display:flex; align-items:center; width:100%; height:44px; min-width:0; border:1px solid rgba(15,23,42,.10); border-radius:14px; background:rgba(255,255,255,.72); color:#0f172a; box-sizing:border-box; }
+     [data-theme="dark"] .cng-stu-select, [data-theme="dark"] .cng-major-control { border-color:rgba(15,23,42,.10); background:rgba(255,255,255,.08); color:#f1f5f9; }
+     .cng-stu-select:focus-within, .cng-major-control:focus-within, .cng-stu-select.is-open, .cng-major-control.is-open { border-color:rgba(var(--accent-rgb,0,113,227),.55); box-shadow:0 0 0 3px rgba(var(--accent-rgb,0,113,227),.14); }
+     .cng-stu-select-trigger { width:100%; height:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 11px 0 13px; border:0; border-radius:inherit; background:transparent; color:inherit; font:inherit; font-size:13.5px; font-weight:600; text-align:left; cursor:pointer; }
+     .cng-stu-select-trigger:focus-visible { outline:none; }
+     .cng-stu-select-value { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+     .cng-stu-chevron { width:16px; height:16px; flex:0 0 16px; color:#64748b; transition:transform .2s ease,color .2s ease; }
+     [data-theme="dark"] .cng-stu-chevron { color:#cbd5e1; }
+     .cng-stu-select.is-open .cng-stu-chevron, .cng-major-control.is-open .cng-stu-chevron { transform:rotate(180deg); color:var(--accent); }
+     .cng-major-control input { min-width:0; height:42px; padding:0 74px 0 13px; border:0; border-radius:inherit; background:transparent; color:inherit; box-shadow:none; }
+     .cng-major-control input:focus { border:0; box-shadow:none; outline:none; }
+     .cng-major-control input.is-invalid { border:0; }
+     .cng-major-actions { position:absolute; right:5px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:2px; }
+     .cng-major-action { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:50%; color:#64748b; background:transparent; }
      .cng-major-action:hover { color:var(--accent,#0071E3); background:rgba(var(--accent-rgb,0,113,227),.10); }
+     .cng-major-action svg { display:block; width:16px; height:16px; }
+     .cng-major-action-clear { width:22px; height:22px; }
+     .cng-major-action-clear svg { width:13px; height:13px; }
      .cng-major-error { min-height:0; margin:0; color:var(--bad,#E11D48); font-size:11.5px; line-height:1.35; }
      .cng-major-error:empty { display:none; }
-     .cng-major-list { position:fixed; z-index:10002; display:none; margin:0; padding:5px; overflow-y:auto; overscroll-behavior:contain; list-style:none; border:1px solid rgba(var(--accent-rgb,0,113,227),.26); border-radius:14px; background:var(--card-bg,rgba(255,255,255,.98)); color:var(--ink,#0A0F1E); box-shadow:0 14px 34px rgba(10,18,42,.20), inset 0 1px 0 var(--rim-top,rgba(255,255,255,.88)); }
+     .cng-major-list { position:fixed; z-index:10020; display:none; margin:0; padding:6px; max-height:220px; overflow-y:auto; overscroll-behavior:contain; list-style:none; border:1px solid rgba(15,23,42,.08); border-radius:14px; background:rgba(255,255,255,.97); -webkit-backdrop-filter:blur(22px) saturate(1.5); backdrop-filter:blur(22px) saturate(1.5); color:#0f172a; box-shadow:0 18px 40px -12px rgba(15,23,42,.22); scrollbar-width:thin; }
      .cng-major-list.is-open { display:block; }
-     .cng-major-option { width:100%; display:block; padding:9px 11px; border:0; border-radius:9px; background:transparent; color:inherit; font:inherit; font-size:13px; line-height:1.3; text-align:left; cursor:pointer; }
-     .cng-major-option:hover, .cng-major-option.is-active { background:rgba(var(--accent-rgb,0,113,227),.13); color:var(--accent,#0071E3); }
-     .cng-major-empty { padding:10px 11px; color:var(--ink-2,#3A465E); font-size:12px; line-height:1.4; }
-     [data-theme="dark"] .cng-major-list { background:#172033; border-color:rgba(145,180,255,.3); color:#F4F7FC; }
-     [data-theme="dark"] .cng-major-option:hover, [data-theme="dark"] .cng-major-option.is-active { background:rgba(var(--accent-rgb,75,163,255),.2); color:var(--accent,#4BA3FF); }
-     [data-theme="dark"] .cng-major-empty { color:#B3C0D8; }
+     [data-theme="dark"] .cng-major-list { border-color:rgba(255,255,255,.14); background:rgba(18,24,42,.97); color:#f1f5f9; }
+     .cng-major-option { width:100%; display:grid; grid-template-columns:16px minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 10px; border:0; border-radius:9px; background:transparent; color:inherit; font:inherit; font-size:13px; line-height:1.3; text-align:left; white-space:nowrap; cursor:pointer; }
+     .cng-major-option:hover, .cng-major-option.is-active, .cng-major-option.is-selected { background:rgba(var(--accent-rgb,0,113,227),.10); color:var(--accent,#0071E3); }
+     .cng-major-check { display:inline-block; color:var(--accent,#0071E3); font-size:13px; font-weight:700; text-align:center; }
+     .major-course-count { color:#64748b; font-size:10px; font-weight:600; }
+     [data-theme="dark"] .major-course-count { color:#a8b6ce; }
+     .cng-major-empty { padding:10px 11px; color:#475569; font-size:12px; line-height:1.4; }
+     [data-theme="dark"] .cng-major-empty { color:#cbd5e1; }
      .cng-stu-error { margin:0; min-height:16px; font-size:12.5px; font-weight:500; color:var(--bad,#E11D48); }
-    .cng-stu-privacy { margin:-4px 0 2px; font-size:11.8px; line-height:1.45; color:var(--ink-3,#687791); }
-    .cng-stu-actions { display:flex; align-items:center; gap:10px; margin-top:2px; }
-    .cng-stu-btn-primary { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 16px; border:0; border-radius:14px; background:linear-gradient(135deg,var(--accent,#0071E3),color-mix(in srgb,var(--accent,#0071E3) 50%,var(--accent-2,#22B8CF))); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 10px 22px -8px rgba(var(--accent-rgb,0,113,227),.56),inset 0 1px .5px rgba(255,255,255,.5); transition:transform .22s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)),filter .2s ease; }
-    .cng-stu-btn-primary:hover { transform:translateY(-1px); filter:brightness(1.06); }
-    .cng-stu-btn-primary:active { transform:scale(.97); }
-    .cng-stu-btn-ghost { padding:12px 15px; border-radius:14px; border:1px solid rgba(110,140,195,.26); background:var(--sub-bg,rgba(255,255,255,.42)); color:var(--ink-2,#3A465E); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; transition:background-color .18s ease,transform .2s ease; }
-    .cng-stu-btn-ghost:hover { background:rgba(148,163,184,.18); }
-    .cng-stu-btn-ghost:active { transform:scale(.96); }
-    .cng-stu-clear { align-self:center; margin-top:2px; padding:4px 10px; font:inherit; font-size:12.5px; font-weight:600; color:var(--bad,#E11D48); background:none; border:0; cursor:pointer; opacity:.85; }
-    .cng-stu-clear:hover { opacity:1; text-decoration:underline; }
+     .cng-stu-privacy { margin:-4px 0 2px; font-size:11.8px; line-height:1.45; color:#475569; }
+     [data-theme="dark"] .cng-stu-privacy { color:#cbd5e1; }
+     .cng-stu-actions { display:flex; align-items:center; gap:10px; margin-top:2px; }
+     .cng-stu-btn-primary { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 16px; border:0; border-radius:14px; background:linear-gradient(135deg,var(--accent,#0071E3),color-mix(in srgb,var(--accent,#0071E3) 50%,var(--accent-2,#22B8CF))); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 10px 22px -8px rgba(var(--accent-rgb,0,113,227),.56),inset 0 1px .5px rgba(255,255,255,.5); transition:transform .22s var(--ease-spring,cubic-bezier(.22,1.38,.36,1)),filter .2s ease; }
+     .cng-stu-btn-primary:hover { transform:translateY(-1px); filter:brightness(1.06); }
+     .cng-stu-btn-primary:active { transform:scale(.97); }
+     .cng-stu-btn-ghost { padding:12px 15px; border-radius:14px; border:1px solid rgba(110,140,195,.26); background:var(--sub-bg,rgba(255,255,255,.42)); color:var(--ink-2,#3A465E); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; transition:background-color .18s ease,transform .2s ease; }
+     .cng-stu-btn-ghost:hover { background:rgba(148,163,184,.18); }
+     .cng-stu-btn-ghost:active { transform:scale(.96); }
+     .cng-stu-clear { align-self:center; margin-top:2px; padding:4px 10px; font:inherit; font-size:12.5px; font-weight:700; color:#DC2626; background:none; border:0; cursor:pointer; }
+     [data-theme="dark"] .cng-stu-clear { color:#FB7185; }
+     .cng-stu-clear:hover { text-decoration:underline; }
+     html[data-perf="ultra-lite"] .cng-stu-dialog { background:#fff !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+     html[data-theme="dark"][data-perf="ultra-lite"] .cng-stu-dialog { background:#1A2232 !important; }
+     html[data-perf="ultra-lite"] .cng-major-list { background:#fff !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+     html[data-theme="dark"][data-perf="ultra-lite"] .cng-major-list { background:#1A2232 !important; }
+     @media (max-width:480px) { .cng-stu-dialog { padding:20px 18px; } }
+
     @media (prefers-reduced-motion:reduce) { .cng-stu-backdrop,.cng-stu-dialog,.cng-stu-pill,.cng-stu-btn-primary,.cng-stu-btn-ghost { transition:none!important; animation:none!important; } }
 
     /* Siêu nhẹ: giao diện phẳng, bề mặt đặc và không chạy hiệu ứng trang trí. */
@@ -1541,10 +1564,10 @@
            <div class="cng-stu-field"><label for="cngStuId">Mã sinh viên</label><input id="cngStuId" type="text" maxlength="24" placeholder="VD: 24103100001" autocomplete="off" /></div>
            <div class="cng-stu-field"><label for="cngStuClass">Lớp</label><input id="cngStuClass" type="text" maxlength="30" placeholder="VD: DHTI18A1HN" autocomplete="off" /></div>
          </div>
-         <div class="cng-stu-row">
-           <div class="cng-stu-field"><label for="cngStuCohort">Khóa</label><select id="cngStuCohort" aria-label="Chọn khóa"><option value="">— Chọn khóa —</option><option value="K18">KHÓA 18</option><option value="K19">KHÓA 19</option><option value="K20">KHÓA 20</option></select></div>
-           <div class="cng-stu-field" id="cngMajorField"><label for="cngStuMajor">Ngành</label><div class="cng-major-control" id="cngMajorControl"><input id="cngStuMajor" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cngMajorOptions" placeholder="Tìm hoặc chọn ngành" autocomplete="off" /><span class="cng-major-actions"><button type="button" id="cngMajorClear" class="cng-major-action hidden" aria-label="Xóa ngành">×</button><button type="button" id="cngMajorToggle" class="cng-major-action" aria-label="Mở danh sách ngành" aria-expanded="false">▾</button></span></div><p id="cngMajorError" class="cng-major-error" aria-live="polite"></p></div>
-         </div>
+                   <div class="cng-stu-row cng-stu-row--cohort">
+            <div class="cng-stu-field"><label id="cngStuCohortLabel">Khóa</label><input id="cngStuCohort" type="hidden" value="" /><div class="cng-stu-select" id="cngCohortControl"><button type="button" id="cngCohortToggle" class="cng-stu-select-trigger" aria-label="Chọn khóa" aria-haspopup="listbox" aria-expanded="false" aria-controls="cngMajorOptions"><span id="cngCohortValue" class="cng-stu-select-value">— Chọn khóa —</span><svg class="cng-stu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+            <div class="cng-stu-field" id="cngMajorField"><label for="cngStuMajor">Ngành</label><div class="cng-major-control" id="cngMajorControl"><input id="cngStuMajor" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cngMajorOptions" placeholder="Tìm hoặc chọn ngành" autocomplete="off" /><span class="cng-major-actions"><button type="button" id="cngMajorClear" class="cng-major-action cng-major-action-clear hidden" aria-label="Xóa ngành"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><button type="button" id="cngMajorToggle" class="cng-major-action" aria-label="Mở danh sách ngành" aria-haspopup="listbox" aria-expanded="false" aria-controls="cngMajorOptions"><svg class="cng-stu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span></div><p id="cngMajorError" class="cng-major-error" aria-live="polite"></p></div>
+          </div>
          <p class="cng-stu-error" id="cngStuError" role="alert"></p>
                  <p class="cng-stu-privacy">Chào mừng bạn đến với CUNOGPA! Hành trình đại học không chỉ là những con điểm, mà còn là từng bước nỗ lực mỗi ngày để chạm tới phiên bản tốt hơn của chính mình. Chúc bạn một học kỳ thật nhiều năng lượng, bứt phá GPA và tự tin chinh phục những suất học bổng UNETI nhé!</p>
         <div class="cng-stu-actions">
@@ -5382,9 +5405,21 @@ api.attach = root => {
     const safeSet = (key, val) => { try { localStorage.setItem(key, val); } catch {} };
     const safeRemove = key => { try { localStorage.removeItem(key); } catch {} };
 
-    const STUDENT_MAJORS = ['TCNH','Bảo hiểm','QTDVDL&LH','QTKS','NNA','CNKT Điện Tử VT','CNKT Máy tính','CN Dệt may','CN vật liệu dệt may','KDTM','Logistics & QL chuỗi cung ứng','Kế toán','Kiểm toán','CNTT','MMT&TTDL','CNKT Cơ khí','CNKT Cơ Điện tử','CNKT Ô tô','CN Thực phẩm','Khoa học dữ liệu','CNKT Điện, Điện tử','CNKT Điều khiển & TĐH','QTKD','Marketing','ĐBCL&ATTP'];
-    const normalizeMajor = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
-    const majorByNormalized = new Map(STUDENT_MAJORS.map(name => [normalizeMajor(name), name]));
+         const MAJOR_OPTIONS = [
+       ['Ngôn ngữ Anh','NNA'], ['Quản trị kinh doanh','QTKD'], ['Marketing','MKT'], ['Kinh doanh thương mại','KDTM'],
+       ['Tài chính - Ngân hàng','TCNH'], ['Bảo hiểm'], ['Kế toán'], ['Kiểm toán'], ['Khoa học dữ liệu','KHDL'],
+       ['Mạng máy tính & TTDL','MMT','MMT&TTDL'], ['CNKT Máy tính'], ['Công nghệ thông tin','CNTT'], ['CNKT Cơ khí'],
+       ['CNKT Cơ điện tử','CNKT Cơ Điện tử'], ['CNKT Ô tô'], ['CNKT Điện, điện tử','CNKT Điện, Điện tử'],
+       ['CNKT Điện tử - Viễn thông','DTVT','Điện tử VT','CNKT Điện Tử VT'], ['CNKT Điều khiển & TĐH','TĐH','DKTĐH'],
+       ['Logistics & QL chuỗi cung ứng','Logistics'], ['Công nghệ thực phẩm','CNTP','CN Thực phẩm'],
+       ['ĐBCL & An toàn thực phẩm','ĐBCL','ATTP','ĐBCL&ATTP'], ['Công nghệ vật liệu dệt, may','CN vật liệu dệt may'],
+       ['Công nghệ Dệt, may','CN Dệt may'], ['Quản trị DV du lịch & Lữ hành','QTDVDL&LH','du lịch'],
+       ['Quản trị khách sạn','QTKS']
+     ].map(([name, ...aliases]) => ({ name, aliases }));
+     const STUDENT_MAJORS = MAJOR_OPTIONS.map(item => item.name);
+     const normalizeMajor = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLocaleLowerCase('vi').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+     const majorByNormalized = new Map(MAJOR_OPTIONS.flatMap(item => [item.name, ...item.aliases].map(value => [normalizeMajor(value), item.name])));
+     const cohortOptions = [{ value:'', label:'— Chọn khóa —' }, { value:'K18', label:'KHÓA 18' }, { value:'K19', label:'KHÓA 19' }, { value:'K20', label:'KHÓA 20' }];
     function loadProfile() {
       try {
         const raw = safeGet(PROFILE_KEY);
@@ -5464,106 +5499,183 @@ api.attach = root => {
       const idInput = document.getElementById('cngStuId');
              const classInput = document.getElementById('cngStuClass');
        const cohortInput = document.getElementById('cngStuCohort');
-       const majorInput = document.getElementById('cngStuMajor');
-       const majorControl = document.getElementById('cngMajorControl');
-       const majorField = document.getElementById('cngMajorField');
-       const majorError = document.getElementById('cngMajorError');
-       const majorClear = document.getElementById('cngMajorClear');
-       const majorToggle = document.getElementById('cngMajorToggle');
-       const errorEl = document.getElementById('cngStuError');
+               const majorInput = document.getElementById('cngStuMajor');
+        const majorControl = document.getElementById('cngMajorControl');
+        const majorField = document.getElementById('cngMajorField');
+        const majorError = document.getElementById('cngMajorError');
+        const majorClear = document.getElementById('cngMajorClear');
+        const majorToggle = document.getElementById('cngMajorToggle');
+        const cohortControl = document.getElementById('cngCohortControl');
+        const cohortToggle = document.getElementById('cngCohortToggle');
+        const cohortValue = document.getElementById('cngCohortValue');
+        const errorEl = document.getElementById('cngStuError');
       const closeBtn = document.getElementById('cngStuCloseBtn');
       const skipBtn = document.getElementById('cngStuSkipBtn');
       const clearBtn = document.getElementById('cngStuClearBtn');
              if (!slot || !backdrop || !form) return;
-       let closeTimer = null;
-       const optionList = document.createElement('ul');
-       optionList.id = 'cngMajorOptions'; optionList.className = 'cng-major-list';
-       optionList.setAttribute('role', 'listbox'); optionList.setAttribute('aria-label', 'Danh sách ngành');
-       document.body.appendChild(optionList);
-       let filteredMajors = STUDENT_MAJORS.slice(), activeMajorIndex = -1;
-       const exactMajor = value => majorByNormalized.get(normalizeMajor(value)) || '';
-       function positionMajorList() {
-         if (!optionList.classList.contains('is-open')) return;
-         const rect = majorControl.getBoundingClientRect(), gap = 5, roomBelow = window.innerHeight - rect.bottom - gap, roomAbove = rect.top - gap;
-         const placeAbove = roomBelow < 190 && roomAbove > roomBelow;
-         const maxHeight = Math.max(100, Math.min(280, placeAbove ? roomAbove : roomBelow));
-         optionList.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8))}px`;
-         optionList.style.width = `${rect.width}px`; optionList.style.maxHeight = `${maxHeight}px`;
-         optionList.style.top = placeAbove ? `${Math.max(8, rect.top - Math.min(optionList.scrollHeight || maxHeight, maxHeight) - gap)}px` : `${rect.bottom + gap}px`;
-       }
-       function closeMajorList() {
-         optionList.classList.remove('is-open'); majorInput.setAttribute('aria-expanded', 'false'); majorToggle.setAttribute('aria-expanded', 'false'); majorInput.removeAttribute('aria-activedescendant'); activeMajorIndex = -1;
-       }
-               async function loadMajorCounts(cohort, version) {
+               let closeTimer = null;
+        const optionList = document.createElement('ul');
+        optionList.id = 'cngMajorOptions'; optionList.className = 'cng-major-list';
+        optionList.setAttribute('role', 'listbox'); optionList.setAttribute('aria-label', 'Lựa chọn khóa và ngành');
+        document.body.appendChild(optionList);
+        let filteredMajors = STUDENT_MAJORS.slice(), activeOptionIndex = -1, activeMenu = null, committedMajor = '';
+        let majorListVersion = 0;
+        const exactMajor = value => majorByNormalized.get(normalizeMajor(value)) || '';
+        const majorMatches = (major, query) => [major.name, ...major.aliases].some(value => normalizeMajor(value).includes(query));
+        const cohortLabel = value => cohortOptions.find(option => option.value === value)?.label || '— Chọn khóa —';
+        function positionOptionList() {
+          if (!optionList.classList.contains('is-open') || !activeMenu) return;
+          const anchor = activeMenu === 'major' ? majorControl : cohortControl;
+          const rect = anchor.getBoundingClientRect(), gap = 6;
+          const roomBelow = Math.max(0, window.innerHeight - rect.bottom - gap);
+          const roomAbove = Math.max(0, rect.top - gap);
+          const placeAbove = roomBelow < 180;
+          const available = placeAbove ? roomAbove : roomBelow;
+          const maxHeight = Math.max(72, Math.min(220, available || 72));
+          let width = rect.width, left = rect.left;
+          if (activeMenu === 'major') {
+            const row = majorField.closest('.cng-stu-row')?.getBoundingClientRect();
+            width = Math.max(rect.width, Math.min(row?.width || rect.width, window.innerWidth - 16));
+            left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+          } else {
+            width = Math.max(140, rect.width);
+            left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+          }
+          optionList.style.left = `${left}px`; optionList.style.width = `${width}px`; optionList.style.maxHeight = `${maxHeight}px`;
+          optionList.style.top = placeAbove
+            ? `${Math.max(8, rect.top - Math.min(optionList.scrollHeight || maxHeight, maxHeight) - gap)}px`
+            : `${rect.bottom + gap}px`;
+        }
+        function closeMenu(restoreDraft = false) {
+          if (restoreDraft && activeMenu === 'major') majorInput.value = committedMajor;
+          optionList.classList.remove('is-open');
+          majorInput.setAttribute('aria-expanded', 'false'); majorToggle.setAttribute('aria-expanded', 'false');
+          cohortToggle.setAttribute('aria-expanded', 'false'); majorControl.classList.remove('is-open'); cohortControl.classList.remove('is-open');
+          majorInput.removeAttribute('aria-activedescendant'); activeOptionIndex = -1; activeMenu = null;
+          majorClear.classList.toggle('hidden', !majorInput.value);
+        }
+        async function loadMajorCounts(cohort, version) {
           if (!['K18','K19','K20'].includes(cohort) || !window.CNG_GET_CURRICULUM) return;
           const result = await window.CNG_GET_CURRICULUM(cohort);
-          if (version !== majorListVersion || !optionList.classList.contains('is-open')) return;
+          if (version !== majorListVersion || activeMenu !== 'major' || !optionList.classList.contains('is-open')) return;
           const entries = result.data?.majors || {};
-          optionList.querySelectorAll('[data-major-name]').forEach(b => {
-            const entry = window.CNG_FIND_CURRICULUM_MAJOR?.({ majors: entries }, b.dataset.majorName);
-            const badge = b.querySelector('.major-course-count');
-            if (badge) badge.textContent = entry && (entry.unopened === true || !entry.courses?.length) && cohort === 'K18' ? 'Chưa mở' : entry ? `${entry.courses?.length || 0} môn` : '—';
+          optionList.querySelectorAll('[data-major-name]').forEach(button => {
+            const item = MAJOR_OPTIONS.find(major => major.name === button.dataset.majorName);
+            const entry = item && (window.CNG_FIND_CURRICULUM_MAJOR?.({ majors: entries }, item.name)
+              || item.aliases.map(alias => window.CNG_FIND_CURRICULUM_MAJOR?.({ majors: entries }, alias)).find(Boolean));
+            const badge = button.querySelector('.major-course-count');
+            const k18Closed = cohort === 'K18' && ['ĐBCL & An toàn thực phẩm','Công nghệ vật liệu dệt, may'].includes(button.dataset.majorName);
+            if (badge) badge.textContent = k18Closed || entry?.unopened === true ? 'Chưa mở' : Number(entry?.courses?.length) > 0 ? `${entry.courses.length} môn` : '';
           });
         }
-        let majorListVersion = 0;
-        function renderMajorOptions(query = '') {
-          const needle = normalizeMajor(query);
-          filteredMajors = STUDENT_MAJORS.filter(name => !needle || normalizeMajor(name).includes(needle));
-          activeMajorIndex = -1;
+        function optionMarkup(label, value, index, selected, kind, badge = '') {
+          return `<li role="option" id="cng-option-${kind}-${index}" aria-selected="${selected ? 'true' : 'false'}"><button type="button" class="cng-major-option${selected ? ' is-selected' : ''}" data-option-kind="${kind}" data-option-index="${index}" data-option-value="${value}"><span class="cng-major-check" aria-hidden="true">${selected ? '✓' : ''}</span><span>${label}</span>${kind === 'major' ? `<span class="major-course-count">${badge}</span>` : '<span></span>'}</button></li>`;
+        }
+        function renderMajorOptions(query = null) {
+          activeMenu = 'major'; majorControl.classList.add('is-open'); cohortControl.classList.remove('is-open'); cohortToggle.setAttribute('aria-expanded', 'false');
+          const needle = query === null ? '' : normalizeMajor(query);
+          filteredMajors = MAJOR_OPTIONS.filter(item => !needle || majorMatches(item, needle)).map(item => item.name);
+          activeOptionIndex = -1;
           const version = ++majorListVersion;
           optionList.innerHTML = filteredMajors.length
-            ? filteredMajors.map((name, index) => `<li role="option" id="cng-major-option-${index}" aria-selected="false"><button type="button" class="cng-major-option" data-major-index="${index}" data-major-name="${name}"><span>${name}</span><span class="major-course-count">—</span></button></li>`).join('')
-            : '<li class="cng-major-empty">Không tìm thấy ngành phù hợp — vui lòng xóa hoặc chọn trong danh sách</li>';
+            ? filteredMajors.map((name, index) => optionMarkup(name, name, index, name === committedMajor, 'major')).join('')
+            : '<li class="cng-major-empty">Không tìm thấy ngành phù hợp</li>';
           optionList.classList.add('is-open'); majorInput.setAttribute('aria-expanded', 'true'); majorToggle.setAttribute('aria-expanded', 'true');
           majorClear.classList.toggle('hidden', !majorInput.value);
-          requestAnimationFrame(positionMajorList);
+          requestAnimationFrame(() => {
+            positionOptionList();
+            if (query === null && committedMajor) optionList.querySelector('.is-selected')?.scrollIntoView({ block:'nearest' });
+          });
           loadMajorCounts(cohortInput.value, version);
         }
-        cohortInput.addEventListener('change', () => { if (optionList.classList.contains('is-open')) renderMajorOptions(majorInput.value); });
-       function setActiveMajor(index) {
-         if (!filteredMajors.length) return;
-         activeMajorIndex = (index + filteredMajors.length) % filteredMajors.length;
-         optionList.querySelectorAll('[role="option"]').forEach((option, i) => {
-           option.setAttribute('aria-selected', i === activeMajorIndex ? 'true' : 'false');
-           option.querySelector('button')?.classList.toggle('is-active', i === activeMajorIndex);
-         });
-         const active = optionList.querySelector(`#cng-major-option-${activeMajorIndex}`);
-         if (active) { majorInput.setAttribute('aria-activedescendant', active.id); active.scrollIntoView({ block:'nearest' }); }
-       }
-       function commitMajor(value = majorInput.value) {
-         const normalized = exactMajor(value);
-         if (normalized) { majorInput.value = normalized; majorInput.classList.remove('is-invalid'); majorError.textContent = ''; majorInput.removeAttribute('aria-invalid'); majorClear.classList.remove('hidden'); closeMajorList(); return normalized; }
-         majorInput.classList.toggle('is-invalid', !!value.trim());
-         majorError.textContent = value.trim() ? 'Chưa đúng tên ngành, bấm × để chọn lại' : '';
-         if (value.trim()) majorInput.setAttribute('aria-invalid', 'true'); else majorInput.removeAttribute('aria-invalid');
-         closeMajorList(); return '';
-       }
-       function chooseMajor(value) { majorInput.value = value; majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; majorClear.classList.remove('hidden'); closeMajorList(); }
-       function syncMajorClear() { majorClear.classList.toggle('hidden', !majorInput.value); }
-       function setProfileInputs(profile) {
-         nameInput.value = profile?.name || ''; idInput.value = profile?.mssv || ''; classInput.value = profile?.className || '';
-         cohortInput.value = profile?.cohort || ''; majorInput.value = profile?.major || '';
-         majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; syncMajorClear(); closeMajorList();
-       }
-       majorInput.addEventListener('focus', () => renderMajorOptions(majorInput.value));
-       majorInput.addEventListener('click', () => { if (!optionList.classList.contains('is-open')) renderMajorOptions(majorInput.value); });
-       majorInput.addEventListener('input', () => { majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; syncMajorClear(); renderMajorOptions(majorInput.value); });
-       majorInput.addEventListener('blur', () => setTimeout(() => { if (!optionList.contains(document.activeElement)) commitMajor(); }, 0));
-       majorInput.addEventListener('keydown', event => {
-         if (event.key === 'ArrowDown') { event.preventDefault(); if (!optionList.classList.contains('is-open')) renderMajorOptions(majorInput.value); setActiveMajor(activeMajorIndex + 1); }
-         else if (event.key === 'ArrowUp') { event.preventDefault(); if (!optionList.classList.contains('is-open')) renderMajorOptions(majorInput.value); setActiveMajor(activeMajorIndex < 0 ? filteredMajors.length - 1 : activeMajorIndex - 1); }
-         else if (event.key === 'Enter') { const exact = exactMajor(majorInput.value); if (activeMajorIndex >= 0 && filteredMajors[activeMajorIndex]) { event.preventDefault(); chooseMajor(filteredMajors[activeMajorIndex]); } else if (exact) { event.preventDefault(); chooseMajor(exact); } }
-         else if (event.key === 'Escape') { closeMajorList(); }
-       });
-       majorToggle.addEventListener('pointerdown', event => event.preventDefault());
-       majorToggle.addEventListener('click', () => optionList.classList.contains('is-open') ? closeMajorList() : renderMajorOptions(majorInput.value));
-       majorClear.addEventListener('pointerdown', event => event.preventDefault());
-       majorClear.addEventListener('click', () => { majorInput.value = ''; majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; syncMajorClear(); majorInput.focus({ preventScroll:true }); renderMajorOptions(''); });
-       optionList.addEventListener('pointerdown', event => { if (event.target.closest('[data-major-index]')) event.preventDefault(); });
-       optionList.addEventListener('click', event => { const option = event.target.closest('[data-major-index]'); if (option) chooseMajor(filteredMajors[Number(option.dataset.majorIndex)]); });
-       document.addEventListener('pointerdown', event => { if (!majorControl.contains(event.target) && !optionList.contains(event.target)) closeMajorList(); });
-       window.addEventListener('resize', positionMajorList);
-       window.addEventListener('scroll', positionMajorList, true);
+        function renderCohortOptions() {
+          activeMenu = 'cohort'; cohortControl.classList.add('is-open'); majorControl.classList.remove('is-open');
+          majorInput.setAttribute('aria-expanded', 'false'); majorToggle.setAttribute('aria-expanded', 'false');
+          const selected = cohortInput.value;
+          optionList.innerHTML = cohortOptions.map((option, index) => optionMarkup(option.label, option.value, index, option.value === selected, 'cohort')).join('');
+          optionList.classList.add('is-open'); cohortToggle.setAttribute('aria-expanded', 'true');
+          requestAnimationFrame(() => { positionOptionList(); optionList.querySelector('.is-selected')?.scrollIntoView({ block:'nearest' }); });
+        }
+        function syncCohortDetails() {
+          cohortValue.textContent = cohortLabel(cohortInput.value);
+          const examples = { K18:['24103100001','DHTI18A1HN'], K19:['25103100001','DHTI19A1HN'], K20:['26103100001','DHTI20A1HN'] }[cohortInput.value];
+          idInput.placeholder = `VD: ${examples?.[0] || '24103100001'}`;
+          classInput.placeholder = `VD: ${examples?.[1] || 'DHTI18A1HN'}`;
+          if (activeMenu === 'major') renderMajorOptions(null);
+        }
+        function setActiveOption(index) {
+          if (!filteredMajors.length || activeMenu !== 'major') return;
+          activeOptionIndex = (index + filteredMajors.length) % filteredMajors.length;
+          optionList.querySelectorAll('[role="option"]').forEach((option, i) => {
+            option.setAttribute('aria-selected', i === activeOptionIndex ? 'true' : 'false');
+            option.querySelector('button')?.classList.toggle('is-active', i === activeOptionIndex);
+          });
+          const active = optionList.querySelector(`#cng-option-major-${activeOptionIndex}`);
+          if (active) { majorInput.setAttribute('aria-activedescendant', active.id); active.scrollIntoView({ block:'nearest' }); }
+        }
+        function commitMajor(value = majorInput.value) {
+          const normalized = exactMajor(value);
+          if (normalized) {
+            majorInput.value = normalized; committedMajor = normalized; majorInput.classList.remove('is-invalid'); majorError.textContent = '';
+            majorInput.removeAttribute('aria-invalid'); majorClear.classList.remove('hidden'); closeMenu(); return normalized;
+          }
+          majorInput.value = committedMajor; majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = '';
+          closeMenu(); return committedMajor;
+        }
+        function chooseMajor(value) {
+          majorInput.value = value; committedMajor = value; majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid');
+          majorError.textContent = ''; majorClear.classList.remove('hidden'); closeMenu();
+        }
+        function chooseCohort(value) {
+          cohortInput.value = value; syncCohortDetails(); closeMenu();
+          cohortInput.dispatchEvent(new Event('change', { bubbles:true }));
+        }
+        function syncMajorClear() { majorClear.classList.toggle('hidden', !majorInput.value); }
+        function setProfileInputs(profile) {
+          nameInput.value = profile?.name || ''; idInput.value = profile?.mssv || ''; classInput.value = profile?.className || '';
+          cohortInput.value = profile?.cohort || ''; committedMajor = exactMajor(profile?.major || ''); majorInput.value = committedMajor;
+          syncCohortDetails(); majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = '';
+          syncMajorClear(); closeMenu();
+        }
+        cohortInput.addEventListener('change', syncCohortDetails);
+        cohortToggle.addEventListener('click', () => activeMenu === 'cohort' ? closeMenu() : renderCohortOptions());
+        majorInput.addEventListener('focus', () => {
+          if (committedMajor) majorInput.select();
+          if (activeMenu !== 'major') renderMajorOptions(null);
+        });
+        majorInput.addEventListener('click', () => { if (activeMenu !== 'major') renderMajorOptions(null); });
+        majorInput.addEventListener('input', () => {
+          majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = ''; syncMajorClear();
+          renderMajorOptions(majorInput.value);
+        });
+        majorInput.addEventListener('blur', () => setTimeout(() => { if (!optionList.contains(document.activeElement) && activeMenu === 'major') commitMajor(); }, 0));
+        majorInput.addEventListener('keydown', event => {
+          if (event.key === 'ArrowDown') { event.preventDefault(); if (activeMenu !== 'major') renderMajorOptions(null); setActiveOption(activeOptionIndex + 1); }
+          else if (event.key === 'ArrowUp') { event.preventDefault(); if (activeMenu !== 'major') renderMajorOptions(null); setActiveOption(activeOptionIndex < 0 ? filteredMajors.length - 1 : activeOptionIndex - 1); }
+          else if (event.key === 'Enter') {
+            const exact = exactMajor(majorInput.value);
+            if (activeMenu === 'major' && activeOptionIndex >= 0 && filteredMajors[activeOptionIndex]) { event.preventDefault(); chooseMajor(filteredMajors[activeOptionIndex]); }
+            else if (exact) { event.preventDefault(); chooseMajor(exact); }
+          } else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeMenu(true); }
+        });
+        majorToggle.addEventListener('pointerdown', event => event.preventDefault());
+        majorToggle.addEventListener('click', () => activeMenu === 'major' ? closeMenu(true) : renderMajorOptions(null));
+        majorClear.addEventListener('pointerdown', event => event.preventDefault());
+        majorClear.addEventListener('click', () => {
+          majorInput.value = ''; committedMajor = ''; majorInput.classList.remove('is-invalid'); majorInput.removeAttribute('aria-invalid'); majorError.textContent = '';
+          syncMajorClear(); majorInput.focus({ preventScroll:true }); renderMajorOptions(null);
+        });
+        optionList.addEventListener('pointerdown', event => { if (event.target.closest('[data-option-kind]')) event.preventDefault(); });
+        optionList.addEventListener('click', event => {
+          const option = event.target.closest('[data-option-kind]'); if (!option) return;
+          if (option.dataset.optionKind === 'major') chooseMajor(option.dataset.optionValue);
+          else chooseCohort(option.dataset.optionValue);
+        });
+        document.addEventListener('pointerdown', event => {
+          if (!majorControl.contains(event.target) && !cohortControl.contains(event.target) && !optionList.contains(event.target)) closeMenu(true);
+        });
+        window.addEventListener('resize', positionOptionList);
+        window.addEventListener('scroll', positionOptionList, true);
       const createSep = () => {
         const sep = document.createElement('span');
         sep.className = 'cng-stu-sep'; sep.textContent = '·'; sep.setAttribute('aria-hidden', 'true');
@@ -5621,8 +5733,13 @@ api.attach = root => {
       form.addEventListener('submit', event => {
         event.preventDefault();
                  const name = nameInput.value.trim(), mssv = idInput.value.trim().toUpperCase(), className = classInput.value.trim().toUpperCase();
-         const major = exactMajor(majorInput.value);
-         if (majorInput.value.trim() && !major) { commitMajor(); majorInput.focus({ preventScroll:true }); return; }
+                   const major = exactMajor(majorInput.value);
+          if (majorInput.value.trim() && !major) {
+            majorError.textContent = 'Chưa đúng tên ngành, hãy chọn một ngành trong danh sách.';
+            majorInput.classList.add('is-invalid'); majorInput.setAttribute('aria-invalid', 'true');
+            majorInput.focus({ preventScroll:true }); renderMajorOptions(majorInput.value); return;
+          }
+          if (major) { majorInput.value = major; committedMajor = major; }
          if (!name && !mssv && !className && !cohortInput.value && !major) { errorEl.textContent = 'Bạn hãy nhập ít nhất 1 thông tin hoặc bấm “Để sau” nhé.'; return; }
          errorEl.textContent = '';
                   const hadProfile = Boolean(loadProfile());
@@ -5640,7 +5757,9 @@ api.attach = root => {
       });
       backdrop.addEventListener('click', event => { if (event.target === backdrop) closeModal(true); });
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && backdrop.classList.contains('is-open')) closeModal(true);
+        if (event.key !== 'Escape' || !backdrop.classList.contains('is-open')) return;
+        if (activeMenu) { closeMenu(true); event.preventDefault(); return; }
+        closeModal(true);
       });
       renderBadge(false);
       if (!loadProfile() && !safeGet(SKIPPED_KEY)) {
