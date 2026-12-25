@@ -245,5 +245,29 @@
       </defs>
     </svg>
   </div>
+  <div class="lg-sl-svg-defs" aria-hidden="true" style="position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;z-index:-1">
+    <svg width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="lg-sl-goo" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+          <feColorMatrix in="blur" type="matrix" result="goo" values="
+            1 0 0 0 0
+            0 1 0 0 0
+            0 0 1 0 0
+            0 0 0 16 -10" />
+          <feComposite in="goo" in2="goo" operator="atop" />
+        </filter>
+        <filter id="lg-sl-remove-black" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="
+            1 0 0 0 0
+            0 1 0 0 0
+            0 0 1 0 0
+            -255 -255 -255 0 1" result="black-pixels" />
+          <feMorphology in="black-pixels" operator="dilate" radius="0.5" result="smoothed" />
+          <feComposite in="SourceGraphic" in2="smoothed" operator="out" />
+        </filter>
+      </defs>
+    </svg>
+  </div>
 </body>
 </html>
