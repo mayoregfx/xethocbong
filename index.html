@@ -5344,8 +5344,8 @@ api.attach = root => {
          await new Promise(resolve => setTimeout(resolve, 210));
          await new Promise(resolve => requestAnimationFrame(resolve));
        }
-       if (action === 'major') openCoursePickerOrProfile();
-       else if (action === 'manual') openManualCourseEntry();
+               if (action === 'major') openCoursePickerOrProfile('multi');
+        else if (action === 'manual') openCoursePickerOrProfile('singleToCalc');
            }
             let openManualCourseEntry;
      async function openManualCourseEntryLegacy(retry = false) {
@@ -5728,20 +5728,20 @@ api.attach = root => {
        };
 
 
-      function openCoursePickerOrProfile() {
+      function openCoursePickerOrProfile(mode = 'multi') {
       let profile = null;
       try { profile = JSON.parse(localStorage.getItem('cng_student_profile') || 'null'); } catch {}
               if (!profile?.cohort || !profile?.major) { window.dispatchEvent(new CustomEvent('cng:edit-student-profile')); return; }
-        openCoursePicker(profile);
+        openCoursePicker(profile, mode);
 
     }
-          async function openCoursePicker(profile) {
+          async function openCoursePicker(profile, pickerMode = 'multi') {
         profile = readStudentProfile() || profile;
         const root = document.getElementById('overlay-root');
         const token = String(Date.now()) + Math.random();
 
       root.dataset.coursePickerToken = token;
-             openModal(`<div class="glass-modal modal-body stack-sm course-picker-modal" style="max-width:760px;"><div class="between"><div><h2 class="tight" style="font-size:21px;font-weight:800;">Chọn môn theo ngành</h2><p id="course-picker-meta" class="soft course-picker-note">Đang tải chương trình đào tạo…</p></div><button type="button" id="course-picker-close" class="btn btn-glass btn-sm">Đóng</button></div><div id="course-picker-content" class="stack-sm"><div class="soft course-picker-note">Đang tải dữ liệu CTĐT…</div></div></div>`, r => r.querySelector('#course-picker-close').addEventListener('click', closeModal));
+             openModal(`<div class="glass-modal modal-body stack-sm course-picker-modal" style="max-width:760px;"><div class="between"><div><h2 class="tight" style="font-size:21px;font-weight:800;">${pickerMode === 'singleToCalc' ? 'Chọn môn để tính điểm' : 'Chọn môn theo ngành'}</h2><p id="course-picker-meta" class="soft course-picker-note">Đang tải chương trình đào tạo…</p></div><button type="button" id="course-picker-close" class="btn btn-glass btn-sm">Đóng</button></div><div id="course-picker-content" class="stack-sm"><div class="soft course-picker-note">Đang tải dữ liệu CTĐT…</div></div></div>`, r => r.querySelector('#course-picker-close').addEventListener('click', closeModal));
 
               const loaded = await ensureMajorCoursesLoaded(profile.cohort, profile.major);
         if (root.dataset.coursePickerToken !== token) return;
@@ -5758,7 +5758,7 @@ api.attach = root => {
            : `Không khớp ngành [${profile.major || 'chưa chọn'}] trong dữ liệu ${profile.cohort}.`);
                    content.innerHTML = `<div class="glass-sub stack-sm" style="padding:16px;"><p class="course-picker-error" style="line-height:1.5;">${esc(reason)}<br><span class="course-picker-note">Các nhánh trong file JSON: ${esc(topKeys.join(', ') || '(không có)')}</span></p><div class="row-wrap"><button type="button" id="course-picker-retry" class="btn btn-soft">Thử tải lại</button><button type="button" id="course-picker-profile" class="btn btn-glass">Đổi Khóa hoặc Ngành</button></div></div>`;
 
-        content.querySelector('#course-picker-retry').addEventListener('click', () => openCoursePicker(readStudentProfile() || profile));
+                 content.querySelector('#course-picker-retry').addEventListener('click', () => openCoursePicker(readStudentProfile() || profile, pickerMode));
         content.querySelector('#course-picker-profile').addEventListener('click', () => { closeModal(); window.dispatchEvent(new CustomEvent('cng:edit-student-profile')); });
 
         return;
@@ -5774,8 +5774,9 @@ api.attach = root => {
 
       const duplicateNote = String(majorData.note || '').includes('TRÙNG 100%') ? `<span class="badge b-warn">Lưu ý: ${esc(majorData.note)}</span>` : '';
              meta.innerHTML = `<span>${esc(profile.cohort)} · ${esc(majorData.fullName || profile.major)} — <span id="course-picker-added-count">${getSem().courses?.length || 0} / ${courses.length}</span> môn · Chuẩn ${esc(majorData.tcChuan ?? '—')} TC</span>${duplicateNote}${result.note ? `<span>${esc(result.note)}</span>` : ''}`;
-      const selected = new Set();
-      let filter = 'all', query = '';
+             const selected = new Set();
+       let selectedSingle = null;
+       let filter = 'all', query = '';
               const baseTc = course => clamp(Number(course.tc) || 1, 1, 15);
 
       const getKind = course => {
@@ -5786,19 +5787,26 @@ api.attach = root => {
       };
               const isAdded = course => getSem().courses.some(existing => courseMatchesCatalog(existing, course));
 
-             content.innerHTML = `<div class="row-wrap"><div class="strict-course-control" style="flex:1 1 220px;"><input id="course-picker-search" class="in in-sm" style="padding-right:38px;" placeholder="Tìm theo tên hoặc mã học phần…" aria-label="Tìm môn học"><button type="button" id="course-picker-clear" class="strict-course-action hidden" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);" aria-label="Xóa từ khóa">×</button></div><div class="row-wrap" id="course-picker-filters">${[['all','Tất cả'],['required','Bắt buộc'],['elective','Tự chọn'],['replace','Thay thế KL']].map(([key,label])=>`<button type="button" class="btn btn-glass btn-sm" data-course-filter="${key}">${label}</button>`).join('')}</div></div><div id="course-picker-visible" class="soft course-picker-note"></div><div id="course-picker-list" class="course-picker-list"></div><div class="between" style="flex-wrap:wrap;"><span id="course-picker-count" class="soft course-picker-note course-picker-summary"></span><button type="button" id="course-picker-add" class="btn btn-primary">Thêm các môn đã chọn (0)</button></div>`;
+                          content.innerHTML = `<div class="row-wrap"><div class="strict-course-control" style="flex:1 1 220px;"><input id="course-picker-search" class="in in-sm" style="padding-right:38px;" placeholder="Tìm theo tên hoặc mã học phần…" aria-label="Tìm môn học"><button type="button" id="course-picker-clear" class="strict-course-action hidden" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);" aria-label="Xóa từ khóa">×</button></div><div class="row-wrap" id="course-picker-filters" ${pickerMode === 'singleToCalc' ? 'hidden' : ''}>${[['all','Tất cả'],['required','Bắt buộc'],['elective','Tự chọn'],['replace','Thay thế KL']].map(([key,label])=>`<button type="button" class="btn btn-glass btn-sm" data-course-filter="${key}">${label}</button>`).join('')}</div></div><div id="course-picker-visible" class="soft course-picker-note"></div><div id="course-picker-list" class="course-picker-list"></div><div class="between" style="flex-wrap:wrap;"><span id="course-picker-count" class="soft course-picker-note course-picker-summary">${pickerMode === 'singleToCalc' ? 'Chưa chọn môn nào' : ''}</span><button type="button" id="course-picker-add" class="btn btn-primary">${pickerMode === 'singleToCalc' ? 'Xác nhận' : 'Thêm các môn đã chọn (0)'}</button></div>`;
              const list = content.querySelector('#course-picker-list'), addButton = content.querySelector('#course-picker-add');
        const tcDraft = new Map();
        const addedCourse = course => getSem().courses.find(existing => courseMatchesCatalog(existing, course));
        const currentTc = (course, index) => Number(addedCourse(course)?.credits ?? tcDraft.get(index) ?? baseTc(course));
-               const syncPickerSummary = () => {
-          const selectedTc = [...selected].reduce((sum,index) => sum + (courses[index] ? Number(tcDraft.get(index) ?? baseTc(courses[index])) : 0), 0);
-          content.querySelector('#course-picker-count').textContent = `Đã chọn ${selected.size} môn · ${selectedTc} tổng TC`;
-          const addedCount = content.querySelector('#course-picker-added-count');
-          if (addedCount) addedCount.textContent = `${getSem().courses?.length || 0} / ${courses.length}`;
-          addButton.textContent = `Thêm các môn đã chọn (${selected.size})`;
-          addButton.disabled = selected.size === 0;
-        };
+                               const syncPickerSummary = () => {
+           const summary = content.querySelector('#course-picker-count');
+           if (pickerMode === 'singleToCalc') {
+             summary.textContent = selectedSingle ? `Đã chọn: ${selectedSingle.name} (${baseTc(selectedSingle)} TC)` : 'Chưa chọn môn nào';
+             addButton.textContent = 'Xác nhận';
+             addButton.disabled = !selectedSingle;
+           } else {
+             const selectedTc = [...selected].reduce((sum,index) => sum + (courses[index] ? Number(tcDraft.get(index) ?? baseTc(courses[index])) : 0), 0);
+             summary.textContent = `Đã chọn ${selected.size} môn · ${selectedTc} tổng TC`;
+             addButton.textContent = `Thêm các môn đã chọn (${selected.size})`;
+             addButton.disabled = selected.size === 0;
+           }
+           const addedCount = content.querySelector('#course-picker-added-count');
+           if (addedCount) addedCount.textContent = `${getSem().courses?.length || 0} / ${courses.length}`;
+         };
        const draw = () => {
         const needle = normalizeSearch(query);
         const matches = courses.map((course, index) => ({ course, index })).filter(({course}) => {
@@ -5811,7 +5819,8 @@ api.attach = root => {
           const kind = getKind(course), added = isAdded(course), kindLabel = kind === 'replace' ? 'Thay thế KL' : kind === 'elective' ? 'Tự chọn' : 'Bắt buộc';
           const original = baseTc(course);
                      const active = addedCourse(course), tc = currentTc(course,index), defaultTc = clamp(Number(active?.defaultTc ?? original),1,15);
-           return `<div class="course-picker-row"><input type="checkbox" data-course-index="${index}" aria-label="Chọn ${esc(course.name || 'môn học')}" ${added ? 'disabled checked' : selected.has(index) ? 'checked' : ''}><span><strong>${esc(course.name || 'Môn học')}</strong><span class="row-wrap muted" style="gap:5px;margin-top:3px;font-size:11.5px;"><span>${esc(course.code || '')}</span><span>${kindLabel}</span>${course.nonGpa ? '<span class="badge b-warn">Không tính GPA</span>' : ''}${added ? '<span class="badge b-ok">Đã thêm</span>' : ''}</span></span><span class="course-picker-stepper${tc !== defaultTc ? ' is-edited' : ''}"><button type="button" data-picker-step="-1" data-index="${index}" aria-label="Giảm tín chỉ">−</button><input type="number" min="1" max="15" step="1" value="${tc}" data-picker-credit="${index}" aria-label="Số tín chỉ"><button type="button" data-picker-step="1" data-index="${index}" aria-label="Tăng tín chỉ">+</button><button type="button" class="course-tc-reset" data-picker-reset="${index}" aria-label="Khôi phục tín chỉ mặc định">↺</button>${added ? `<button type="button" class="btn btn-danger btn-sm" data-picker-remove="${index}">Bỏ</button>` : ''}</span></div>`;
+            const checked = pickerMode === 'singleToCalc' ? selectedSingle === course : (added || selected.has(index));
+           return `<div class="course-picker-row${pickerMode === 'singleToCalc' ? ' course-picker-single-row' : ''}" ${pickerMode === 'singleToCalc' ? `data-single-course="${index}"` : ''}><input type="${pickerMode === 'singleToCalc' ? 'radio' : 'checkbox'}" name="course-picker-single" data-course-index="${index}" aria-label="Chọn ${esc(course.name || 'môn học')}" ${checked ? 'checked' : ''} ${pickerMode === 'multi' && added ? 'disabled' : ''}><span><strong>${esc(course.name || 'Môn học')}</strong><span class="row-wrap muted" style="gap:5px;margin-top:3px;font-size:11.5px;"><span>${esc(course.code || '')}</span><span>${kindLabel}</span>${course.nonGpa ? '<span class="badge b-warn">Không tính GPA</span>' : ''}${pickerMode === 'singleToCalc' && added ? '<span class="badge b-ok">Đã có</span>' : pickerMode === 'multi' && added ? '<span class="badge b-ok">Đã thêm</span>' : ''}</span></span><span class="course-picker-stepper${tc !== defaultTc ? ' is-edited' : ''}" ${pickerMode === 'singleToCalc' ? 'hidden' : ''}><button type="button" data-picker-step="-1" data-index="${index}" aria-label="Giảm tín chỉ">−</button><input type="number" min="1" max="15" step="1" value="${tc}" data-picker-credit="${index}" aria-label="Số tín chỉ"><button type="button" data-picker-step="1" data-index="${index}" aria-label="Tăng tín chỉ">+</button><button type="button" class="course-tc-reset" data-picker-reset="${index}" aria-label="Khôi phục tín chỉ mặc định">↺</button>${added ? `<button type="button" class="btn btn-danger btn-sm" data-picker-remove="${index}">Bỏ</button>` : ''}</span></div>`;
         }).join('')}</div></section>`).join('') : `<div class="muted" style="padding:20px;text-align:center;">Không tìm thấy môn này trong CTĐT ${esc(majorData.fullName || profile.major)} (${esc(profile.cohort)}).<br><button type="button" id="course-picker-clear-search" class="btn btn-soft btn-sm" style="margin-top:10px;">Xóa từ khóa tìm</button></div>`;
                  content.querySelector('#course-picker-visible').textContent = `Đang hiện ${matches.length} / ${courses.length} môn`;
          syncPickerSummary();
@@ -5860,17 +5869,55 @@ api.attach = root => {
          const active = addedCourse(course); if (active) { active.credits = value; saveNow(); syncAllViews(); }
          syncPickerSummary(); input.closest('.course-picker-stepper')?.classList.toggle('is-edited', value !== Number(active?.defaultTc ?? baseTc(course)));
        });
+       list.addEventListener('click', event => {
+         if (pickerMode !== 'singleToCalc') return;
+         const row = event.target.closest('[data-single-course]');
+         if (!row || event.target.closest('[data-picker-credit], [data-picker-step], [data-picker-reset]')) return;
+         const course = courses[Number(row.dataset.singleCourse)];
+         if (!course) return;
+         selectedSingle = selectedSingle === course ? null : course;
+         draw();
+       });
        list.addEventListener('change', event => {
          const input = event.target.closest('[data-course-index]');
-         if (!input || input.type !== 'checkbox') return;
+         if (!input) return;
          event.stopPropagation();
-         const index = Number(input.dataset.courseIndex); if (input.checked) selected.add(index); else selected.delete(index); draw();
+         const index = Number(input.dataset.courseIndex);
+         if (pickerMode === 'singleToCalc') selectedSingle = input.checked ? courses[index] : null;
+         else if (input.type === 'checkbox') { if (input.checked) selected.add(index); else selected.delete(index); }
+         draw();
        });
 
-             addButton.addEventListener('click', () => {
-         if (!selected.size) { showToast('Hãy chọn ít nhất một môn.'); return; }
-         const sem = getSem(); if (!Array.isArray(sem.courses)) sem.courses = [];
-         if (courseProfileKey(readStudentProfile()) !== loaded.key) { showToast('Khóa hoặc Ngành đã thay đổi. Hãy tải lại danh sách môn.'); return; }
+                           addButton.addEventListener('click', () => {
+          if (pickerMode === 'singleToCalc') {
+            if (!selectedSingle) return;
+            if (courseProfileKey(readStudentProfile()) !== loaded.key) { showToast('Khóa hoặc Ngành đã thay đổi. Hãy tải lại danh sách môn.'); return; }
+            const course = selectedSingle;
+            const sem = getSem();
+            const same = (a, b) => (a.code && b.code ? String(a.code).trim().toLocaleLowerCase('vi') === String(b.code).trim().toLocaleLowerCase('vi') : normKey(a.name) === normKey(b.name));
+            const existing = sem.courses.find(item => same(item, course));
+            calcCatalogCourses = courses; calcCatalogKey = loaded.key; calcSelectedCourse = course;
+            if (existing) {
+              state.draft = normalizeScoreRecord({
+                ...defaultDraft(), editingId:existing.id, name:existing.name, code:existing.code || course.code || '', group:existing.group || course.group || '',
+                nonGpa:!!(existing.nonGpa || course.nonGpa), defaultTc:existing.defaultTc || course.tc || existing.credits, credits:existing.credits,
+                type:existing.type || (course.nonGpa ? 'pf' : 'lt'), wQt:existing.wQt ?? 40, wCk:existing.wCk ?? 60, dkWeight:existing.dkWeight ?? 2,
+                cc:existing.cc ?? '', ccDeduct:existing.ccDeduct ?? '10', tx:existing.tx || ['', '', '', ''], dk:existing.dk || ['', '', '', ''],
+                simCk:existing.ck ?? 0, banned:!!existing.banned, isRetake:!!existing.isRetake, passCond:existing.passCond !== false
+              });
+            } else {
+              const tc = baseTc(course);
+              state.draft = normalizeScoreRecord({ ...defaultDraft(), name:String(course.name || ''), code:String(course.code || ''), group:String(course.group || ''),
+                nonGpa:!!course.nonGpa, defaultTc:tc, credits:tc, type:course.nonGpa ? 'pf' : 'lt', cc:'', tx:['','','',''], dk:['','','',''], simCk:0,
+                banned:false, isRetake:false, passCond:true });
+            }
+            closeModal(); switchTab('calc', true); syncAllViews();
+            requestAnimationFrame(() => { updateCalcDynamic(); window.scrollTo({top:0, behavior:state.settings.reduceMotion ? 'auto' : 'smooth'}); document.getElementById(state.draft.type === 'pf' ? 'btn-pf-pass' : 'c-cc')?.focus({preventScroll:true}); });
+            return;
+          }
+          if (!selected.size) { showToast('Hãy chọn ít nhất một môn.'); return; }
+          const sem = getSem(); if (!Array.isArray(sem.courses)) sem.courses = [];
+          if (courseProfileKey(readStudentProfile()) !== loaded.key) { showToast('Khóa hoặc Ngành đã thay đổi. Hãy tải lại danh sách môn.'); return; }
          let addedCount = 0;
          [...selected].forEach(index => {
            const course = courses[index]; if (!course || isAdded(course)) return;
