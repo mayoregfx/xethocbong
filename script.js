@@ -2020,9 +2020,10 @@ api.attach = root => {
       }
     }
     let tiltPointerHandler = null, tiltLeaveHandler = null, tiltHandlersBound = false;
+    let liquidGlassTrackObserver = null, liquidGlassPointerReady = false;
     function syncTiltHandlers() {
       if (!tiltPointerHandler) return;
-      const shouldBind = state.settings.fxLevel !== 'ultra-lite';
+             const shouldBind = state.settings.fxLevel !== 'ultra-lite' && !isSuperUltraFx();
       if (shouldBind === tiltHandlersBound) return;
       if (shouldBind) {
         document.addEventListener('pointermove', tiltPointerHandler);
@@ -2045,15 +2046,16 @@ api.attach = root => {
       if (ultraLite) document.documentElement.setAttribute('data-perf', 'ultra-lite');
       else document.documentElement.removeAttribute('data-perf');
       document.documentElement.style.setProperty('--glass-clarity', String(clamp(Number(s.glassClarity ?? 0.32), 0, 1)));
-      document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
-      const ic = document.getElementById('btn-theme-quick');
+             document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
+       syncUltraGlassVars();
+       if (isSuperUltraFx()) {
+         initLiquidGlassMap();
+         requestAnimationFrame(() => syncLiquidGlassPills(false));
+       }
+       const ic = document.getElementById('btn-theme-quick');
       if (ic) ic.textContent = dark ? '☀️' : '🌙';
       if (ultraLite) document.querySelectorAll('.bg-bubble').forEach(b => b.remove());
-             UFX.apply(s, dark);
-       if (s.fxLevel === 'super-ultra') {
-         initSuperUltraRefractMap();
-         requestAnimationFrame(() => syncSuperUltraPills(false));
-       }
+                           UFX.apply(s, dark);
        syncTiltHandlers();
              if (!ultraLite) {
          initLiquidMetal(false);
@@ -2090,8 +2092,9 @@ api.attach = root => {
          catch (error) { console.error('CUNOGPA: Không lưu được cờ cấu hình hiệu ứng:', error); showToast('Không lưu được lựa chọn cấu hình máy vào bộ nhớ trình duyệt.'); }
          try { saveNow(); }
          catch (error) { console.error('CUNOGPA: Không lưu được cấu hình hiệu ứng:', error); showToast('Không lưu được cấu hình máy. Hãy kiểm tra bộ nhớ trình duyệt.'); }
-         if (wasInitialChoice) closeModal();
-         else applyAppearance();
+                   if (wasInitialChoice) closeModal();
+          else applyAppearance();
+          syncUltraGlassVars(); initLiquidGlassMap(); syncLiquidGlassPills(false);
        };
                        if (!reduced && level === 'full' && typeof document.startViewTransition === 'function') {
          try {
@@ -2137,87 +2140,130 @@ api.attach = root => {
         }
         dock && dock.querySelectorAll(`[${attr}]`).forEach(b => b.classList.toggle('is-active', b.getAttribute(attr) === tab));
       };
-      upd('desktop-dock', 'desktop-pill', 'data-nav');
-      upd('mobile-dock', 'mobile-pill', 'data-mnav');
-      syncSuperUltraPills(animateStretch);
-    }
-    function initSuperUltraRefractMap() {
-      const targets = [document.getElementById('su-map-desktop'), document.getElementById('su-map-mobile')]
-        .filter(el => el && el.dataset.ready !== '1');
-      if (!targets.length) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = 240; canvas.height = 64;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const image = ctx.createImageData(canvas.width, canvas.height);
-      const hw = canvas.width / 2, hh = canvas.height / 2, radius = hh, bevel = 14;
-      for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
-        const ax = Math.abs(x - hw) - (hw - radius), ay = Math.abs(y - hh);
-        let dist = hh - ay, nx = 0, ny = y >= hh ? 1 : -1;
-        if (ax > 0) {
-          const capDist = Math.hypot(ax, ay);
-          dist = radius - capDist;
-          if (capDist > 0.0001) { nx = (x >= hw ? 1 : -1) * ax / capDist; ny = (y - hh) / capDist; }
-          else { nx = 0; ny = 0; }
-        }
-        const t = Math.max(0, Math.min(1, (bevel - dist) / bevel)), m = t * t * (3 - 2 * t), i = (y * canvas.width + x) * 4;
-        image.data[i] = Math.round(128 + nx * m * 127);
-        image.data[i + 1] = Math.round(128 + ny * m * 127);
-        image.data[i + 2] = 128; image.data[i + 3] = 255;
-      }
-      ctx.putImageData(image, 0, 0);
-      const href = canvas.toDataURL('image/png');
-      targets.forEach(el => { el.setAttribute('href', href); el.dataset.ready = '1'; });
-    }
-    function ensureSuperUltraPill(nav) {
-      let pill = nav.querySelector(':scope > .su-pill');
-      if (!pill) {
-        pill = document.createElement('span');
-        pill.className = 'su-pill'; pill.setAttribute('aria-hidden', 'true'); nav.prepend(pill);
-      }
-      return pill;
-    }
-    function syncSuperUltraPill(nav, activeButton, animate = true) {
-      if (!nav || !activeButton || document.documentElement.dataset.fx !== 'super-ultra') return;
-      initSuperUltraRefractMap();
-      const pill = ensureSuperUltraPill(nav);
-      const buttons = Array.from(nav.querySelectorAll('[data-nav], [data-mnav]'));
-      const nextIndex = buttons.indexOf(activeButton);
-      if (nextIndex < 0) return;
-      const previousIndex = Number(nav.dataset.activeIndex ?? nextIndex);
-      nav.dataset.activeIndex = String(nextIndex);
-      nav.style.setProperty('--pill-origin', nextIndex > previousIndex ? 'left' : nextIndex < previousIndex ? 'right' : 'center');
-      const navRect = nav.getBoundingClientRect(), buttonRect = activeButton.getBoundingClientRect();
-      if (!buttonRect.width) return;
-      nav.style.setProperty('--pill-x', `${buttonRect.left - navRect.left}px`);
-      nav.style.setProperty('--pill-w', `${buttonRect.width}px`);
-      pill.style.borderRadius = getComputedStyle(activeButton).borderRadius || '99em';
-      const jump = Math.abs(nextIndex - previousIndex);
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!state.settings.reduceMotion;
-      if (animate && jump > 0 && !reduce) {
-        nav.classList.remove('is-pill-stretching', 'is-pill-stretching-far');
-        void nav.offsetWidth;
-        nav.classList.add(jump >= 2 ? 'is-pill-stretching-far' : 'is-pill-stretching');
-        clearTimeout(nav._pillTimer);
-        nav._pillTimer = setTimeout(() => nav.classList.remove('is-pill-stretching', 'is-pill-stretching-far'), 460);
-      } else nav.classList.remove('is-pill-stretching', 'is-pill-stretching-far');
-    }
-    function syncSuperUltraPills(animate = false) {
-      if (document.documentElement.dataset.fx !== 'super-ultra') return;
-      initSuperUltraRefractMap();
-      [['desktop-dock', 'data-nav'], ['mobile-dock', 'data-mnav']].forEach(([id, attr]) => {
-        const nav = document.getElementById(id), active = nav?.querySelector(`[${attr}].is-active`);
-        if (nav && active) syncSuperUltraPill(nav, active, animate);
-      });
-    }
-    function switchTab(nextTab, instant = false) {
+             upd('desktop-dock', 'desktop-pill', 'data-nav');
+       upd('mobile-dock', 'mobile-pill', 'data-mnav');
+       syncLiquidGlassPills(animateStretch);
+     }
+     function isSuperUltraFx() {
+       const fx = document.documentElement.dataset.fx;
+       return fx === 'super-ultra';
+     }
+     function initLiquidGlassMap() {
+       const targets = [document.getElementById('lg-map-switcher'), document.getElementById('lg-map-toggler')]
+         .filter(el => el && !el.getAttribute('href'));
+       if (!targets.length) return;
+       const w = 244, h = 70, bevel = 16, canvas = document.createElement('canvas');
+       canvas.width = w; canvas.height = h;
+       const ctx = canvas.getContext('2d');
+       if (!ctx) return;
+       const img = ctx.createImageData(w, h), hw = w / 2, hh = h / 2, r = hh;
+       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+         const ax = Math.abs(x - hw) - (hw - r), ay = Math.abs(y - hh);
+         let dist = hh - ay, nx = 0, ny = y >= hh ? 1 : -1;
+         if (ax > 0) {
+           const d = Math.hypot(ax, ay);
+           dist = r - d;
+           nx = d > 1e-4 ? ((x >= hw ? 1 : -1) * ax) / d : 0;
+           ny = d > 1e-4 ? (y - hh) / d : 0;
+         }
+         const t = Math.max(0, Math.min(1, (bevel - dist) / bevel)), m = t * t * (3 - 2 * t), i = (y * w + x) * 4;
+         img.data[i] = Math.round(128 + nx * m * 127); img.data[i + 1] = Math.round(128 + ny * m * 127);
+         img.data[i + 2] = 128; img.data[i + 3] = 255;
+       }
+       ctx.putImageData(img, 0, 0);
+       const url = canvas.toDataURL('image/png');
+       targets.forEach(el => el.setAttribute('href', url));
+     }
+     function syncUltraGlassVars() {
+       if (!isSuperUltraFx()) return;
+       const root = document.documentElement;
+       const raw = Number(state?.settings?.glassClarity ?? 0.32), c = Math.max(0, Math.min(1, raw));
+       const lerp = (lo, mid, hi) => c <= 0.32 ? lo + c / 0.32 * (mid - lo) : mid + (c - 0.32) / 0.68 * (hi - mid);
+       const dark = root.dataset.theme === 'dark', superU = root.dataset.fx === 'super-ultra';
+       const baseBlur = Math.max(0, Number.parseFloat(getComputedStyle(root).getPropertyValue('--glass-blur')) || 22);
+       const setPct = (name, a, b, d) => root.style.setProperty(name, `${lerp(a, b, d).toFixed(1)}%`);
+       setPct('--lg-track-pct', 4, 12, 56); setPct('--lg-pill-pct', 18, 36, 78);
+       setPct('--lg-card-pct', dark ? 12 : 8, dark ? 34 : 22, dark ? 74 : 76);
+       setPct('--lg-sub-pct', dark ? 4 : 6, dark ? 10 : 14, dark ? 24 : 52);
+       setPct('--lg-input-pct', dark ? 6 : 14, dark ? 14 : 28, dark ? 28 : 66);
+       setPct('--lg-modal-pct', 46, 62, 86);
+       root.style.setProperty('--lg-blur', `${Math.max(3, Math.min(16, baseBlur * (superU ? 0.38 : 0.44))).toFixed(1)}px`);
+       root.style.setProperty('--lg-card-blur', `${Math.max(4, Math.min(24, baseBlur * 0.68)).toFixed(1)}px`);
+       root.style.setProperty('--lg-modal-blur', `${Math.max(10, Math.min(28, baseBlur * 0.92)).toFixed(1)}px`);
+       root.style.setProperty('--lg-saturation', `${Math.round((superU ? 150 : 135) + c * 40)}%`);
+       const dispS = document.getElementById('disp-switcher'), dispT = document.getElementById('disp-toggler');
+       if (dispS) dispS.setAttribute('scale', superU ? '0.28' : '0.18');
+       if (dispT) dispT.setAttribute('scale', superU ? '0.46' : '0.32');
+     }
+     function syncLiquidGlassPill(track, activeButton, { animate = true } = {}) {
+       if (!track || !activeButton || !isSuperUltraFx()) return;
+       let pill = track.querySelector(':scope > .lg-pill');
+       if (!pill) { pill = document.createElement('span'); pill.className = 'lg-pill'; pill.setAttribute('aria-hidden', 'true'); track.prepend(pill); }
+       const buttons = Array.from(track.querySelectorAll(':scope > button:not(.lg-pill):not(.dock-pill)'));
+       const nextIndex = buttons.indexOf(activeButton);
+       if (nextIndex < 0) return;
+       const previousIndex = Number(track.dataset.lgActiveIndex ?? nextIndex);
+       track.dataset.lgActiveIndex = String(nextIndex);
+       track.setAttribute('c-previous', String(previousIndex));
+       track.style.setProperty('--lg-pill-origin', nextIndex > previousIndex ? 'left' : nextIndex < previousIndex ? 'right' : 'center');
+       const tr = track.getBoundingClientRect(), br = activeButton.getBoundingClientRect();
+       if (!br.width) return;
+       track.style.setProperty('--lg-pill-x', `${br.left - tr.left}px`);
+       track.style.setProperty('--lg-pill-w', `${br.width}px`);
+       pill.style.borderRadius = getComputedStyle(activeButton).borderRadius || '99em';
+       const reduce = state.settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+       if (animate && Math.abs(nextIndex - previousIndex) > 0 && !reduce) {
+         track.classList.remove('is-lg-stretch', 'is-lg-stretch-far'); void track.offsetWidth;
+         track.classList.add(Math.abs(nextIndex - previousIndex) >= 2 ? 'is-lg-stretch-far' : 'is-lg-stretch');
+         clearTimeout(track._lgTimer);
+         track._lgTimer = setTimeout(() => track.classList.remove('is-lg-stretch', 'is-lg-stretch-far'), 460);
+       }
+     }
+     function syncLiquidGlassPills(animate = false) {
+       if (!isSuperUltraFx()) return;
+       document.querySelectorAll('.lg-track').forEach(track => {
+         const active = track.querySelector(':scope > [data-nav].is-active, :scope > [data-mnav].is-active, :scope > button.btn-seg.is-active');
+         if (active) syncLiquidGlassPill(track, active, { animate });
+       });
+     }
+     function setupLiquidGlassTracks() {
+       const tracks = document.querySelectorAll('.lg-track');
+       if ('ResizeObserver' in window) {
+         if (!liquidGlassTrackObserver) liquidGlassTrackObserver = new ResizeObserver(() => {
+           if (isSuperUltraFx()) requestAnimationFrame(() => syncLiquidGlassPills(false));
+         });
+         tracks.forEach(track => { if (!track.dataset.lgObserved) { liquidGlassTrackObserver.observe(track); track.dataset.lgObserved = '1'; } });
+       }
+       const sync = () => { if (isSuperUltraFx()) { syncUltraGlassVars(); initLiquidGlassMap(); syncLiquidGlassPills(false); } };
+       if (document.fonts?.ready) document.fonts.ready.then(sync).catch(() => {});
+       requestAnimationFrame(sync);
+     }
+     let suTabGeneration = 0;
+     function clearLiquidGlassPanelMotion() {
+       document.querySelectorAll('.view-panel').forEach(panel => {
+         panel.classList.remove('lg-panel-enter-left', 'lg-panel-enter-right');
+         panel._lgPanelTimer && clearTimeout(panel._lgPanelTimer);
+       });
+     }
+     function animateLiquidGlassPanel(panel, direction) {
+       if (!panel || !isSuperUltraFx() || state.settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+       const cls = direction >= 0 ? 'lg-panel-enter-right' : 'lg-panel-enter-left';
+       panel.classList.remove('lg-panel-enter-left', 'lg-panel-enter-right'); void panel.offsetWidth; panel.classList.add(cls);
+       panel._lgPanelTimer && clearTimeout(panel._lgPanelTimer);
+       const clean = () => { panel.classList.remove(cls); panel.removeEventListener('animationend', clean); };
+       panel.addEventListener('animationend', clean, { once: true });
+       panel._lgPanelTimer = setTimeout(clean, 300);
+     }
+     function switchTab(nextTab, instant = false) {
       const prevTab = state.activeTab;
       if (!instant && prevTab === nextTab) return;
+      const switchGeneration = ++suTabGeneration;
       clearTimeout(exitTimer);
-      const ultraLiteMotion = !instant && state.settings.fxLevel === 'ultra-lite' && !UFX.calm();
-      document.querySelectorAll('.view-panel').forEach(p => {
-        p.classList.remove('enter-right', 'enter-left', 'exit-left', 'exit-right', 'ultra-lite-enter-from');
-      });
+             const ultraLiteMotion = !instant && state.settings.fxLevel === 'ultra-lite' && !UFX.calm();
+       clearLiquidGlassPanelMotion();
+       document.querySelectorAll('.view-panel').forEach(p => {
+         p.classList.remove('enter-right', 'enter-left', 'exit-left', 'exit-right', 'ultra-lite-enter-from');
+       });
       const goRight = TAB_ORDER.indexOf(nextTab) >= TAB_ORDER.indexOf(prevTab);
       const prevEl = document.getElementById('view-' + prevTab);
       const nextEl = document.getElementById('view-' + nextTab);
@@ -2225,6 +2271,7 @@ api.attach = root => {
       moveDockPill(!instant);
 
       const activateNext = () => {
+        if (switchGeneration !== suTabGeneration) return;
         document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('is-active', 'exit-left', 'exit-right'));
         nextEl.classList.add('is-active');
         if (ultraLiteMotion) {
@@ -2236,13 +2283,14 @@ api.attach = root => {
         else if (nextTab === 'sem') renderSemView();
         else if (nextTab === 'drl') { syncDrlControls(); updateDrlDynamic(); }
         else if (nextTab === 'goal') { renderGoalChecklist(); updateGoalDynamic(); }
-        if (!instant) window.scrollTo(0, 0);
+                 if (!instant) animateLiquidGlassPanel(nextEl, goRight ? 1 : -1);
+         if (!instant) window.scrollTo(0, 0);
         if (state.settings.fxLevel !== 'ultra-lite') LiquidMetal.attach(nextEl);
         else LiquidMetal.pause();
         UFX.enter(nextEl, instant ? 0 : goRight ? 1 : -1);
       };
 
-      if (instant || !prevEl || !prevEl.classList.contains('is-active') || state.settings.reduceMotion) {
+      if (state.settings.fxLevel === 'super-ultra' || instant || !prevEl || !prevEl.classList.contains('is-active') || state.settings.reduceMotion) {
         activateNext();
       } else {
         prevEl.classList.add(goRight ? 'exit-left' : 'exit-right');
@@ -2274,6 +2322,8 @@ api.attach = root => {
         if (state.settings.fxLevel === 'ultra-lite' && !UFX.calm() && el.isConnected) {
           el.classList.remove('is-visible'); el.classList.add('is-hiding');
           setTimeout(() => { el.remove(); undoSnap = null; }, 170);
+                 } else if (state.settings.fxLevel === 'super-ultra' && !state.settings.reduceMotion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && el.isConnected) {
+           setTimeout(() => { el.remove(); undoSnap = null; }, 220);
         } else {
           el.remove(); undoSnap = null;
         }
@@ -2500,7 +2550,7 @@ api.attach = root => {
               <p class="muted" style="font-size:13.5px;">Nhập nhanh: gõ <strong>89</strong> → tự đổi <strong>8,9</strong> &amp; nhảy ô tiếp theo.</p>
               <button type="button" id="btn-open-guide-mobile" class="calc-mobile-guide btn btn-soft btn-sm">Cách tính</button>
             </div>
-            <div class="glass-nav row" style="padding:3px;">
+            <div class="glass-nav row lg-track" style="padding:3px;">
               <button type="button" data-ctype="lt" class="btn-seg is-active">LT / Tích hợp</button>
               <button type="button" data-ctype="th" class="btn-seg">Thực hành</button>
               <button type="button" data-ctype="pf" class="btn-seg">Đạt / K.Đạt</button>
@@ -2614,7 +2664,10 @@ api.attach = root => {
         </div>`;
 
       document.getElementById('btn-open-guide-mobile').addEventListener('click', openGuideModal);
-      document.querySelectorAll('[data-ctype]').forEach(b => b.addEventListener('click', () => { state.draft.type = b.dataset.ctype; scheduleSave(); queueUpdate('calc'); }));
+             document.querySelectorAll('[data-ctype]').forEach(b => b.addEventListener('click', () => {
+         state.draft.type = b.dataset.ctype; scheduleSave(); queueUpdate('calc');
+         syncLiquidGlassPill(b.closest('.lg-track'), b, { animate:true });
+       }));
              const calcName = document.getElementById('c-name');
        const calcCredit = document.getElementById('c-credits');
        calcCredit.addEventListener('input', e => { e.stopPropagation(); const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n <= 15) { state.draft.credits = n; const c = getSem().courses.find(item => item.id === state.draft.editingId); if (c) { c.credits = n; updateHomeDynamic(); updateDrlDynamic(); updateGoalDynamic(); renderSemView(); } scheduleSave(); queueUpdate('calc'); } });
@@ -3365,7 +3418,7 @@ api.attach = root => {
         <div class="stack-md">
           <div class="between" style="flex-wrap:wrap;">
             <div><h1 class="tight" style="font-size:30px;font-weight:800;">ĐRL &amp; Học bổng KKHT</h1><p class="muted" style="font-size:13.5px;">Phiếu QĐ 848/2023 &amp; So sánh QĐ 863/2025 vs QĐ 748/2018.</p></div>
-            <div class="glass-nav row" style="padding:3px;">
+            <div class="glass-nav row lg-track" style="padding:3px;">
               <button type="button" id="btn-dmode-slider" class="btn-seg is-active">Kéo nhanh giả lập</button>
               <button type="button" id="btn-dmode-form" class="btn-seg">Phiếu chấm QĐ 848</button>
             </div>
@@ -3444,8 +3497,8 @@ api.attach = root => {
           </div>
         </div>`;
 
-      document.getElementById('btn-dmode-slider').addEventListener('click', () => { getSem().drl.mode = 'slider'; saveNow(); updateDrlDynamic(); });
-      document.getElementById('btn-dmode-form').addEventListener('click', () => { getSem().drl.mode = 'form'; saveNow(); syncDrlControls(); updateDrlDynamic(); });
+             document.getElementById('btn-dmode-slider').addEventListener('click', event => { getSem().drl.mode = 'slider'; saveNow(); updateDrlDynamic(); syncLiquidGlassPill(event.currentTarget.closest('.lg-track'), event.currentTarget, { animate:true }); });
+       document.getElementById('btn-dmode-form').addEventListener('click', event => { getSem().drl.mode = 'form'; saveNow(); syncDrlControls(); updateDrlDynamic(); syncLiquidGlassPill(event.currentTarget.closest('.lg-track'), event.currentTarget, { animate:true }); });
       document.getElementById('d-auto-gpa').addEventListener('change', e => { getSem().drl.autoGpaSync = e.target.checked; scheduleSave(); updateDrlDynamic(); });
       document.getElementById('btn-d-reset').addEventListener('click', () => { getSem().drl = defaultDrl(); saveNow(); syncDrlControls(); updateDrlDynamic(); showToast('Đã đặt lại phiếu ĐRL.'); });
       document.getElementById('d-sanction').addEventListener('change', e => { getSem().drl.sanction = e.target.value; scheduleSave(); updateDrlDynamic(); });
@@ -4246,9 +4299,9 @@ api.attach = root => {
           // Reset state sets activeTab to home before switching, so force the
           // standard tab flow to update panel visibility, dock pills and content.
           switchTab('home', true);
-          syncAllViews();
-          syncSuperUltraPills(false);
-          window.scrollTo(0, 0);
+                     syncAllViews();
+           syncUltraGlassVars(); initLiquidGlassMap(); syncLiquidGlassPills(false);
+           window.scrollTo(0, 0);
           showToast('Đã xóa toàn bộ dữ liệu');
         });
       });
@@ -4327,9 +4380,25 @@ api.attach = root => {
          }));
 
         r.querySelector('#s-tint').addEventListener('change', e => { state.settings.fxTint = e.target.checked; scheduleSave(); applyAppearance(); });
+        r.querySelectorAll('[data-pa]').forEach(button => button.addEventListener('click', event => pulseSuperUltraColor(event)));
+        r.querySelectorAll('[data-th]').forEach(button => button.addEventListener('click', () => pulseSuperUltraColor()));
         r.querySelector('#s-3d').addEventListener('change', e => { state.settings.enable3D = e.target.checked; scheduleSave(); });
         r.querySelector('#s-rm').addEventListener('change', e => { state.settings.reduceMotion = e.target.checked; scheduleSave(); applyAppearance(); });
-        bindSlider('s-cl-sl', { formatVal: v => `${Math.round(v*100)}%`, onInput: v => { state.settings.glassClarity = v; document.documentElement.style.setProperty('--glass-clarity', String(v)); r.querySelector('#s-cl-v').textContent = `${Math.round(v*100)}%`; scheduleSave(); } });
+                 const claritySlider = r.querySelector('#s-cl-sl');
+         let clarityFrame = 0;
+         const syncClarityVar = value => {
+           if (clarityFrame) cancelAnimationFrame(clarityFrame);
+           clarityFrame = requestAnimationFrame(() => {
+             clarityFrame = 0;
+             document.documentElement.style.setProperty('--glass-clarity', String(clamp(Number(value), 0, 1)));
+             syncUltraGlassVars();
+           });
+         };
+         claritySlider.addEventListener('pointerdown', () => document.documentElement.classList.add('is-adjusting-glass'));
+         ['pointerup','pointercancel','blur'].forEach(type => claritySlider.addEventListener(type, () => {
+           document.documentElement.classList.remove('is-adjusting-glass'); syncUltraGlassVars();
+         }));
+         bindSlider('s-cl-sl', { formatVal: v => `${Math.round(v*100)}%`, onInput: v => { state.settings.glassClarity = v; syncClarityVar(v); r.querySelector('#s-cl-v').textContent = `${Math.round(v*100)}%`; scheduleSave(); } });
         r.querySelector('#s-samp').addEventListener('click', () => { loadSampleData(); closeModal(); });
                  r.querySelector('#s-exp').addEventListener('click', downloadBackup);
          r.querySelector('#s-imp').addEventListener('change', ev => {
@@ -4368,8 +4437,8 @@ api.attach = root => {
     /* =====================================================================
        M. GLOBAL INTERACTIONS (3D TILT, GLARE, RIPPLES, BUBBLES, ACCORDION)
     ===================================================================== */
-    function syncAllViews() {
-      state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
+         function syncAllViews() {
+       state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
       if (!state.semesters.some(sem => sem.id === state.activeSemId)) state.activeSemId = state.semesters[0]?.id || null;
       applyAppearance(); updateHomeDynamic(); syncCalcInputs(); updateCalcDynamic();
       syncTargetUI('all');
@@ -4380,6 +4449,48 @@ api.attach = root => {
       setSliderVal('g-slider', state.goal.simFutureGpa, v => fmt(v, 2));
       renderGoalChecklist(); updateGoalDynamic(); moveDockPill(false);
     }
+         function pulseSuperUltraColor(event) {
+       if (state.settings.fxLevel !== 'super-ultra' || state.settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+       const layer = document.getElementById('ripple-layer');
+       if (!layer) return;
+       layer.querySelectorAll('.lg-color-pulse').forEach(node => node.remove());
+       const pulse = document.createElement('span'); pulse.className = 'lg-color-pulse';
+       const x = Number.isFinite(event?.clientX) && event.clientX ? event.clientX : window.innerWidth / 2;
+       const y = Number.isFinite(event?.clientY) && event.clientY ? event.clientY : window.innerHeight / 2;
+       pulse.style.setProperty('--lg-pulse-x', `${x}px`); pulse.style.setProperty('--lg-pulse-y', `${y}px`);
+       layer.appendChild(pulse); setTimeout(() => pulse.remove(), 560);
+     }
+         function initLiquidGlassPointerEffects() {
+       if (liquidGlassPointerReady || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+       liquidGlassPointerReady = true;
+       let queued = false, latest = null, current = null;
+       const clear = () => { if (current) current.style.removeProperty('--lg-glare'); current = null; };
+       document.addEventListener('pointermove', event => {
+         if (document.documentElement.dataset.fx !== 'super-ultra' || state.settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) { clear(); return; }
+         latest = event;
+         if (queued) return;
+         queued = true;
+         requestAnimationFrame(() => {
+           queued = false;
+           const e = latest;
+           if (!e || document.hidden) return;
+           const target = e.target.closest?.('.glass-card');
+           if (current && current !== target) current.style.removeProperty('--lg-glare');
+           current = target;
+           if (!target) return;
+           const rect = target.getBoundingClientRect();
+           target.style.setProperty('--lg-mx', `${Math.max(0, Math.min(100, (e.clientX - rect.left) / Math.max(1, rect.width) * 100))}%`);
+           target.style.setProperty('--lg-my', `${Math.max(0, Math.min(100, (e.clientY - rect.top) / Math.max(1, rect.height) * 100))}%`);
+           target.style.setProperty('--lg-glare', '1');
+         });
+       }, { passive:true });
+       document.addEventListener('pointerout', event => {
+         if (event.relatedTarget && event.target.contains?.(event.relatedTarget)) return;
+         const card = event.target.closest?.('.glass-card');
+         if (card) { card.style.removeProperty('--lg-glare'); if (current === card) current = null; }
+       }, { passive:true });
+       document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
+     }
     function initGlobalEvents() {
              document.addEventListener('focusin', event => {
          const semesterInput = event.target.closest('[data-course-name-input="semester"]');
@@ -4491,7 +4602,8 @@ api.attach = root => {
       // Live cursor specular glare + 3D tilt (listener is removed in ultra-lite mode).
       let activeTilt = null, activeTiltRect = null;
       tiltPointerHandler = e => {
-        if (state.settings.fxLevel === 'ultra-lite' || state.settings.reduceMotion || isDraggingSlider) return;
+                 if (isSuperUltraFx()) return;
+         if (state.settings.fxLevel === 'ultra-lite' || state.settings.reduceMotion || isDraggingSlider) return;
         const activeEl = document.activeElement;
         if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT') && activeEl.closest('.hero-3d-card')) return;
         const card = e.target.closest('.glass-card');
@@ -4517,11 +4629,23 @@ api.attach = root => {
       };
       tiltLeaveHandler = () => { if (activeTilt) { activeTilt.style.transform = ''; activeTilt = null; activeTiltRect = null; } };
       syncTiltHandlers();
-      window.addEventListener('scroll', () => document.getElementById('top-header').classList.toggle('is-scrolled', window.scrollY > 18), { passive: true });
-      window.addEventListener('resize', () => {
-        if (state.settings.fxLevel === 'ultra-lite') return;
-        requestAnimationFrame(() => { moveDockPill(false); syncSuperUltraPills(false); });
-      });
+             initLiquidGlassPointerEffects();
+      let scrollFrame = 0;
+      window.addEventListener('scroll', () => {
+        if (scrollFrame) return;
+        scrollFrame = requestAnimationFrame(() => {
+          scrollFrame = 0;
+          const scrolled = window.scrollY > 18;
+          document.getElementById('top-header').classList.toggle('is-scrolled', scrolled);
+          document.documentElement.toggleAttribute('data-scrolled', scrolled);
+          document.documentElement.setAttribute('data-scrolled', scrolled ? '1' : '0');
+        });
+      }, { passive: true });
+             setupLiquidGlassTracks();
+       window.addEventListener('resize', () => {
+         if (state.settings.fxLevel === 'ultra-lite') return;
+         requestAnimationFrame(() => { moveDockPill(false); syncUltraGlassVars(); syncLiquidGlassPills(false); });
+       });
     }
 
          function openInitialPerfConfigModal() {
@@ -4530,8 +4654,8 @@ api.attach = root => {
         ['ultra-lite', 'Tối giản', 'Nền phẳng mượt nhẹ, tiết kiệm pin'],
         ['off', 'Cân bằng', 'Gọn nhẹ, ít hiệu ứng, dễ nhìn'],
                  ['lite', 'Pro', 'Hiệu ứng kính dịu nhẹ, êm máy'],
-         ['full', 'Ultra', 'Đầy đủ hiệu ứng nền & kính'],
-         ['super-ultra', 'Super Ultra', 'Kính lỏng khúc xạ SVG & thanh công cụ đàn hồi'],
+         ['full', 'Ultra', 'Liquid Glass gốc đầy đủ, mượt cân bằng'],
+         ['super-ultra', 'Super Ultra', 'Liquid Glass khúc xạ sâu + ánh sáng bám con trỏ'],
       ];
              openModal(`<div class="glass-modal modal-body stack-md perf-config-modal perf-picker-modal" role="dialog" aria-modal="true" aria-labelledby="perf-config-title">
          <div class="stack-xs"><h2 id="perf-config-title" class="tight" style="font-size:22px;font-weight:800;">Vui lòng chọn cấu hình máy</h2>
@@ -4543,18 +4667,20 @@ api.attach = root => {
          root.querySelectorAll('[data-perf-choice]').forEach(button => button.addEventListener('click', event => {
            selectedLevel = VALID_FX_LEVELS.includes(button.dataset.perfChoice) ? button.dataset.perfChoice : 'full';
            grid.dataset.previewLevel = selectedLevel;
-           const rect = button.getBoundingClientRect();
+                       const rect = button.getBoundingClientRect();
            button.style.setProperty('--tap-x', `${Math.max(0, Math.min(rect.width, (event.clientX || rect.left + rect.width / 2) - rect.left))}px`);
            button.style.setProperty('--tap-y', `${Math.max(0, Math.min(rect.height, (event.clientY || rect.top + rect.height / 2) - rect.top))}px`);
            button.classList.remove('is-previewing'); void button.offsetWidth; button.classList.add('is-previewing');
            clearTimeout(button._previewTimer); button._previewTimer = setTimeout(() => button.classList.remove('is-previewing'), 700);
-           root.querySelectorAll('[data-perf-choice]').forEach(option => {
-             const active = option.dataset.perfChoice === selectedLevel;
+                     root.querySelectorAll('[data-perf-choice]').forEach((option, index) => {
+            option.style.setProperty('--perf-index', String(index));
+            const active = option.dataset.perfChoice === selectedLevel;
              option.classList.toggle('is-selected', active);
              option.setAttribute('aria-pressed', String(active));
            });
          }));
-         root.querySelector('#perf-config-apply').addEventListener('click', event => transitionToFxLevel(selectedLevel, event));
+                   root.querySelector('#perf-config-apply').addEventListener('click', event => transitionToFxLevel(selectedLevel, event));
+          root.querySelectorAll('[data-perf-choice]').forEach((button, index) => button.style.setProperty('--perf-index', String(index)));
        });
     }
 
@@ -4572,9 +4698,9 @@ api.attach = root => {
        }
       if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
       buildHomeView(); buildCalcView(); buildSemView(); buildDrlView(); buildGoalView();
-      UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
-      initGlobalEvents(); syncAllViews(); switchTab(state.activeTab || 'home', true);
-      if (initialPerfChoicePending) openInitialPerfConfigModal();
+             UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
+       initGlobalEvents(); syncAllViews(); setupLiquidGlassTracks(); switchTab(state.activeTab || 'home', true);
+             if (initialPerfChoicePending) openInitialPerfConfigModal();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
