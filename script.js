@@ -2046,7 +2046,10 @@ api.attach = root => {
         const dock = document.getElementById(dockId), pill = document.getElementById(pillId);
         const btn = dock && dock.querySelector(`[${attr}="${tab}"]`);
         if (btn && pill && dock.offsetWidth > 0) {
-          if (animateStretch) UFX.dock(pill, pill._x || 0, pill._w || 0, btn.offsetLeft, btn.offsetWidth);
+          const ultraLite = state.settings.fxLevel === 'ultra-lite';
+          const canAnimate = animateStretch && !UFX.calm();
+          if (animateStretch && !ultraLite) UFX.dock(pill, pill._x || 0, pill._w || 0, btn.offsetLeft, btn.offsetWidth);
+          if (ultraLite) pill.style.transition = canAnimate ? '' : 'none';
           pill._x = btn.offsetLeft; pill._w = btn.offsetWidth;
           pill.style.width = btn.offsetWidth + 'px';
           pill.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
@@ -2064,8 +2067,9 @@ api.attach = root => {
       const prevTab = state.activeTab;
       if (!instant && prevTab === nextTab) return;
       clearTimeout(exitTimer);
+      const ultraLiteMotion = !instant && state.settings.fxLevel === 'ultra-lite' && !UFX.calm();
       document.querySelectorAll('.view-panel').forEach(p => {
-        p.classList.remove('enter-right', 'enter-left', 'exit-left', 'exit-right');
+        p.classList.remove('enter-right', 'enter-left', 'exit-left', 'exit-right', 'ultra-lite-enter-from');
       });
       const goRight = TAB_ORDER.indexOf(nextTab) >= TAB_ORDER.indexOf(prevTab);
       const prevEl = document.getElementById('view-' + prevTab);
@@ -2076,6 +2080,10 @@ api.attach = root => {
       const activateNext = () => {
         document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('is-active', 'exit-left', 'exit-right'));
         nextEl.classList.add('is-active');
+        if (ultraLiteMotion) {
+          nextEl.classList.add('ultra-lite-enter-from');
+          requestAnimationFrame(() => requestAnimationFrame(() => nextEl.classList.remove('ultra-lite-enter-from')));
+        }
         if (nextTab === 'home') updateHomeDynamic();
         else if (nextTab === 'calc') updateCalcDynamic();
         else if (nextTab === 'sem') renderSemView();
@@ -2103,6 +2111,11 @@ api.attach = root => {
       el.className = 'glass-nav toast-pill';
       el.innerHTML = `<span>${esc(msg)}</span>${withUndo ? `<button type="button" id="btn-undo" style="color:var(--accent);font-weight:700;text-decoration:underline;">Hoàn tác</button>` : ''}`;
       root.appendChild(el);
+      if (state.settings.fxLevel === 'ultra-lite' && !UFX.calm()) {
+        requestAnimationFrame(() => { if (el.isConnected) el.classList.add('is-visible'); });
+      } else {
+        el.classList.add('is-visible');
+      }
       const u = el.querySelector('#btn-undo');
       if (u) u.addEventListener('click', () => {
         if (!undoSnap) return;
@@ -2110,7 +2123,14 @@ api.attach = root => {
         saveNow(); syncAllViews(); showToast('Đã hoàn tác!');
       });
       clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => { el.remove(); undoSnap = null; }, 5200);
+      undoTimer = setTimeout(() => {
+        if (state.settings.fxLevel === 'ultra-lite' && !UFX.calm() && el.isConnected) {
+          el.classList.remove('is-visible'); el.classList.add('is-hiding');
+          setTimeout(() => { el.remove(); undoSnap = null; }, 170);
+        } else {
+          el.remove(); undoSnap = null;
+        }
+      }, 5200);
     }
     const saveUndo = msg => { undoSnap = JSON.stringify(state); showToast(msg, true); };
 
