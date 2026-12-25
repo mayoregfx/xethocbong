@@ -1406,12 +1406,8 @@
       background: var(--bg) !important; transition: none !important; scroll-behavior: auto !important;
     }
     html[data-perf="ultra-lite"] *, html[data-perf="ultra-lite"] *::before, html[data-perf="ultra-lite"] *::after {
-      animation: none !important; transition: none !important; backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important; filter: none !important; box-shadow: none !important;
-      text-shadow: none !important; will-change: auto !important;
-    }
-    html[data-perf="ultra-lite"] *:hover, html[data-perf="ultra-lite"] *:active {
-      transform: none !important; translate: none !important; scale: none !important; rotate: none !important;
+      animation: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      filter: none !important; box-shadow: none !important; text-shadow: none !important; will-change: auto !important;
     }
     html[data-perf="ultra-lite"] .ambient-bg, html[data-perf="ultra-lite"] .ambient-orb,
     html[data-perf="ultra-lite"] .orb-1, html[data-perf="ultra-lite"] .orb-2,
@@ -1440,6 +1436,79 @@
     html[data-perf="ultra-lite"] .glass-nav::before, html[data-perf="ultra-lite"] .glass-modal::before { display: none !important; }
     html[data-perf="ultra-lite"] .overlay, html[data-perf="ultra-lite"] .cng-modal-backdrop,
     html[data-perf="ultra-lite"] .cng-stu-backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        /* Siêu nhẹ: chỉ chuyển tiếp thuộc tính rẻ; không blur, shimmer hay animate layout. */
+    html[data-perf="ultra-lite"] .view-panel {
+      opacity: 1; transform: none;
+      transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-perf="ultra-lite"] .view-panel.is-active.ultra-lite-enter-from {
+      opacity: 0; transform: translateY(6px);
+    }
+    html[data-perf="ultra-lite"] .dock-pill { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1) !important; }
+
+    html[data-perf="ultra-lite"] .overlay,
+    html[data-perf="ultra-lite"] .cng-modal-backdrop,
+    html[data-perf="ultra-lite"] .cng-stu-backdrop {
+      transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 160ms !important;
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    }
+    html[data-perf="ultra-lite"] .overlay.is-open,
+    html[data-perf="ultra-lite"] .cng-modal-backdrop.is-open,
+    html[data-perf="ultra-lite"] .cng-stu-backdrop.is-open { transition-delay: 0s !important; }
+    html[data-perf="ultra-lite"] .overlay .glass-modal,
     html[data-perf="ultra-lite"] .cng-modal-backdrop .cng-modal,
-    html[data-perf="ultra-lite"] .cng-stu-backdrop .cng-stu-dialog,
-    html[data-perf="ultra-lite"] .overlay .glass-modal { transform: none !important; opacity: 1 !important; }
+    html[data-perf="ultra-lite"] .cng-stu-backdrop .cng-stu-dialog {
+      opacity: 0; transform: translateY(6px) scale(.97);
+      transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+      animation: none !important;
+    }
+    html[data-perf="ultra-lite"] .overlay.is-open .glass-modal,
+    html[data-perf="ultra-lite"] .cng-modal-backdrop.is-open .cng-modal,
+    html[data-perf="ultra-lite"] .cng-stu-backdrop.is-open .cng-stu-dialog {
+      opacity: 1; transform: scale(1);
+    }
+    html[data-perf="ultra-lite"] .overlay .glass-modal { transition-delay: 0s !important; }
+
+    html[data-perf="ultra-lite"] .strict-course-options,
+    html[data-perf="ultra-lite"] #major-course-popover,
+    html[data-perf="ultra-lite"] #semester-course-popover,
+    html[data-perf="ultra-lite"] .cng-major-list:not(.is-cohort-menu) {
+      display: block !important; visibility: hidden; opacity: 0; pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 150ms !important;
+    }
+    html[data-perf="ultra-lite"] .strict-course-options.is-open,
+    html[data-perf="ultra-lite"] #major-course-popover.is-open,
+    html[data-perf="ultra-lite"] #semester-course-popover.is-open,
+    html[data-perf="ultra-lite"] .cng-major-list.is-open {
+      visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s !important;
+    }
+    html[data-perf="ultra-lite"] .cng-major-list.is-cohort-menu:not(.is-open) { display: none !important; }
+
+    html[data-perf="ultra-lite"] .toast-pill {
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+      animation: none !important;
+    }
+    html[data-perf="ultra-lite"] .toast-pill.is-visible { opacity: 1; transform: none; }
+    html[data-perf="ultra-lite"] .toast-pill.is-hiding { opacity: 0; transform: translateY(4px); }
+
+    html[data-perf="ultra-lite"] button,
+    html[data-perf="ultra-lite"] a,
+    html[data-perf="ultra-lite"] input,
+    html[data-perf="ultra-lite"] select,
+    html[data-perf="ultra-lite"] .course-row,
+    html[data-perf="ultra-lite"] .acc-item {
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 140ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    html[data-perf="ultra-lite"] button:active,
+    html[data-perf="ultra-lite"] a:active { transform: scale(.98); }
+    html[data-perf="ultra-lite"] input:focus,
+    html[data-perf="ultra-lite"] select:focus { border-color: var(--accent); }
+    @media (prefers-reduced-motion: reduce) {
+      html[data-perf="ultra-lite"] *, html[data-perf="ultra-lite"] *::before, html[data-perf="ultra-lite"] *::after {
+        transition: none !important; animation: none !important;
+      }
+    }
