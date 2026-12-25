@@ -1698,9 +1698,12 @@ api.attach = root => {
     }
 
     const PERF_CONFIGURED_KEY = 'cunogpa_perf_configured';
+    const USAGE_GUIDE_SEEN_KEY = 'cunogpa_guide_seen';
     const VALID_FX_LEVELS = ['ultra-lite', 'off', 'lite', 'full', 'super-ultra'];
     let initialPerfChoicePending = false;
     let initialPerfSavedLevel = null;
+    let usageGuideOpen = false;
+    let firstLaunchGuide = false;
     let state = loadState();
     let previewPalette = null;
     let saveTimer = null, undoSnap = null, undoTimer = null, exitTimer = null;
@@ -3752,7 +3755,8 @@ api.attach = root => {
     }
     function updateGoalDynamic() {
       const g = state.goal;
-      document.querySelectorAll('[data-gt]').forEach(b => b.className = 'btn btn-sm ' + (+b.dataset.gt===+g.targetGpa?'btn-primary':'btn-glass'));
+             document.querySelectorAll('[data-gt]').forEach(b => b.className = 'btn btn-sm ' + (+b.dataset.gt===+g.targetGpa?'btn-primary':'btn-glass'));
+
       document.getElementById('g-sim-out').textContent = fmt(g.simFutureGpa, 2);
       let sCr = 0, sSum = 0, rCr = 0;
       state.semesters.forEach(s => s.courses.forEach(c => {
@@ -4703,17 +4707,29 @@ api.attach = root => {
       });
       document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
       document.getElementById('btn-open-guide').addEventListener('click', openGuideModal);
-             document.getElementById('overlay-root').addEventListener('click', e => {
-         if (e.target.id !== 'overlay-root') return;
-         if (initialPerfChoicePending) { e.preventDefault(); return; }
-         closeModal();
-       });
-       document.addEventListener('keydown', event => {
-         if (event.key !== 'Escape' || !initialPerfChoicePending) return;
-         const root = document.getElementById('overlay-root');
-         if (!root?.classList.contains('is-open')) return;
-         event.preventDefault(); event.stopImmediatePropagation();
-       });
+      document.getElementById('btn-open-usage-guide')?.addEventListener('click', () => openUsageGuide(false));
+      document.getElementById('overlay-root').addEventListener('click', e => {
+        if (e.target.id !== 'overlay-root') return;
+        if (usageGuideOpen) { closeUsageGuide(); return; }
+        if (initialPerfChoicePending) { e.preventDefault(); return; }
+        closeModal();
+      });
+      document.addEventListener('keydown', event => {
+        if (usageGuideOpen) {
+          if (event.key === 'Escape') {
+            event.preventDefault(); event.stopImmediatePropagation(); closeUsageGuide();
+          } else if (event.key === 'ArrowRight') {
+            event.preventDefault(); event.stopImmediatePropagation(); advanceUsageGuide(1);
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault(); event.stopImmediatePropagation(); advanceUsageGuide(-1);
+          }
+          return;
+        }
+        if (event.key !== 'Escape' || !initialPerfChoicePending) return;
+        const root = document.getElementById('overlay-root');
+        if (!root?.classList.contains('is-open')) return;
+        event.preventDefault(); event.stopImmediatePropagation();
+      });
 
              document.addEventListener('cng:profile-saved', event => {
          currentCurriculumCatalog = { key:'', courses:[], loaded:false, error:'' };
@@ -4786,7 +4802,105 @@ api.attach = root => {
        });
     }
 
-         function openInitialPerfConfigModal() {
+         const USAGE_GUIDE_STEPS = [
+       {
+         title: 'CUNOGPA — Đỡ nhẩm điểm, dễ săn học bổng',
+         content: `<p>Công cụ hỗ trợ tính GPA, tự chấm ĐRL và dự phóng học bổng dành riêng cho sinh viên UNETI. Tích hợp sẵn <strong>thang 9 bậc QĐ 832</strong>, <strong>Phiếu ĐRL QĐ 848/2023</strong>, xét <strong>Học bổng KKHT QĐ 863/2025</strong> và cảnh báo <strong>TT08/2021</strong>.</p><p class="cuno-guide-note">Lướt nhanh 30 giây để nắm trọn cách dùng — tiếp theo bạn sẽ chọn cấu hình hiển thị phù hợp cho máy.</p>`,
+       },
+       {
+         title: 'Chỉnh đúng kỳ học trước khi nhập điểm',
+         content: `<ul><li>Chạm <strong>“+ Nhập họ tên · MSSV · Lớp”</strong> để cá nhân hóa bảng theo dõi.</li><li>Chọn đúng học kỳ ở nhãn <strong>“HK1 · Năm 1 · 2026–2027”</strong> để <strong>GPA học kỳ</strong> và <strong>CPA tích lũy</strong> không bị cộng nhầm kỳ.</li><li>Góc phải có nút <strong>🌙</strong> (Sáng/Tối) và tùy chọn cấu hình hiệu năng ở bước tiếp theo để web chạy mượt nhất trên máy bạn.</li></ul>`,
+       },
+       {
+         title: 'Chưa có bảng điểm? Chơi thử trước cũng được',
+         content: `<ul><li>Bấm <strong>“Tải lại 6 môn mẫu”</strong> để xem cách web tự động tính toán và nhảy số.</li><li>Khi nhập điểm thật, bấm <strong>“Nhập điểm của bạn →”</strong> hoặc chuyển sang mục <strong>“Tính điểm”</strong>.</li><li><strong>Mặc định công thức:</strong> <strong>40% ĐQT</strong> (CC HS = TC + tối đa 4 ô TX HS 1 + tối đa 4 ô ĐK HS 2; chỉ ô có điểm hợp lệ mới tính) + <strong>60% Thi cuối kỳ</strong>, làm tròn 1 chữ số thập phân trước khi quy đổi.</li><li><strong>Mẹo nhập nhanh:</strong> Gõ thẳng 2 chữ số từ <strong>20–99</strong> (ví dụ <strong>89 → 8,9</strong>), web tự định dạng và nhảy sang ô tiếp theo!</li></ul>`,
+       },
+       {
+         title: 'Kéo mục tiêu môn — biết ngay cuối kỳ cần mấy điểm',
+         content: `<ul><li>Ở khối <strong>“MỤC TIÊU MÔN HỌC”</strong>, bấm <strong>− / +</strong> hoặc chọn nhanh mức <strong>A · B+ · B · C+ · C · D</strong>. Xem kết quả ngay tại thẻ <strong>“CUỐI KỲ CẦN”</strong> (ví dụ: giữ <strong>B ≥ 7,0</strong> với ĐQT tham chiếu <strong>7,5</strong> cần <strong>≥ 6,6</strong>).</li></ul><p><strong>Ý nghĩa nhanh 5 thẻ theo dõi trên Trang chủ:</strong></p><ul><li><strong>GPA học kỳ:</strong> Điểm trung bình kỳ hiện tại (hiện <strong>—</strong> khi chưa có môn).</li><li><strong>CPA tích lũy:</strong> Điểm trung bình tích lũy qua các kỳ kèm tổng số tín chỉ tính điểm (<strong>0 TC GPA</strong> khi trống; tách riêng tín chỉ điều kiện).</li><li><strong>ĐRL dự kiến:</strong> Bắt đầu ở <strong>65đ · Khá</strong> theo công thức <strong>D = 65 + Cộng (B.I–B.V) − Trừ (C.I–C.V)</strong>, giới hạn <strong>0–100</strong>.</li><li><strong>Học bổng KKHT:</strong> Tính theo QĐ 863/2025 (<strong>XS ×1,2 | Giỏi ×1,1 | Khá ×1,0</strong> trên tổng TC tính điểm).</li><li><strong>Cảnh báo học vụ:</strong> Kiểm tra mức <strong>An toàn</strong> hay rủi ro theo <strong>TT08/2021</strong>.</li></ul>`,
+       },
+       {
+         title: '5 mục chính để theo dõi cả học kỳ',
+         content: `<ul><li><strong>Trang chủ:</strong> Tổng quan KPI, kéo thử mục tiêu điểm và vào nhanh <strong>“Quản lý học kỳ →”</strong>.</li><li><strong>Tính điểm:</strong> Nhập điểm chi tiết theo thang 9 bậc QĐ 832 (<strong>A: 8,5–10 → 4,0</strong> ... <strong>D: 4,0–4,7 → 1,0</strong>, <strong>F+/F → 0,0</strong>).</li><li><strong>Học kỳ:</strong> Gom môn theo từng kỳ để tính chuẩn <strong>CPA tích lũy</strong>.</li><li><strong>ĐRL &amp; Học bổng:</strong> Tự chấm Phiếu ĐRL QĐ 848/2023 và kiểm tra suất Học bổng KKHT QĐ 863/2025.</li><li><strong>Mục tiêu:</strong> Lập lộ trình điểm dài hạn cho học kỳ và cả khóa.</li></ul><p class="cuno-guide-note">Cần tra lại công thức? Bấm mục “Cách tính” bất cứ lúc nào. Kết quả mang tính tham khảo · Dự án độc lập với UNETI.</p>`,
+       },
+     ];
+
+     function renderUsageGuide(root, index, firstLaunch) {
+       const steps = root.querySelectorAll('.cuno-guide-step');
+       steps.forEach((step, i) => {
+         step.hidden = i !== index;
+         step.setAttribute('aria-hidden', String(i !== index));
+       });
+       root.querySelector('.cuno-guide-count').textContent = `${index + 1}/5`;
+       root.querySelectorAll('[data-guide-dot]').forEach((dot, i) => {
+         dot.classList.toggle('is-active', i === index);
+         dot.setAttribute('aria-current', i === index ? 'step' : 'false');
+       });
+       root.querySelector('[data-guide-back]').disabled = index === 0;
+       const next = root.querySelector('[data-guide-next]');
+       next.textContent = index === 0 ? 'Xem hướng dẫn →' : index === 4 ? (firstLaunch ? 'Chọn cấu hình & bắt đầu →' : 'Đóng hướng dẫn') : 'Tiếp theo →';
+       root.querySelector('[data-guide-skip]').textContent = index === 0 ? 'Bỏ qua & chọn cấu hình' : 'Bỏ qua';
+       root.querySelector('.cuno-guide-step[aria-hidden="false"] h3')?.focus?.({ preventScroll:true });
+     }
+
+     function openUsageGuide(isFirstLaunch = false) {
+       let seen = false;
+       try { seen = localStorage.getItem(USAGE_GUIDE_SEEN_KEY) === '1'; } catch {}
+       firstLaunchGuide = !!isFirstLaunch && !seen && initialPerfChoicePending;
+       usageGuideOpen = true;
+       const root = document.getElementById('overlay-root');
+       root.classList.remove('palette-preview');
+       root.classList.add('cuno-guide-open');
+       const slides = USAGE_GUIDE_STEPS.map((step, index) => `<article class="cuno-guide-step" aria-hidden="${index === 0 ? 'false' : 'true'}" ${index ? 'hidden' : ''}><p class="cuno-guide-eyebrow">HƯỚNG DẪN · ${index + 1}/5</p><h3 tabindex="-1">${step.title}</h3><div class="cuno-guide-copy">${step.content}</div></article>`).join('');
+       openModal(`<section class="glass-modal modal-body cuno-guide-modal" role="dialog" aria-modal="true" aria-labelledby="cuno-guide-title">
+         <header class="cuno-guide-header"><div><p class="cuno-guide-brand">CUNOGPA · BẮT ĐẦU NHANH</p><h2 id="cuno-guide-title">Hướng dẫn sử dụng</h2></div><button type="button" class="cuno-guide-close" data-guide-close aria-label="Đóng hướng dẫn">×</button></header>
+         <div class="cuno-guide-progress"><span class="cuno-guide-count" aria-live="polite">1/5</span><div class="cuno-guide-dots" role="group" aria-label="Chọn thẻ hướng dẫn">${USAGE_GUIDE_STEPS.map((_, index) => `<button type="button" data-guide-dot="${index}" aria-label="Thẻ ${index + 1}" aria-current="${index === 0 ? 'step' : 'false'}" class="${index === 0 ? 'is-active' : ''}"></button>`).join('')}</div></div>
+         <main class="cuno-guide-content" aria-live="polite">${slides}</main>
+         <footer class="cuno-guide-actions"><button type="button" class="btn btn-glass cuno-guide-back" data-guide-back>Quay lại</button><button type="button" class="btn btn-glass cuno-guide-skip" data-guide-skip>Bỏ qua &amp; chọn cấu hình</button><button type="button" class="btn btn-primary cuno-guide-next" data-guide-next>Xem hướng dẫn →</button></footer>
+       </section>`, modalRoot => {
+         let index = 0, touchStart = null;
+         renderUsageGuide(modalRoot, index, firstLaunchGuide);
+         modalRoot.querySelector('[data-guide-close]').addEventListener('click', closeUsageGuide);
+         modalRoot.querySelector('[data-guide-back]').addEventListener('click', () => advanceUsageGuide(-1));
+         modalRoot.querySelector('[data-guide-next]').addEventListener('click', () => advanceUsageGuide(1));
+         modalRoot.querySelector('[data-guide-skip]').addEventListener('click', closeUsageGuide);
+         modalRoot.querySelectorAll('[data-guide-dot]').forEach(dot => dot.addEventListener('click', () => {
+           index = Number(dot.dataset.guideDot); renderUsageGuide(modalRoot, index, firstLaunchGuide);
+         }));
+         const content = modalRoot.querySelector('.cuno-guide-content');
+         content.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') touchStart = [event.clientX, event.clientY]; }, { passive:true });
+         content.addEventListener('pointerup', event => {
+           if (!touchStart || event.pointerType !== 'touch') return;
+           const dx = event.clientX - touchStart[0], dy = event.clientY - touchStart[1];
+           touchStart = null;
+           if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) advanceUsageGuide(dx < 0 ? 1 : -1);
+         }, { passive:true });
+         content.addEventListener('pointercancel', () => { touchStart = null; });
+       });
+     }
+
+     function advanceUsageGuide(delta) {
+       if (!usageGuideOpen) return;
+       const root = document.getElementById('overlay-root');
+       const active = [...root.querySelectorAll('.cuno-guide-step')].findIndex(step => !step.hidden);
+       const next = active + delta;
+       if (next < 0) return;
+       if (next >= USAGE_GUIDE_STEPS.length) { closeUsageGuide(); return; }
+       renderUsageGuide(root, next, firstLaunchGuide);
+     }
+
+     function closeUsageGuide() {
+       if (!usageGuideOpen) return;
+       const shouldOpenPerf = firstLaunchGuide && initialPerfChoicePending;
+       usageGuideOpen = false;
+       firstLaunchGuide = false;
+       try { localStorage.setItem(USAGE_GUIDE_SEEN_KEY, '1'); } catch (error) { console.warn('CUNOGPA: Không lưu được trạng thái hướng dẫn:', error); }
+       document.getElementById('overlay-root').classList.remove('cuno-guide-open');
+       closeModal();
+       if (shouldOpenPerf) openInitialPerfConfigModal();
+     }
+
+     function openInitialPerfConfigModal() {
        let selectedLevel = 'full';
       const choices = [
         ['ultra-lite', 'Tối giản', 'Nền phẳng mượt nhẹ, tiết kiệm pin'],
@@ -4834,12 +4948,17 @@ api.attach = root => {
          initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'full';
          state.settings.fxLevel = 'full';
        }
-      if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
-      buildHomeView(); buildCalcView(); buildSemView(); buildDrlView(); buildGoalView();
-      enhanceSuperUltraSliders();
-      UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
+             if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
+       buildHomeView(); buildCalcView(); buildSemView(); buildDrlView(); buildGoalView();
+       enhanceSuperUltraSliders();
+       UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
        initGlobalEvents(); syncAllViews(); setupLiquidGlassTracks(); switchTab(state.activeTab || 'home', true);
-             if (initialPerfChoicePending) openInitialPerfConfigModal();
+       if (initialPerfChoicePending) {
+         let guideSeen = false;
+         try { guideSeen = localStorage.getItem(USAGE_GUIDE_SEEN_KEY) === '1'; } catch {}
+         if (guideSeen) openInitialPerfConfigModal();
+         else openUsageGuide(true);
+       }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
@@ -5319,13 +5438,14 @@ api.attach = root => {
          })
          .catch(err => console.error("CUNOGPA student sync failed:", err));
      }
-     function otherModalActive() {
-       return ['cngFeedbackModal', 'cngLegalModal'].some(id => {
-
-        const el = document.getElementById(id);
-        return el && (el.classList.contains('is-open') || el.classList.contains('is-closing'));
-      });
-    }
+           function otherModalActive() {
+        const appModal = document.getElementById('overlay-root');
+        if (appModal?.classList.contains('is-open')) return true;
+        return ['cngFeedbackModal', 'cngLegalModal'].some(id => {
+          const el = document.getElementById(id);
+          return el && (el.classList.contains('is-open') || el.classList.contains('is-closing'));
+        });
+      }
     function initStudentProfile() {
       const slot = document.getElementById('cngStudentBadgeSlot');
       const backdrop = document.getElementById('cngStudentModal');
