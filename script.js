@@ -1546,7 +1546,7 @@ api.attach = root => {
     };
     const academicYearLabel = start => `${start}–${Number(start) + 1}`;
     function currentCohort() {
-      try { return JSON.parse(localStorage.getItem('cng_student_profile') || 'null')?.cohort || 'K20'; } catch { return 'K20'; }
+      try { return JSON.parse(localStorage.getItem('cng_student_profile') || 'null')?.cohort || 'Chưa chọn khóa'; } catch { return 'Chưa chọn khóa'; }
     }
               function getAcademicYearInfo(cohort, semMeta = {}) {
        const cohortNum = Number(String(cohort || '').match(/\d+/)?.[0]);
@@ -1723,7 +1723,7 @@ api.attach = root => {
              ...d.settings,
              ...(p.settings || {}),
              palette: PALETTE_KEYS.includes(p.settings?.palette) ? p.settings.palette : d.settings.palette,
-             fxLevel: VALID_FX_LEVELS.includes(p.settings?.fxLevel) ? p.settings.fxLevel : 'off',
+             fxLevel: VALID_FX_LEVELS.includes(p.settings?.fxLevel) ? p.settings.fxLevel : d.settings.fxLevel,
            },
           goal: { ...d.goal, ...(p.goal || {}) },
           draft: normalizeScoreRecord({ ...d.draft, ...(p.draft || {}) }),
@@ -2050,13 +2050,69 @@ api.attach = root => {
       if (ultraLite) document.querySelectorAll('.bg-bubble').forEach(b => b.remove());
       UFX.apply(s, dark);
       syncTiltHandlers();
-      if (!ultraLite) {
-        initLiquidMetal(false);
-        const activePanel = document.getElementById('view-' + (state.activeTab || 'home'));
-        if (activePanel) LiquidMetal.attach(activePanel);
-      }
-    }
-    function moveDockPill(animateStretch = false) {
+             if (!ultraLite) {
+         initLiquidMetal(false);
+         const activePanel = document.getElementById('view-' + (state.activeTab || 'home'));
+         if (activePanel) LiquidMetal.attach(activePanel);
+       }
+     }
+     let fxTransitionTimer = null, fxTransitionVersion = 0, activeFxViewTransition = null;
+     function clearFxTransition() {
+       clearTimeout(fxTransitionTimer); fxTransitionTimer = null;
+       document.querySelectorAll('#ripple-layer .fx-level-transition').forEach(node => node.remove());
+       if (activeFxViewTransition?.skipTransition) activeFxViewTransition.skipTransition();
+       activeFxViewTransition = null;
+     }
+     function transitionToFxLevel(nextLevel, originElOrEvent) {
+       const level = VALID_FX_LEVELS.includes(nextLevel) ? nextLevel : 'full';
+       const version = ++fxTransitionVersion;
+       clearFxTransition();
+       const layer = document.getElementById('ripple-layer');
+       const event = originElOrEvent instanceof Event ? originElOrEvent : null;
+       const origin = event?.currentTarget || originElOrEvent;
+       let x = window.innerWidth / 2, y = window.innerHeight / 2;
+       if (event && Number.isFinite(event.clientX) && event.clientX !== 0) { x = event.clientX; y = event.clientY; }
+       else if (origin?.getBoundingClientRect) { const rect = origin.getBoundingClientRect(); x = rect.left + rect.width / 2; y = rect.top + rect.height / 2; }
+       document.documentElement.style.setProperty('--fx-x', `${x}px`);
+       document.documentElement.style.setProperty('--fx-y', `${y}px`);
+       const reduced = !!state.settings.reduceMotion || UFX.calm();
+       const wasInitialChoice = initialPerfChoicePending;
+       const applyLevel = () => {
+         if (version !== fxTransitionVersion) return;
+         state.settings.fxLevel = level;
+         initialPerfChoicePending = false;
+         try { localStorage.setItem(PERF_CONFIGURED_KEY, '1'); }
+         catch (error) { console.error('CUNOGPA: Không lưu được cờ cấu hình hiệu ứng:', error); showToast('Không lưu được lựa chọn cấu hình máy vào bộ nhớ trình duyệt.'); }
+         try { saveNow(); }
+         catch (error) { console.error('CUNOGPA: Không lưu được cấu hình hiệu ứng:', error); showToast('Không lưu được cấu hình máy. Hãy kiểm tra bộ nhớ trình duyệt.'); }
+         if (wasInitialChoice) closeModal();
+         else applyAppearance();
+       };
+       if (!reduced && level === 'full' && typeof document.startViewTransition === 'function') {
+         try {
+           activeFxViewTransition = document.startViewTransition(applyLevel);
+           activeFxViewTransition.finished.finally(() => {
+             if (version === fxTransitionVersion) { activeFxViewTransition = null; document.documentElement.style.removeProperty('--fx-x'); document.documentElement.style.removeProperty('--fx-y'); }
+           }).catch(() => {});
+           return;
+         } catch (error) { activeFxViewTransition = null; }
+       }
+       if (layer) {
+         const wave = document.createElement('span');
+         wave.className = `fx-level-transition fx-level-transition--${level}`;
+         if (reduced) wave.classList.add('fx-level-transition--ultra-lite');
+         layer.appendChild(wave);
+         requestAnimationFrame(() => { if (wave.isConnected) wave.classList.add('is-running'); });
+         const duration = reduced ? 130 : level === 'ultra-lite' ? 210 : level === 'off' ? 310 : level === 'lite' ? 500 : 650;
+         fxTransitionTimer = setTimeout(() => {
+           if (version !== fxTransitionVersion) return;
+           wave.remove(); fxTransitionTimer = null;
+           document.documentElement.style.removeProperty('--fx-x'); document.documentElement.style.removeProperty('--fx-y');
+         }, duration);
+       }
+       applyLevel();
+     }
+     function moveDockPill(animateStretch = false) {
       const tab = state.activeTab || 'home';
       const upd = (dockId, pillId, attr) => {
         const dock = document.getElementById(dockId), pill = document.getElementById(pillId);
@@ -4035,8 +4091,87 @@ api.attach = root => {
        root.dataset.coursePickerToken = '';
        document.body.style.removeProperty('overflow');
        document.documentElement.style.removeProperty('overflow');
-       applyAppearance();
-     }
+                applyAppearance();
+       }
+
+    function downloadBackup() {
+      const backup = { ...state, studentProfile: readStudentProfile() };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `cunogpa-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openDeleteConfirmModal() {
+      let escHandler = null;
+      const removeEscHandler = () => {
+        if (escHandler) document.removeEventListener('keydown', escHandler);
+        escHandler = null;
+      };
+      openModal(`<div class="glass-modal modal-body stack-md delete-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+        <div class="stack-sm">
+          <h2 id="delete-confirm-title" class="tight" style="font-size:22px;font-weight:800;color:var(--bad);">Cảnh báo xóa dữ liệu</h2>
+          <div class="glass-sub delete-confirm-warning" style="padding:14px;line-height:1.55;border:1px solid rgba(var(--bad-rgb),.28);background:rgba(var(--bad-rgb),.07);">
+            <p>Xác nhận xóa sẽ xóa vĩnh viễn toàn bộ dữ liệu: họ tên, MSSV, lớp, khóa/khối, ngành, học kỳ, môn học, điểm số, ĐRL và mục tiêu. Dữ liệu <strong style="color:var(--bad);">không thể khôi phục lại</strong>.</p>
+            <p style="margin-top:8px;font-weight:600;">Bạn có thể sao lưu dữ liệu lên máy trước khi xóa.</p>
+          </div>
+        </div>
+        <div class="delete-confirm-actions">
+          <button type="button" id="delete-confirm-backup" class="btn btn-glass">Sao lưu về máy</button>
+          <button type="button" id="delete-confirm-cancel" class="btn btn-glass">Hủy</button>
+          <button type="button" id="delete-confirm-submit" class="btn btn-danger">Xóa vĩnh viễn</button>
+        </div>
+      </div>`, root => {
+        root.querySelector('#delete-confirm-backup').addEventListener('click', () => {
+          downloadBackup();
+          showToast('Đã tải bản sao lưu về máy');
+        });
+        root.querySelector('#delete-confirm-cancel').addEventListener('click', () => {
+          removeEscHandler();
+          closeModal();
+        });
+        root.addEventListener('click', event => {
+          if (event.target === root) removeEscHandler();
+        });
+        escHandler = event => {
+          if (event.key !== 'Escape' || !root.classList.contains('is-open')) return;
+          event.preventDefault();
+          removeEscHandler();
+          closeModal();
+        };
+        document.addEventListener('keydown', escHandler);
+        root.querySelector('#delete-confirm-submit').addEventListener('click', event => {
+          const button = event.currentTarget;
+          if (button.disabled) return;
+          button.disabled = true;
+          clearTimeout(saveTimer);
+          clearTimeout(undoTimer);
+          clearTimeout(exitTimer);
+          undoSnap = null;
+
+          const oldSettings = state.settings || {};
+          const cleanState = defaultState();
+          ['theme', 'palette', 'glassClarity', 'fxLevel', 'fxTint', 'fxSeen', 'enable3D', 'reduceMotion'].forEach(key => {
+            if (Object.prototype.hasOwnProperty.call(oldSettings, key)) cleanState.settings[key] = oldSettings[key];
+          });
+          cleanState.draft = { ...defaultDraft(), cc: '', tx: ['', '', '', ''], dk: ['', '', '', ''], simCk: 0 };
+          state = cleanState;
+          calcSelectedCourse = null;
+          calcCatalogCourses = [];
+          calcCatalogKey = '';
+          try { localStorage.removeItem(STORAGE_KEY); } catch (error) { console.warn('CUNOGPA: Không xóa được state cũ:', error); }
+          window.dispatchEvent(new CustomEvent('cng:clear-student-profile'));
+          saveNow();
+          removeEscHandler();
+          closeModal();
+          syncAllViews();
+          showToast('Đã xóa toàn bộ dữ liệu');
+        });
+      });
+    }
 
     function openSettingsModal() {
       const s = state.settings;
@@ -4105,11 +4240,9 @@ api.attach = root => {
           document.getElementById('overlay-root').classList.remove('palette-preview');
           scheduleSave(); applyAppearance(); openSettingsModal();
         }));
-                 r.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => {
-           state.settings.fxLevel = VALID_FX_LEVELS.includes(b.dataset.fx) ? b.dataset.fx : 'off';
-           try { localStorage.setItem(PERF_CONFIGURED_KEY, '1'); }
-           catch { showToast('Không lưu được lựa chọn cấu hình máy vào bộ nhớ trình duyệt.'); }
-           scheduleSave(); applyAppearance(); openSettingsModal();
+                 r.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', event => {
+           transitionToFxLevel(b.dataset.fx, event);
+           r.querySelectorAll('[data-fx]').forEach(option => option.className = `btn btn-sm ${option.dataset.fx === state.settings.fxLevel ? 'btn-primary' : 'btn-glass'}`);
          }));
 
         r.querySelector('#s-tint').addEventListener('change', e => { state.settings.fxTint = e.target.checked; scheduleSave(); applyAppearance(); });
@@ -4117,22 +4250,27 @@ api.attach = root => {
         r.querySelector('#s-rm').addEventListener('change', e => { state.settings.reduceMotion = e.target.checked; scheduleSave(); applyAppearance(); });
         bindSlider('s-cl-sl', { formatVal: v => `${Math.round(v*100)}%`, onInput: v => { state.settings.glassClarity = v; document.documentElement.style.setProperty('--glass-clarity', String(v)); r.querySelector('#s-cl-v').textContent = `${Math.round(v*100)}%`; scheduleSave(); } });
         r.querySelector('#s-samp').addEventListener('click', () => { loadSampleData(); closeModal(); });
-        r.querySelector('#s-exp').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = 'unetif_backup.json'; a.click(); });
-        r.querySelector('#s-imp').addEventListener('change', ev => {
-          const f = ev.target.files[0]; if (!f) return; const fr = new FileReader();
-          fr.onload = () => { try {
-            const imported = JSON.parse(fr.result);
-            state = { ...defaultState(), ...imported };
-            state.draft = normalizeScoreRecord(state.draft);
-            if (Array.isArray(state.semesters)) state.semesters = ensureYearOneSemesters(
-              state.semesters.map(sem => normalizeSemester(sem, state.settings?.yearStart || '2026')),
-              state.settings?.yearStart || '2026'
-            );
-            saveNow(); closeModal(); syncAllViews(); showToast('Đã nhập sao lưu JSON!');
-          } catch { showToast('File không hợp lệ.'); } };
-          fr.readAsText(f);
-        });
-        r.querySelector('#s-wipe').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); state = defaultState(); closeModal(); syncAllViews(); showToast('Đã xóa toàn bộ dữ liệu.'); });
+                 r.querySelector('#s-exp').addEventListener('click', downloadBackup);
+         r.querySelector('#s-imp').addEventListener('change', ev => {
+           const f = ev.target.files[0]; if (!f) return; const fr = new FileReader();
+           fr.onload = () => { try {
+             const imported = JSON.parse(fr.result);
+             const hasStudentProfile = Object.prototype.hasOwnProperty.call(imported, 'studentProfile');
+             const studentProfile = imported.studentProfile;
+             delete imported.studentProfile;
+             state = { ...defaultState(), ...imported };
+             state.draft = normalizeScoreRecord(state.draft);
+             if (Array.isArray(state.semesters)) state.semesters = ensureYearOneSemesters(
+               state.semesters.map(sem => normalizeSemester(sem, state.settings?.yearStart || '2026')),
+               state.settings?.yearStart || '2026'
+             );
+             saveNow();
+             if (hasStudentProfile) window.dispatchEvent(new CustomEvent('cng:restore-student-profile', { detail: studentProfile }));
+             closeModal(); syncAllViews(); showToast('Đã nhập sao lưu JSON!');
+           } catch { showToast('File không hợp lệ.'); } };
+           fr.readAsText(f);
+         });
+         r.querySelector('#s-wipe').addEventListener('click', openDeleteConfirmModal);
       });
     }
     function openGuideModal() {
@@ -4305,55 +4443,51 @@ api.attach = root => {
       });
     }
 
-    function openInitialPerfConfigModal() {
-      let selectedLevel = 'off';
+         function openInitialPerfConfigModal() {
+       let selectedLevel = 'full';
       const choices = [
         ['ultra-lite', 'Tối giản', 'Nền phẳng mượt nhẹ, tiết kiệm pin'],
         ['off', 'Cân bằng', 'Gọn nhẹ, ít hiệu ứng, dễ nhìn'],
         ['lite', 'Pro', 'Hiệu ứng kính dịu nhẹ, êm máy'],
         ['full', 'Ultra', 'Đầy đủ hiệu ứng nền & kính'],
       ];
-      openModal(`<div class="glass-modal modal-body stack-md perf-config-modal" role="dialog" aria-modal="true" aria-labelledby="perf-config-title">
-        <div class="stack-xs"><h2 id="perf-config-title" class="tight" style="font-size:22px;font-weight:800;">Vui lòng chọn cấu hình máy</h2>
-          <p class="muted" style="font-size:13px;line-height:1.5;">Chọn mức hiệu ứng phù hợp với thiết bị của bạn. Bạn có thể đổi lại bất kỳ lúc nào trong Cài đặt.</p></div>
-        <div class="perf-choice-grid">${choices.map(([level, title, description]) => `<button type="button" class="btn btn-glass perf-choice-card${level === selectedLevel ? ' is-selected' : ''}" data-perf-choice="${level}" aria-pressed="${level === selectedLevel}"><strong>${title}</strong><span>${description}</span></button>`).join('')}</div>
-        <button type="button" id="perf-config-apply" class="btn btn-primary btn-lg">Áp dụng</button>
-      </div>`, root => {
-        root.querySelectorAll('[data-perf-choice]').forEach(button => button.addEventListener('click', () => {
-          selectedLevel = VALID_FX_LEVELS.includes(button.dataset.perfChoice) ? button.dataset.perfChoice : 'off';
-          root.querySelectorAll('[data-perf-choice]').forEach(option => {
-            const active = option.dataset.perfChoice === selectedLevel;
-            option.classList.toggle('is-selected', active);
-            option.setAttribute('aria-pressed', String(active));
-          });
-        }));
-        root.querySelector('#perf-config-apply').addEventListener('click', () => {
-          state.settings.fxLevel = selectedLevel;
-          initialPerfChoicePending = false;
-          let flagSaved = true;
-          try { localStorage.setItem(PERF_CONFIGURED_KEY, '1'); }
-          catch (error) { flagSaved = false; console.error('CUNOGPA: Không lưu được cờ cấu hình hiệu ứng:', error); }
-          try { saveNow(); }
-          catch (error) { console.error('CUNOGPA: Không lưu được cấu hình hiệu ứng:', error); showToast('Không lưu được cấu hình máy. Hãy kiểm tra bộ nhớ trình duyệt.'); }
-          closeModal();
-          applyAppearance();
-          if (!flagSaved) showToast('Không lưu được lựa chọn cấu hình máy vào bộ nhớ trình duyệt.');
-        });
-      });
+             openModal(`<div class="glass-modal modal-body stack-md perf-config-modal perf-picker-modal" role="dialog" aria-modal="true" aria-labelledby="perf-config-title">
+         <div class="stack-xs"><h2 id="perf-config-title" class="tight" style="font-size:22px;font-weight:800;">Vui lòng chọn cấu hình máy</h2>
+           <p class="muted" style="font-size:13px;line-height:1.5;">Chọn mức hiệu ứng phù hợp với thiết bị của bạn. Bạn có thể đổi lại bất kỳ lúc nào trong Cài đặt.</p></div>
+         <div class="perf-choice-grid" data-preview-level="full">${choices.map(([level, title, description]) => `<button type="button" class="btn btn-glass perf-choice-card perf-card${level === selectedLevel ? ' is-selected' : ''}" data-perf-choice="${level}" aria-pressed="${level === selectedLevel}"><span class="perf-card-fx" aria-hidden="true"></span><strong>${title}</strong><span class="perf-card-description">${description}</span><span class="perf-card-check" aria-hidden="true">✓</span></button>`).join('')}</div>
+         <button type="button" id="perf-config-apply" class="btn btn-primary btn-lg">Áp dụng</button>
+       </div>`, root => {
+         const grid = root.querySelector('.perf-choice-grid');
+         root.querySelectorAll('[data-perf-choice]').forEach(button => button.addEventListener('click', event => {
+           selectedLevel = VALID_FX_LEVELS.includes(button.dataset.perfChoice) ? button.dataset.perfChoice : 'full';
+           grid.dataset.previewLevel = selectedLevel;
+           const rect = button.getBoundingClientRect();
+           button.style.setProperty('--tap-x', `${Math.max(0, Math.min(rect.width, (event.clientX || rect.left + rect.width / 2) - rect.left))}px`);
+           button.style.setProperty('--tap-y', `${Math.max(0, Math.min(rect.height, (event.clientY || rect.top + rect.height / 2) - rect.top))}px`);
+           button.classList.remove('is-previewing'); void button.offsetWidth; button.classList.add('is-previewing');
+           clearTimeout(button._previewTimer); button._previewTimer = setTimeout(() => button.classList.remove('is-previewing'), 700);
+           root.querySelectorAll('[data-perf-choice]').forEach(option => {
+             const active = option.dataset.perfChoice === selectedLevel;
+             option.classList.toggle('is-selected', active);
+             option.setAttribute('aria-pressed', String(active));
+           });
+         }));
+         root.querySelector('#perf-config-apply').addEventListener('click', event => transitionToFxLevel(selectedLevel, event));
+       });
     }
 
     function boot() {
-      try {
-        if (localStorage.getItem(PERF_CONFIGURED_KEY) !== '1') {
-          initialPerfChoicePending = true;
-          initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'off';
-          state.settings.fxLevel = 'ultra-lite';
-        }
-      } catch {
-        initialPerfChoicePending = true;
-        initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'off';
-        state.settings.fxLevel = 'ultra-lite';
-      }
+             try {
+         if (localStorage.getItem(PERF_CONFIGURED_KEY) !== '1') {
+           initialPerfChoicePending = true;
+           initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'full';
+           state.settings.fxLevel = 'full';
+         }
+       } catch {
+         initialPerfChoicePending = true;
+         initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'full';
+         state.settings.fxLevel = 'full';
+       }
       if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
       buildHomeView(); buildCalcView(); buildSemView(); buildDrlView(); buildGoalView();
       UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
@@ -5112,6 +5246,31 @@ api.attach = root => {
          document.dispatchEvent(new CustomEvent('cng:profile-saved', { detail: profile }));
          const honeyEl = document.getElementById("cngStuHoney");
          sendStudentProfile({ name, mssv, className, cohort: profile.cohort, major: profile.major }, hadProfile, honeyEl ? honeyEl.value : "");
+      });
+      window.addEventListener('cng:clear-student-profile', () => {
+        safeRemove(PROFILE_KEY);
+        safeSet(SKIPPED_KEY, '1');
+        safeRemove(SENT_SIG_KEY);
+        safeRemove(SENT_AT_KEY);
+        closeMenu(true);
+        setProfileInputs(null);
+        renderBadge(true);
+        closeModal(false);
+      });
+      window.addEventListener('cng:restore-student-profile', event => {
+        const source = event.detail;
+        const profile = source && typeof source === 'object' ? {
+          name: String(source.name || '').trim(),
+          mssv: String(source.mssv || '').trim(),
+          className: String(source.className || '').trim(),
+          cohort: ['K18', 'K19', 'K20'].includes(source.cohort) ? source.cohort : '',
+          major: exactMajor(source.major || '')
+        } : null;
+        if (profile && Object.values(profile).some(Boolean)) saveProfile(profile);
+        else { safeRemove(PROFILE_KEY); safeSet(SKIPPED_KEY, '1'); }
+        closeMenu(true);
+        setProfileInputs(loadProfile());
+        renderBadge(true);
       });
       window.addEventListener('cng:edit-student-profile', () => openModal());
       window.addEventListener('cng:close-overlays', () => { closeMenu(true); closeModal(false); });
