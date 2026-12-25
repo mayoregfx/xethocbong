@@ -1697,6 +1697,10 @@ api.attach = root => {
       ];
     }
 
+    const PERF_CONFIGURED_KEY = 'cunogpa_perf_configured';
+    const VALID_FX_LEVELS = ['ultra-lite', 'off', 'lite', 'full'];
+    let initialPerfChoicePending = false;
+    let initialPerfSavedLevel = null;
     let state = loadState();
     let previewPalette = null;
     let saveTimer = null, undoSnap = null, undoTimer = null, exitTimer = null;
@@ -1719,6 +1723,7 @@ api.attach = root => {
              ...d.settings,
              ...(p.settings || {}),
              palette: PALETTE_KEYS.includes(p.settings?.palette) ? p.settings.palette : d.settings.palette,
+             fxLevel: VALID_FX_LEVELS.includes(p.settings?.fxLevel) ? p.settings.fxLevel : 'off',
            },
           goal: { ...d.goal, ...(p.goal || {}) },
           draft: normalizeScoreRecord({ ...d.draft, ...(p.draft || {}) }),
@@ -1737,7 +1742,10 @@ api.attach = root => {
       state.draft = normalizeScoreRecord(state.draft);
       if (!state.semesters.some(sem => sem.id === state.activeSemId)) state.activeSemId = state.semesters[0]?.id || null;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const stateToPersist = initialPerfChoicePending
+          ? { ...state, settings: { ...state.settings, fxLevel: initialPerfSavedLevel } }
+          : state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToPersist));
         return true;
       } catch (error) {
         console.error('CUNOGPA: Không lưu được dữ liệu cục bộ:', error);
@@ -2027,6 +2035,7 @@ api.attach = root => {
     }
     function applyAppearance() {
       const s = state.settings;
+      if (!VALID_FX_LEVELS.includes(s.fxLevel)) s.fxLevel = 'off';
       const ultraLite = s.fxLevel === 'ultra-lite';
       const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const dark = s.theme === 'dark' || (s.theme === 'system' && sysDark);
@@ -4037,7 +4046,8 @@ api.attach = root => {
         <div class="stack-xs"><span class="field-label" style="margin:0;">Giao diện</span><div class="row-wrap">${[['system','Theo thiết bị'],['light','Sáng'],['dark','Tối']].map(([v,l])=>`<button type="button" data-th="${v}" class="btn btn-sm ${s.theme===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
                  <div class="stack-xs"><span class="field-label" style="margin:0;">Bảng màu kính (15 palettes)</span><div id="palette-options" class="row-wrap">${[['sapphire','Sapphire'],['emerald','Emerald'],['rose-quartz','Rose Quartz'],['obsidian-gold','Obsidian Gold'],['amethyst','Amethyst'],['sunset','Sunset'],['crimson','Crimson'],['arctic','Arctic'],['mint-ice','Mint Ice'],['indigo-neon','Indigo Neon'],['coral-peach','Coral Peach'],['matcha-lime','Matcha Lime'],['plum-berry','Plum Berry'],['cobalt-steel','Cobalt Steel'],['solar-amber','Solar Amber'],['monochrome','Đen · Trắng']].map(([p,l])=>`<button type="button" data-pa="${p}" class="btn btn-sm ${s.palette===p?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
         <div class="glass-sub stack-xs" style="padding:14px;"><div class="between"><strong style="font-size:12.5px;">Độ trong kính (Live preview)</strong><span id="s-cl-v" class="badge b-accent tabular">${Math.round((s.glassClarity??0.32)*100)}%</span></div>${sliderMarkup('s-cl-sl',{min:0,max:1,step:0.02,value:s.glassClarity??0.32,label:'Độ trong kính'})}</div>
-        <div class="stack-xs"><span class="field-label" style="margin:0;">Hiệu ứng nền &amp; giao diện</span><div class="row-wrap">${[['full','Đầy đủ'],['lite','Nhẹ máy'],['off','Tắt'],['ultra-lite','Siêu nhẹ — phẳng hoàn toàn']].map(([v,l])=>`<button type="button" data-fx="${v}" class="btn btn-sm ${(s.fxLevel||'full')===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
+                 <div class="stack-xs"><span class="field-label" style="margin:0;">Hiệu ứng nền &amp; giao diện</span><div class="row-wrap">${[['ultra-lite','Tối giản'],['off','Cân bằng'],['lite','Pro'],['full','Ultra']].map(([v,l])=>`<button type="button" data-fx="${v}" class="btn btn-sm ${(s.fxLevel||'off')===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
+
         <div class="stack-xs" style="font-size:13px;">
           <label class="between" style="cursor:pointer;"><span>Nhuộm nền theo bảng màu kính</span><input id="s-tint" type="checkbox" class="chk" ${s.fxTint?'checked':''}/></label>
           <label class="between" style="cursor:pointer;"><span>Hiệu ứng 3D &amp; nghiêng thẻ</span><input id="s-3d" type="checkbox" class="chk" ${s.enable3D!==false?'checked':''}/></label>
@@ -4095,7 +4105,13 @@ api.attach = root => {
           document.getElementById('overlay-root').classList.remove('palette-preview');
           scheduleSave(); applyAppearance(); openSettingsModal();
         }));
-        r.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { state.settings.fxLevel = b.dataset.fx; scheduleSave(); applyAppearance(); openSettingsModal(); }));
+                 r.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => {
+           state.settings.fxLevel = VALID_FX_LEVELS.includes(b.dataset.fx) ? b.dataset.fx : 'off';
+           try { localStorage.setItem(PERF_CONFIGURED_KEY, '1'); }
+           catch { showToast('Không lưu được lựa chọn cấu hình máy vào bộ nhớ trình duyệt.'); }
+           scheduleSave(); applyAppearance(); openSettingsModal();
+         }));
+
         r.querySelector('#s-tint').addEventListener('change', e => { state.settings.fxTint = e.target.checked; scheduleSave(); applyAppearance(); });
         r.querySelector('#s-3d').addEventListener('change', e => { state.settings.enable3D = e.target.checked; scheduleSave(); });
         r.querySelector('#s-rm').addEventListener('change', e => { state.settings.reduceMotion = e.target.checked; scheduleSave(); applyAppearance(); });
@@ -4219,7 +4235,18 @@ api.attach = root => {
       });
       document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
       document.getElementById('btn-open-guide').addEventListener('click', openGuideModal);
-      document.getElementById('overlay-root').addEventListener('click', e => { if (e.target.id === 'overlay-root') closeModal(); });
+             document.getElementById('overlay-root').addEventListener('click', e => {
+         if (e.target.id !== 'overlay-root') return;
+         if (initialPerfChoicePending) { e.preventDefault(); return; }
+         closeModal();
+       });
+       document.addEventListener('keydown', event => {
+         if (event.key !== 'Escape' || !initialPerfChoicePending) return;
+         const root = document.getElementById('overlay-root');
+         if (!root?.classList.contains('is-open')) return;
+         event.preventDefault(); event.stopImmediatePropagation();
+       });
+
              document.addEventListener('cng:profile-saved', event => {
          currentCurriculumCatalog = { key:'', courses:[], loaded:false, error:'' };
          const profile = event.detail || {};
@@ -4278,11 +4305,60 @@ api.attach = root => {
       });
     }
 
+    function openInitialPerfConfigModal() {
+      let selectedLevel = 'off';
+      const choices = [
+        ['ultra-lite', 'Tối giản', 'Nền phẳng mượt nhẹ, tiết kiệm pin'],
+        ['off', 'Cân bằng', 'Gọn nhẹ, ít hiệu ứng, dễ nhìn'],
+        ['lite', 'Pro', 'Hiệu ứng kính dịu nhẹ, êm máy'],
+        ['full', 'Ultra', 'Đầy đủ hiệu ứng nền & kính'],
+      ];
+      openModal(`<div class="glass-modal modal-body stack-md perf-config-modal" role="dialog" aria-modal="true" aria-labelledby="perf-config-title">
+        <div class="stack-xs"><h2 id="perf-config-title" class="tight" style="font-size:22px;font-weight:800;">Vui lòng chọn cấu hình máy</h2>
+          <p class="muted" style="font-size:13px;line-height:1.5;">Chọn mức hiệu ứng phù hợp với thiết bị của bạn. Bạn có thể đổi lại bất kỳ lúc nào trong Cài đặt.</p></div>
+        <div class="perf-choice-grid">${choices.map(([level, title, description]) => `<button type="button" class="btn btn-glass perf-choice-card${level === selectedLevel ? ' is-selected' : ''}" data-perf-choice="${level}" aria-pressed="${level === selectedLevel}"><strong>${title}</strong><span>${description}</span></button>`).join('')}</div>
+        <button type="button" id="perf-config-apply" class="btn btn-primary btn-lg">Áp dụng</button>
+      </div>`, root => {
+        root.querySelectorAll('[data-perf-choice]').forEach(button => button.addEventListener('click', () => {
+          selectedLevel = VALID_FX_LEVELS.includes(button.dataset.perfChoice) ? button.dataset.perfChoice : 'off';
+          root.querySelectorAll('[data-perf-choice]').forEach(option => {
+            const active = option.dataset.perfChoice === selectedLevel;
+            option.classList.toggle('is-selected', active);
+            option.setAttribute('aria-pressed', String(active));
+          });
+        }));
+        root.querySelector('#perf-config-apply').addEventListener('click', () => {
+          state.settings.fxLevel = selectedLevel;
+          initialPerfChoicePending = false;
+          let flagSaved = true;
+          try { localStorage.setItem(PERF_CONFIGURED_KEY, '1'); }
+          catch (error) { flagSaved = false; console.error('CUNOGPA: Không lưu được cờ cấu hình hiệu ứng:', error); }
+          try { saveNow(); }
+          catch (error) { console.error('CUNOGPA: Không lưu được cấu hình hiệu ứng:', error); showToast('Không lưu được cấu hình máy. Hãy kiểm tra bộ nhớ trình duyệt.'); }
+          closeModal();
+          applyAppearance();
+          if (!flagSaved) showToast('Không lưu được lựa chọn cấu hình máy vào bộ nhớ trình duyệt.');
+        });
+      });
+    }
+
     function boot() {
+      try {
+        if (localStorage.getItem(PERF_CONFIGURED_KEY) !== '1') {
+          initialPerfChoicePending = true;
+          initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'off';
+          state.settings.fxLevel = 'ultra-lite';
+        }
+      } catch {
+        initialPerfChoicePending = true;
+        initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'off';
+        state.settings.fxLevel = 'ultra-lite';
+      }
       if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
       buildHomeView(); buildCalcView(); buildSemView(); buildDrlView(); buildGoalView();
       UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
       initGlobalEvents(); syncAllViews(); switchTab(state.activeTab || 'home', true);
+      if (initialPerfChoicePending) openInitialPerfConfigModal();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
