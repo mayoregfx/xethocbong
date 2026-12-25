@@ -993,6 +993,11 @@
     .semester-course-name-actions button { width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:50%; color:var(--ink-3); background:transparent; }
     .semester-course-name-actions button:hover { color:var(--accent); background:rgba(var(--accent-rgb),.1); }
     .semester-course-name-actions svg { width:14px; height:14px; }
+    .semester-course-name-lock { position:absolute; right:9px; width:16px; height:16px; color:var(--ok); pointer-events:none; }
+    .semester-course-name-wrap.is-locked .semester-course-name { padding-right:34px; font-weight:700; cursor:not-allowed; }
+    .course-name-confirm { white-space:nowrap; }
+    .course-name-confirm.is-locked { color:var(--ok); background:rgba(var(--ok-rgb),.12); border:1px solid rgba(var(--ok-rgb),.24); }
+    @media (max-width:520px) { .course-name-confirm { padding-inline:9px; font-size:11px; } }
     #semester-course-popover { position:fixed; z-index:10060; display:none; max-height:min(62vh,520px); overflow:auto; overscroll-behavior:contain; scroll-behavior:smooth; margin:0; padding:6px; list-style:none; border:1px solid rgba(255,255,255,.88); border-radius:14px; background:rgba(255,255,255,.92); color:#0A0F1E; -webkit-backdrop-filter:blur(24px) saturate(1.8); backdrop-filter:blur(24px) saturate(1.8); box-shadow:0 18px 44px -12px rgba(12,26,58,.28); }
     #semester-course-popover.is-open { display:block; }
     [data-theme="dark"] #semester-course-popover { border-color:rgba(255,255,255,.18); background:rgba(18,24,42,.94); color:#F1F5F9; }
@@ -3388,6 +3393,7 @@ api.attach = root => {
     function saveNow() {
       clearTimeout(saveTimer);
       state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
+      state.semesters.forEach(sem => (sem.courses || []).forEach(course => { course.nameLocked = course.nameLocked === true; }));
       state.draft = normalizeScoreRecord(state.draft);
       if (!state.semesters.some(sem => sem.id === state.activeSemId)) state.activeSemId = state.semesters[0]?.id || null;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -4561,6 +4567,8 @@ api.attach = root => {
         const course = getSem().courses.find(item => item.id === input.dataset.courseCredit); if (course) updateCourseCredit(course, input.value);
       });
                    document.getElementById('sm-list').addEventListener('click', e => {
+        const lockedName = e.target.closest('[data-course-name-input="semester"][readonly]');
+        if (lockedName) { e.preventDefault(); showToast('Tên môn đã bị khóa ở tab Học kỳ — bấm "Sửa" để chỉnh sửa.'); return; }
         const creditStep = e.target.closest('[data-credit-step]');
 
 
@@ -4573,6 +4581,10 @@ api.attach = root => {
         if (e.target.closest('[data-course-credit]')) { e.stopPropagation(); return; }
         const b = e.target.closest('[data-act]'); if (!b) return;
         const sem = getSem(), c = sem.courses.find(x => x.id === b.dataset.cid); if (!c) return;
+        if (b.dataset.act === 'confirm-name' || b.dataset.act === 'unlock-name') {
+          openCourseNameLockModal(c.id, b.dataset.act === 'confirm-name' ? 'lock' : 'unlock');
+          return;
+        }
         if (b.dataset.act === 'del') {
           const row = b.closest('.course-row');
           if (row && !state.settings.reduceMotion) row.classList.add('is-exiting');
@@ -4636,12 +4648,13 @@ api.attach = root => {
         : list.map(c => {
           const isPF = c.type === 'pf', g = !isPF ? scoreToGrade(c.final10??0) : null;
           const outsideCurriculum = !currentCatalogMatch(c);
-          return `<div class="course-row" data-course-row="${esc(c.id)}">
-            <div style="min-width:0;flex:1 1 250px;"><div class="semester-course-name-wrap"><input type="text" class="semester-course-name" data-course-name-input="semester" data-cid="${esc(c.id)}" value="${esc(c.name)}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="semester-course-popover" autocomplete="off" aria-label="Tên môn học" /><span class="semester-course-name-actions"><button type="button" data-sem-course-clear="${esc(c.id)}" aria-label="Xóa tên môn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><button type="button" data-sem-course-toggle="${esc(c.id)}" aria-label="Mở danh sách môn" aria-haspopup="listbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span></div><p class="strict-course-error" data-course-name-error="${esc(c.id)}" aria-live="polite"></p><div class="row-wrap" style="gap:6px;margin-top:3px;">${outsideCurriculum?'<span class="badge b-muted" style="font-size:10px;">Ngoài CTĐT</span>':''}${isPF?`<span class="badge b-accent" style="font-size:10px;">${esc(c.tag||'Điều kiện · Ngoài GPA')}</span>`:''}${c.isRetake?'<span class="badge b-warn" style="font-size:10px;">Học lại</span>':''}</div>
+          return `<div class="course-row" data-course-row="${esc(c.id)}" data-course-id="${esc(c.id)}">
+            <div style="min-width:0;flex:1 1 250px;"><div class="semester-course-name-wrap${c.nameLocked === true ? ' is-locked' : ''}"><input type="text" class="semester-course-name" data-course-name-input="semester" data-cid="${esc(c.id)}" value="${esc(c.name)}" ${c.nameLocked === true ? 'readonly aria-readonly="true"' : ''} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="semester-course-popover" autocomplete="off" aria-label="Tên môn học" /><span class="semester-course-name-actions${c.nameLocked === true ? ' hidden' : ''}"><button type="button" data-sem-course-clear="${esc(c.id)}" aria-label="Xóa tên môn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><button type="button" data-sem-course-toggle="${esc(c.id)}" aria-label="Mở danh sách môn" aria-haspopup="listbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>${c.nameLocked === true ? '<svg class="semester-course-name-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' : ''}</div><p class="strict-course-error" data-course-name-error="${esc(c.id)}" aria-live="polite"></p><div class="row-wrap" style="gap:6px;margin-top:3px;">${outsideCurriculum?'<span class="badge b-muted" style="font-size:10px;">Ngoài CTĐT</span>':''}${isPF?`<span class="badge b-accent" style="font-size:10px;">${esc(c.tag||'Điều kiện · Ngoài GPA')}</span>`:''}${c.isRetake?'<span class="badge b-warn" style="font-size:10px;">Học lại</span>':''}</div>
               <div class="muted tabular" style="font-size:12px;margin-top:2px;">${isPF?'· Không tính GPA / xét HB':`· ĐQT: ${c.qt!==null?fmt(c.qt,1):'—'} · CK: ${fmt(c.ck,1)} · TK: <strong>${fmt(g.score10,1)}</strong>`}</div></div>
             <div class="row" style="gap:6px;flex-wrap:wrap;">
               <div class="course-credit-stepper"><button type="button" data-credit-step="-1" data-cid="${c.id}" aria-label="Giảm tín chỉ">−</button><input type="number" min="1" max="15" step="1" value="${clamp(Number(c.credits)||1,1,15)}" data-course-credit="${c.id}" aria-label="Số tín chỉ"/><button type="button" data-credit-step="1" data-cid="${c.id}" aria-label="Tăng tín chỉ">+</button><span class="soft" style="font-size:11px;">TC</span></div>
               ${isPF?`<span class="badge ${c.passCond?'b-ok':'b-bad'}">${c.passCond?'Đạt':'K.Đạt'}</span>`:`<span class="badge" style="color:${g.color};background:${g.color}18;">${g.letter} · ${fmt(g.g4,1)}</span>`}
+              <button type="button" data-act="${c.nameLocked === true ? 'unlock-name' : 'confirm-name'}" data-cid="${esc(c.id)}" class="btn btn-sm course-name-confirm${c.nameLocked === true ? ' is-locked' : ' btn-soft'}">${c.nameLocked === true ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Đã xác nhận' : 'Xác nhận'}</button>
               <button type="button" data-act="edit" data-cid="${c.id}" class="btn btn-glass btn-sm">Sửa</button>
               <button type="button" data-act="del" data-cid="${c.id}" class="btn btn-danger btn-sm">Xóa</button></div>
           </div>`;
@@ -5668,7 +5681,25 @@ api.attach = root => {
       state.activeSemId = target.id;
       saveNow(); syncAllViews();
     }
-         function openModal(html, bindFn) {
+         function openCourseNameLockModal(courseId, mode) {
+       const locking = mode === 'lock';
+       openModal(`<div class="glass-modal modal-body stack-sm" style="max-width:440px;">
+         <div class="between"><h2 class="tight" style="font-size:20px;font-weight:800;">${locking ? 'Xác nhận khóa tên môn học' : 'Mở khóa tên môn học'}</h2><button type="button" class="btn btn-glass btn-sm" data-name-lock-cancel>Đóng</button></div>
+         <p class="muted" style="font-size:13px;line-height:1.55;">${locking ? 'Sau khi xác nhận, bạn sẽ không thể đổi tên môn học trực tiếp ở tab Học kỳ này. Nếu cần thay đổi, bạn vẫn bấm nút "Sửa" để chỉnh sửa bình thường.' : 'Mở khóa đổi tên trực tiếp cho môn này ở tab Học kỳ?'}</p>
+         <div class="row-wrap" style="justify-content:flex-end;"><button type="button" class="btn btn-glass" data-name-lock-cancel>${locking ? 'Hủy' : 'Đóng'}</button><button type="button" class="btn ${locking ? 'btn-primary' : 'btn-soft'}" data-name-lock-confirm>${locking ? 'Xác nhận khóa' : 'Mở khóa'}</button></div>
+       </div>`, root => {
+         root.querySelectorAll('[data-name-lock-cancel]').forEach(button => button.addEventListener('click', closeModal));
+         root.querySelector('[data-name-lock-confirm]').addEventListener('click', () => {
+           const course = getSem().courses.find(item => item.id === courseId);
+           if (!course) { closeModal(); return; }
+           course.nameLocked = locking;
+           saveNow(); closeModal(); renderSemView();
+           showToast(locking ? 'Đã khóa tên môn tại đây. Bấm "Sửa" để chỉnh sửa bình thường.' : 'Đã mở khóa tên môn.');
+         });
+       });
+     }
+
+     function openModal(html, bindFn) {
        const root = document.getElementById('overlay-root');
        const token = String(Date.now()) + Math.random();
        root.dataset.modalOpenToken = token;
@@ -5814,7 +5845,7 @@ api.attach = root => {
          const input = event.target.closest('[data-course-name-input="manual"]');
          input?.__manualPicker?.focus();
          const semesterInput = event.target.closest('[data-course-name-input="semester"]');
-         if (semesterInput) openSemesterCoursePicker(semesterInput);
+         if (semesterInput && !semesterInput.readOnly) openSemesterCoursePicker(semesterInput);
        });
       document.addEventListener('input', event => {
         const input = event.target.closest('[data-course-name-input="manual"]');
@@ -5861,9 +5892,10 @@ api.attach = root => {
         else if (semesterCoursePicker.input && !target.closest('#semester-course-popover') && !target.closest('[data-course-name-input="semester"], .semester-course-name-actions')) closeSemesterCoursePopover();
       });
       document.addEventListener('click', event => {
-        const clickedNameInput = event.target.closest('[data-course-name-input]');
-        if (clickedNameInput?.dataset.courseNameInput === 'manual') clickedNameInput.__manualPicker?.focus();
-        else if (clickedNameInput?.dataset.courseNameInput === 'semester' && !semesterCoursePopover().classList.contains('is-open')) openSemesterCoursePicker(clickedNameInput);
+                 const clickedNameInput = event.target.closest('[data-course-name-input]');
+         if (clickedNameInput?.dataset.courseNameInput === 'manual') clickedNameInput.__manualPicker?.focus();
+         else if (clickedNameInput?.dataset.courseNameInput === 'semester' && clickedNameInput.readOnly) { showToast('Tên môn đã bị khóa ở tab Học kỳ — bấm "Sửa" để chỉnh sửa.'); return; }
+         else if (clickedNameInput?.dataset.courseNameInput === 'semester' && !semesterCoursePopover().classList.contains('is-open')) openSemesterCoursePicker(clickedNameInput);
         const pickerOption = event.target.closest('[data-sem-course-option]');
         if (pickerOption && semesterCoursePicker.input) { event.preventDefault(); commitSemesterCourse(semesterCoursePicker.input, semesterCoursePicker.matches[Number(pickerOption.dataset.semCourseOption)]?.course); return; }
         if (event.target.closest('[data-sem-pop-clear]')) {
