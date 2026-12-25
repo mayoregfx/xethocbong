@@ -86,7 +86,7 @@
         <button type="button" data-go="sem" id="top-sem-pill" class="glass-nav btn-sm muted" style="display:none;font-size:12px;font-weight:600;padding:6px 12px;"></button>
       </div>
 
-      <nav id="desktop-dock" class="glass-nav nav-dock" aria-label="Điều hướng chính">
+      <nav id="desktop-dock" class="glass-nav nav-dock su-nav-track" aria-label="Điều hướng chính">
         <div id="desktop-pill" class="dock-pill"></div>
         <button type="button" data-nav="home" class="nav-btn">Trang chủ</button>
         <button type="button" data-nav="calc" class="nav-btn">Tính điểm</button>
@@ -216,7 +216,7 @@
 
   <!-- Mobile Bottom Pill Dock -->
   <div class="mobile-dock-wrap">
-    <nav id="mobile-dock" class="glass-nav mobile-dock" aria-label="Điều hướng di động">
+    <nav id="mobile-dock" class="glass-nav mobile-dock su-nav-track is-mobile-bar" aria-label="Điều hướng di động">
       <div id="mobile-pill" class="dock-pill"></div>
       <button type="button" data-mnav="home" class="mnav-btn"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3"/></svg><span>Trang chủ</span></button>
       <button type="button" data-mnav="calc" class="mnav-btn"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg><span>Tính điểm</span></button>
@@ -231,5 +231,21 @@
   <div id="toast-root" class="toast-wrap"></div>
 
   <script src="./script.js"></script>
+  <div class="su-svg-filter" aria-hidden="true" style="position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none;z-index:-1">
+    <svg width="0" height="0">
+      <defs>
+        <filter id="su-switcher" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage id="su-map-desktop" result="map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.6" result="blur" />
+          <feDisplacementMap id="disp-switcher" in="blur" in2="map" scale="16" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="su-toggler" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage id="su-map-mobile" result="map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="blur" />
+          <feDisplacementMap id="disp-toggler" in="blur" in2="map" scale="20" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+  </div>
 </body>
 </html>
