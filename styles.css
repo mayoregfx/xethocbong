@@ -2353,3 +2353,94 @@ body.reduce-motion [data-fx="super-ultra"] .lg-sl-bounce-edge { animation: none 
     transform: none;
   }
 }
+
+/* Settings button gear icon, rendered from CSS so the HTML remains unchanged. */
+#btn-open-settings > svg { display: none; }
+#btn-open-settings {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%233A465E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z'/%3E%3Cpath d='m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 18px;
+}
+[data-theme="dark"] #btn-open-settings {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23F4F7FC' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z'/%3E%3Cpath d='m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z'/%3E%3C/svg%3E");
+}
+html[data-fx="super-ultra"] #btn-open-settings,
+html[data-fx="super-ultra"][data-theme="dark"] #btn-open-settings {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23F4F7FC' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z'/%3E%3Cpath d='m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 520px) {
+  #overlay-root .delete-confirm-modal {
+    padding-left: 16px;
+    padding-right: 16px;
+    box-sizing: border-box;
+  }
+
+  #overlay-root .delete-confirm-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 16px;
+  }
+
+  #overlay-root .delete-confirm-actions > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    min-height: 40px;
+    height: auto;
+    padding: 8px 8px;
+    margin: 0;
+    font-size: clamp(11.5px, 3.2vw, 13px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  #overlay-root .delete-confirm-actions > button:nth-child(2) {
+    flex: 0.72 0 auto;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (max-width: 350px) {
+  #overlay-root .delete-confirm-actions { gap: 5px; }
+  #overlay-root .delete-confirm-actions > button {
+    font-size: 11px;
+    padding: 8px 5px;
+  }
+  #overlay-root .delete-confirm-actions > button:nth-child(2) {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+}
+
+/* Preserve the Super Ultra glass surface while sizing the delete actions. */
+@media (max-width: 520px) {
+  html[data-fx="super-ultra"] #overlay-root .delete-confirm-actions > button {
+    padding: 8px;
+  }
+  html[data-fx="super-ultra"] #overlay-root .delete-confirm-actions > button:nth-child(2) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+@media (max-width: 350px) {
+  html[data-fx="super-ultra"] #overlay-root .delete-confirm-actions > button { padding: 8px 5px; }
+  html[data-fx="super-ultra"] #overlay-root .delete-confirm-actions > button:nth-child(2) {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+}
