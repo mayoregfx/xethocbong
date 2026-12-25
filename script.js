@@ -1994,12 +1994,110 @@ api.attach = root => {
       inp.addEventListener('input', () => { const v = parseFloat(inp.value); sync(v); onInput(v); });
       sync(parseFloat(inp.value));
     }
+    function syncSuperUltraSlider(input) {
+      const wrap = input?.closest('.lg-sl-wrap');
+      if (!wrap) return;
+      const min = Number(input.min === '' ? 0 : input.min);
+      const max = Number(input.max === '' ? 100 : input.max);
+      const val = Number(input.value);
+      const ratio = max > min ? Math.max(0, Math.min(1, (val - min) / (max - min))) : 0;
+      const pct = ratio * 100;
+      const liq = pct <= 10 ? (pct / 10) * 50 : pct <= 80 ? 50 : 50 + ((pct - 80) / 20) * 50;
+      wrap.style.setProperty('--lg-sl-complete', pct.toFixed(2));
+      wrap.style.setProperty('--lg-sl-liquid', liq.toFixed(2));
+      wrap.style.setProperty('--lg-sl-x', `${ratio * Math.max(0, wrap.clientWidth - 44)}px`);
+    }
+
+    let superUltraSliderResizeBound = false;
+    function enhanceSuperUltraSliders(scope = document) {
+      const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!state?.settings?.reduceMotion;
+      scope.querySelectorAll('input[type="range"]').forEach(input => {
+        if (input.dataset.lgSlReady === '1') {
+          syncSuperUltraSlider(input);
+          return;
+        }
+        input.dataset.lgSlReady = '1';
+        const wrap = document.createElement('div');
+        wrap.className = 'lg-sl-wrap';
+        wrap.innerHTML =
+          '<div class="lg-sl-knockout" aria-hidden="true">' +
+            '<div class="lg-sl-fill"></div>' +
+            '<div class="lg-sl-mask-pos"><div class="lg-sl-mask"></div></div>' +
+          '</div>' +
+          '<div class="lg-sl-thumb" aria-hidden="true">' +
+            '<div class="lg-sl-thumb-body">' +
+              '<div class="lg-sl-liquid-wrap">' +
+                '<div class="lg-sl-liquids lg-sl-liquids--track"><div class="lg-sl-liquid-shadow"></div><div class="lg-sl-liquid-track"></div></div>' +
+                '<div class="lg-sl-liquids lg-sl-liquids--fill"><div class="lg-sl-liquid-shadow"></div><div class="lg-sl-liquid-track"></div></div>' +
+              '</div>' +
+              '<div class="lg-sl-cover"></div>' +
+              '<div class="lg-sl-shadow"></div>' +
+            '</div>' +
+          '</div>';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+
+        let lastX = null, deltaRaf = 0, lastEdge = '';
+        const resetState = () => {
+          wrap.dataset.active = 'false';
+          wrap.style.setProperty('--lg-sl-delta', '0');
+          lastX = null;
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', resetState);
+          document.removeEventListener('pointercancel', resetState);
+        };
+        const onMove = event => {
+          if (reduce()) return;
+          const dx = lastX === null ? 0 : Math.abs(event.clientX - lastX);
+          lastX = event.clientX;
+          if (deltaRaf) return;
+          deltaRaf = requestAnimationFrame(() => {
+            deltaRaf = 0;
+            wrap.style.setProperty('--lg-sl-delta', String(Math.min(dx, 5).toFixed(2)));
+          });
+        };
+        input.addEventListener('pointerdown', event => {
+          if (document.documentElement.dataset.fx !== 'super-ultra' || reduce()) return;
+          wrap.dataset.active = 'true';
+          lastX = event.clientX;
+          document.addEventListener('pointermove', onMove, { passive: true });
+          document.addEventListener('pointerup', resetState);
+          document.addEventListener('pointercancel', resetState);
+        });
+        input.addEventListener('input', () => {
+          syncSuperUltraSlider(input);
+          if (document.documentElement.dataset.fx !== 'super-ultra' || reduce()) return;
+          const min = Number(input.min === '' ? 0 : input.min);
+          const max = Number(input.max === '' ? 100 : input.max);
+          const val = Number(input.value);
+          const edge = val >= max ? 'max' : val <= min ? 'min' : '';
+          if (edge && edge !== lastEdge) {
+            const edgeEl = edge === 'max' ? wrap.nextElementSibling : wrap.previousElementSibling;
+            if (edgeEl) {
+              edgeEl.classList.remove('lg-sl-bounce-edge');
+              void edgeEl.offsetWidth;
+              edgeEl.classList.add('lg-sl-bounce-edge');
+            }
+          }
+          lastEdge = edge;
+        });
+        input.addEventListener('change', () => syncSuperUltraSlider(input));
+        window.addEventListener('blur', resetState);
+        syncSuperUltraSlider(input);
+      });
+      if (!superUltraSliderResizeBound) {
+        superUltraSliderResizeBound = true;
+        window.addEventListener('resize', () => document.querySelectorAll('input[type="range"][data-lg-sl-ready="1"]').forEach(syncSuperUltraSlider));
+      }
+    }
+
     function setSliderVal(id, v, formatVal) {
       const inp = document.getElementById(id), wrap = document.getElementById(id + '-wrap'), bub = document.getElementById(id + '-bub');
       if (!inp || !wrap) return;
       inp.value = String(v);
       wrap.style.setProperty('--p', String(clamp((v - +inp.min) / (+inp.max - +inp.min), 0, 1)));
       if (bub) bub.textContent = formatVal ? formatVal(v) : String(v);
+      syncSuperUltraSlider(inp);
     }
 
     /* =====================================================================
@@ -2094,6 +2192,7 @@ api.attach = root => {
          catch (error) { console.error('CUNOGPA: Không lưu được cấu hình hiệu ứng:', error); showToast('Không lưu được cấu hình máy. Hãy kiểm tra bộ nhớ trình duyệt.'); }
                    if (wasInitialChoice) closeModal();
           else applyAppearance();
+          enhanceSuperUltraSliders();
           syncUltraGlassVars(); initLiquidGlassMap(); syncLiquidGlassPills(false);
        };
                        if (!reduced && level === 'full' && typeof document.startViewTransition === 'function') {
@@ -2283,7 +2382,8 @@ api.attach = root => {
         else if (nextTab === 'sem') renderSemView();
         else if (nextTab === 'drl') { syncDrlControls(); updateDrlDynamic(); }
         else if (nextTab === 'goal') { renderGoalChecklist(); updateGoalDynamic(); }
-                 if (!instant) animateLiquidGlassPanel(nextEl, goRight ? 1 : -1);
+        enhanceSuperUltraSliders(nextEl);
+        if (!instant) animateLiquidGlassPanel(nextEl, goRight ? 1 : -1);
          if (!instant) window.scrollTo(0, 0);
         if (state.settings.fxLevel !== 'ultra-lite') LiquidMetal.attach(nextEl);
         else LiquidMetal.pause();
@@ -4399,6 +4499,7 @@ api.attach = root => {
            document.documentElement.classList.remove('is-adjusting-glass'); syncUltraGlassVars();
          }));
          bindSlider('s-cl-sl', { formatVal: v => `${Math.round(v*100)}%`, onInput: v => { state.settings.glassClarity = v; syncClarityVar(v); r.querySelector('#s-cl-v').textContent = `${Math.round(v*100)}%`; scheduleSave(); } });
+         enhanceSuperUltraSliders(r);
         r.querySelector('#s-samp').addEventListener('click', () => { loadSampleData(); closeModal(); });
                  r.querySelector('#s-exp').addEventListener('click', downloadBackup);
          r.querySelector('#s-imp').addEventListener('change', ev => {
@@ -4698,7 +4799,8 @@ api.attach = root => {
        }
       if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
       buildHomeView(); buildCalcView(); buildSemView(); buildDrlView(); buildGoalView();
-             UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
+      enhanceSuperUltraSliders();
+      UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
        initGlobalEvents(); syncAllViews(); setupLiquidGlassTracks(); switchTab(state.activeTab || 'home', true);
              if (initialPerfChoicePending) openInitialPerfConfigModal();
     }
