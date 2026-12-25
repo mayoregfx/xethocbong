@@ -413,7 +413,7 @@
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       let n = 0;
-      if (cfg.level === 'full') for (const d of drops) {
+      if (cfg.level === 'full' || cfg.level === 'super-ultra') for (const d of drops) {
         const r = d.r * d.a; if (r < 0.8 || n >= MAXD) continue;
         const sp = Math.hypot(d.vx, d.vy) || 1, o = n * 4;
         dArr[o] = d.x * dpr; dArr[o+1] = (H - d.y) * dpr; dArr[o+2] = r * dpr; dArr[o+3] = d.ph;
@@ -430,7 +430,7 @@
       gl.uniform4fv(P2.u.u_d, dArr); gl.uniform4fv(P2.u.u_v, vArr);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    const running = () => ok && (cfg.level === 'full' || cfg.level === 'lite') && !calm() && !document.hidden;
+    const running = () => ok && (cfg.level === 'full' || cfg.level === 'super-ultra' || cfg.level === 'lite') && !calm() && !document.hidden;
     function frame(now) {
       rafId = 0; if (!running()) return;
       rafId = requestAnimationFrame(frame);
@@ -448,7 +448,7 @@
       draw();
     }
     function kick() {
-      const enabled = cfg.level === 'full' || cfg.level === 'lite';
+      const enabled = cfg.level === 'full' || cfg.level === 'super-ultra' || cfg.level === 'lite';
       document.body.classList.toggle('fx-gl', ok && enabled);
       document.body.classList.toggle('fx-off', cfg.level === 'off');
       if (running()) { if (!rafId) { last = performance.now(); rafId = requestAnimationFrame(frame); } }
@@ -1698,7 +1698,7 @@ api.attach = root => {
     }
 
     const PERF_CONFIGURED_KEY = 'cunogpa_perf_configured';
-    const VALID_FX_LEVELS = ['ultra-lite', 'off', 'lite', 'full'];
+    const VALID_FX_LEVELS = ['ultra-lite', 'off', 'lite', 'full', 'super-ultra'];
     let initialPerfChoicePending = false;
     let initialPerfSavedLevel = null;
     let state = loadState();
@@ -2039,8 +2039,9 @@ api.attach = root => {
       const ultraLite = s.fxLevel === 'ultra-lite';
       const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const dark = s.theme === 'dark' || (s.theme === 'system' && sysDark);
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-palette', previewPalette || s.palette || 'sapphire');
+             document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+       document.documentElement.setAttribute('data-palette', previewPalette || s.palette || 'sapphire');
+       document.documentElement.dataset.fx = s.fxLevel;
       if (ultraLite) document.documentElement.setAttribute('data-perf', 'ultra-lite');
       else document.documentElement.removeAttribute('data-perf');
       document.documentElement.style.setProperty('--glass-clarity', String(clamp(Number(s.glassClarity ?? 0.32), 0, 1)));
@@ -2048,8 +2049,12 @@ api.attach = root => {
       const ic = document.getElementById('btn-theme-quick');
       if (ic) ic.textContent = dark ? '☀️' : '🌙';
       if (ultraLite) document.querySelectorAll('.bg-bubble').forEach(b => b.remove());
-      UFX.apply(s, dark);
-      syncTiltHandlers();
+             UFX.apply(s, dark);
+       if (s.fxLevel === 'super-ultra') {
+         initSuperUltraRefractMap();
+         requestAnimationFrame(() => syncSuperUltraPills(false));
+       }
+       syncTiltHandlers();
              if (!ultraLite) {
          initLiquidMetal(false);
          const activePanel = document.getElementById('view-' + (state.activeTab || 'home'));
@@ -2088,7 +2093,7 @@ api.attach = root => {
          if (wasInitialChoice) closeModal();
          else applyAppearance();
        };
-       if (!reduced && level === 'full' && typeof document.startViewTransition === 'function') {
+                       if (!reduced && level === 'full' && typeof document.startViewTransition === 'function') {
          try {
            activeFxViewTransition = document.startViewTransition(applyLevel);
            activeFxViewTransition.finished.finally(() => {
@@ -2103,7 +2108,7 @@ api.attach = root => {
          if (reduced) wave.classList.add('fx-level-transition--ultra-lite');
          layer.appendChild(wave);
          requestAnimationFrame(() => { if (wave.isConnected) wave.classList.add('is-running'); });
-         const duration = reduced ? 130 : level === 'ultra-lite' ? 210 : level === 'off' ? 310 : level === 'lite' ? 500 : 650;
+                   const duration = reduced ? 130 : level === 'ultra-lite' ? 210 : level === 'off' ? 310 : level === 'lite' ? 500 : 650;
          fxTransitionTimer = setTimeout(() => {
            if (version !== fxTransitionVersion) return;
            wave.remove(); fxTransitionTimer = null;
@@ -2134,6 +2139,76 @@ api.attach = root => {
       };
       upd('desktop-dock', 'desktop-pill', 'data-nav');
       upd('mobile-dock', 'mobile-pill', 'data-mnav');
+      syncSuperUltraPills(animateStretch);
+    }
+    function initSuperUltraRefractMap() {
+      const targets = [document.getElementById('su-map-desktop'), document.getElementById('su-map-mobile')]
+        .filter(el => el && el.dataset.ready !== '1');
+      if (!targets.length) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 240; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const image = ctx.createImageData(canvas.width, canvas.height);
+      const hw = canvas.width / 2, hh = canvas.height / 2, radius = hh, bevel = 14;
+      for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+        const ax = Math.abs(x - hw) - (hw - radius), ay = Math.abs(y - hh);
+        let dist = hh - ay, nx = 0, ny = y >= hh ? 1 : -1;
+        if (ax > 0) {
+          const capDist = Math.hypot(ax, ay);
+          dist = radius - capDist;
+          if (capDist > 0.0001) { nx = (x >= hw ? 1 : -1) * ax / capDist; ny = (y - hh) / capDist; }
+          else { nx = 0; ny = 0; }
+        }
+        const t = Math.max(0, Math.min(1, (bevel - dist) / bevel)), m = t * t * (3 - 2 * t), i = (y * canvas.width + x) * 4;
+        image.data[i] = Math.round(128 + nx * m * 127);
+        image.data[i + 1] = Math.round(128 + ny * m * 127);
+        image.data[i + 2] = 128; image.data[i + 3] = 255;
+      }
+      ctx.putImageData(image, 0, 0);
+      const href = canvas.toDataURL('image/png');
+      targets.forEach(el => { el.setAttribute('href', href); el.dataset.ready = '1'; });
+    }
+    function ensureSuperUltraPill(nav) {
+      let pill = nav.querySelector(':scope > .su-pill');
+      if (!pill) {
+        pill = document.createElement('span');
+        pill.className = 'su-pill'; pill.setAttribute('aria-hidden', 'true'); nav.prepend(pill);
+      }
+      return pill;
+    }
+    function syncSuperUltraPill(nav, activeButton, animate = true) {
+      if (!nav || !activeButton || document.documentElement.dataset.fx !== 'super-ultra') return;
+      initSuperUltraRefractMap();
+      const pill = ensureSuperUltraPill(nav);
+      const buttons = Array.from(nav.querySelectorAll('[data-nav], [data-mnav]'));
+      const nextIndex = buttons.indexOf(activeButton);
+      if (nextIndex < 0) return;
+      const previousIndex = Number(nav.dataset.activeIndex ?? nextIndex);
+      nav.dataset.activeIndex = String(nextIndex);
+      nav.style.setProperty('--pill-origin', nextIndex > previousIndex ? 'left' : nextIndex < previousIndex ? 'right' : 'center');
+      const navRect = nav.getBoundingClientRect(), buttonRect = activeButton.getBoundingClientRect();
+      if (!buttonRect.width) return;
+      nav.style.setProperty('--pill-x', `${buttonRect.left - navRect.left}px`);
+      nav.style.setProperty('--pill-w', `${buttonRect.width}px`);
+      pill.style.borderRadius = getComputedStyle(activeButton).borderRadius || '99em';
+      const jump = Math.abs(nextIndex - previousIndex);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!state.settings.reduceMotion;
+      if (animate && jump > 0 && !reduce) {
+        nav.classList.remove('is-pill-stretching', 'is-pill-stretching-far');
+        void nav.offsetWidth;
+        nav.classList.add(jump >= 2 ? 'is-pill-stretching-far' : 'is-pill-stretching');
+        clearTimeout(nav._pillTimer);
+        nav._pillTimer = setTimeout(() => nav.classList.remove('is-pill-stretching', 'is-pill-stretching-far'), 460);
+      } else nav.classList.remove('is-pill-stretching', 'is-pill-stretching-far');
+    }
+    function syncSuperUltraPills(animate = false) {
+      if (document.documentElement.dataset.fx !== 'super-ultra') return;
+      initSuperUltraRefractMap();
+      [['desktop-dock', 'data-nav'], ['mobile-dock', 'data-mnav']].forEach(([id, attr]) => {
+        const nav = document.getElementById(id), active = nav?.querySelector(`[${attr}].is-active`);
+        if (nav && active) syncSuperUltraPill(nav, active, animate);
+      });
     }
     function switchTab(nextTab, instant = false) {
       const prevTab = state.activeTab;
@@ -4172,6 +4247,7 @@ api.attach = root => {
           // standard tab flow to update panel visibility, dock pills and content.
           switchTab('home', true);
           syncAllViews();
+          syncSuperUltraPills(false);
           window.scrollTo(0, 0);
           showToast('Đã xóa toàn bộ dữ liệu');
         });
@@ -4186,7 +4262,7 @@ api.attach = root => {
         <div class="stack-xs"><span class="field-label" style="margin:0;">Giao diện</span><div class="row-wrap">${[['system','Theo thiết bị'],['light','Sáng'],['dark','Tối']].map(([v,l])=>`<button type="button" data-th="${v}" class="btn btn-sm ${s.theme===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
                  <div class="stack-xs"><span class="field-label" style="margin:0;">Bảng màu kính (15 palettes)</span><div id="palette-options" class="row-wrap">${[['sapphire','Sapphire'],['emerald','Emerald'],['rose-quartz','Rose Quartz'],['obsidian-gold','Obsidian Gold'],['amethyst','Amethyst'],['sunset','Sunset'],['crimson','Crimson'],['arctic','Arctic'],['mint-ice','Mint Ice'],['indigo-neon','Indigo Neon'],['coral-peach','Coral Peach'],['matcha-lime','Matcha Lime'],['plum-berry','Plum Berry'],['cobalt-steel','Cobalt Steel'],['solar-amber','Solar Amber'],['monochrome','Đen · Trắng']].map(([p,l])=>`<button type="button" data-pa="${p}" class="btn btn-sm ${s.palette===p?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
         <div class="glass-sub stack-xs" style="padding:14px;"><div class="between"><strong style="font-size:12.5px;">Độ trong kính (Live preview)</strong><span id="s-cl-v" class="badge b-accent tabular">${Math.round((s.glassClarity??0.32)*100)}%</span></div>${sliderMarkup('s-cl-sl',{min:0,max:1,step:0.02,value:s.glassClarity??0.32,label:'Độ trong kính'})}</div>
-                 <div class="stack-xs"><span class="field-label" style="margin:0;">Hiệu ứng nền &amp; giao diện</span><div class="row-wrap">${[['ultra-lite','Tối giản'],['off','Cân bằng'],['lite','Pro'],['full','Ultra']].map(([v,l])=>`<button type="button" data-fx="${v}" class="btn btn-sm ${(s.fxLevel||'off')===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
+                                   <div class="stack-xs"><span class="field-label" style="margin:0;">Hiệu ứng nền &amp; giao diện</span><div class="row-wrap">${[['ultra-lite','Tối giản'],['off','Cân bằng'],['lite','Pro'],['full','Ultra'],['super-ultra','Super Ultra']].map(([v,l])=>`<button type="button" data-fx="${v}" class="btn btn-sm ${(s.fxLevel||'off')===v?'btn-primary':'btn-glass'}">${l}</button>`).join('')}</div></div>
 
         <div class="stack-xs" style="font-size:13px;">
           <label class="between" style="cursor:pointer;"><span>Nhuộm nền theo bảng màu kính</span><input id="s-tint" type="checkbox" class="chk" ${s.fxTint?'checked':''}/></label>
@@ -4444,7 +4520,7 @@ api.attach = root => {
       window.addEventListener('scroll', () => document.getElementById('top-header').classList.toggle('is-scrolled', window.scrollY > 18), { passive: true });
       window.addEventListener('resize', () => {
         if (state.settings.fxLevel === 'ultra-lite') return;
-        requestAnimationFrame(() => moveDockPill(false));
+        requestAnimationFrame(() => { moveDockPill(false); syncSuperUltraPills(false); });
       });
     }
 
@@ -4453,8 +4529,9 @@ api.attach = root => {
       const choices = [
         ['ultra-lite', 'Tối giản', 'Nền phẳng mượt nhẹ, tiết kiệm pin'],
         ['off', 'Cân bằng', 'Gọn nhẹ, ít hiệu ứng, dễ nhìn'],
-        ['lite', 'Pro', 'Hiệu ứng kính dịu nhẹ, êm máy'],
-        ['full', 'Ultra', 'Đầy đủ hiệu ứng nền & kính'],
+                 ['lite', 'Pro', 'Hiệu ứng kính dịu nhẹ, êm máy'],
+         ['full', 'Ultra', 'Đầy đủ hiệu ứng nền & kính'],
+         ['super-ultra', 'Super Ultra', 'Kính lỏng khúc xạ SVG & thanh công cụ đàn hồi'],
       ];
              openModal(`<div class="glass-modal modal-body stack-md perf-config-modal perf-picker-modal" role="dialog" aria-modal="true" aria-labelledby="perf-config-title">
          <div class="stack-xs"><h2 id="perf-config-title" class="tight" style="font-size:22px;font-weight:800;">Vui lòng chọn cấu hình máy</h2>
