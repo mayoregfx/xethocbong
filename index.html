@@ -3973,7 +3973,11 @@ api.attach = root => {
     /* =====================================================================
        H. BUILD TAB 2 — CALCULATOR (ZERO RE-RENDER + FAST ENTRY)
     ===================================================================== */
-         function buildCalcView() {
+         let calcSelectedCourse = null;
+     let calcCatalogCourses = [];
+     let calcCatalogKey = '';
+     let openCalcCoursePicker = null;
+     function buildCalcView() {
 
       document.getElementById('view-calc').innerHTML = `
         <div class="stack-md">
@@ -4100,11 +4104,16 @@ api.attach = root => {
        const calcCredit = document.getElementById('c-credits');
        calcCredit.addEventListener('input', e => { e.stopPropagation(); const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n <= 15) { state.draft.credits = n; const c = getSem().courses.find(item => item.id === state.draft.editingId); if (c) { c.credits = n; updateHomeDynamic(); updateDrlDynamic(); updateGoalDynamic(); renderSemView(); } scheduleSave(); queueUpdate('calc'); } });
        calcCredit.addEventListener('click', e => e.stopPropagation());
-       const calcTcStep = (delta, reset = false) => {
-         const c = getSem().courses.find(item => item.id === state.draft.editingId); if (!c) return;
-         const value = reset ? clamp(Number(c.defaultTc) || 1, 1, 15) : clamp((Number(state.draft.credits) || 1) + delta, 1, 15);
-         state.draft.credits = c.credits = value; calcCredit.value = String(value); saveNow(); syncAllViews();
-       };
+               const calcTcStep = (delta, reset = false) => {
+          const c = getSem().courses.find(item => item.id === state.draft.editingId);
+          const defaultTc = c?.defaultTc ?? state.draft.defaultTc ?? 1;
+          const value = reset ? clamp(Number(defaultTc) || 1, 1, 15) : clamp((Number(state.draft.credits) || 1) + delta, 1, 15);
+          state.draft.credits = value;
+          if (c) { c.credits = value; saveNow(); }
+          calcCredit.value = String(value);
+          scheduleSave();
+          queueUpdate('calc');
+        };
        document.getElementById('c-tc-minus').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); calcTcStep(-1); });
        document.getElementById('c-tc-plus').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); calcTcStep(1); });
        document.getElementById('c-tc-reset').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); calcTcStep(0,true); });
@@ -4121,7 +4130,7 @@ api.attach = root => {
       });
       document.getElementById('c-wqt').addEventListener('input', e => { state.draft.wQt = clamp(+e.target.value || 40, 0, 100); scheduleSave(); queueUpdate('calc'); });
       document.getElementById('c-dkw').addEventListener('input', e => { state.draft.dkWeight = clamp(+e.target.value || 2, 1, 5); scheduleSave(); queueUpdate('calc'); });
-      document.getElementById('btn-calc-reset').addEventListener('click', () => { state.draft = defaultDraft(); saveNow(); syncCalcInputs(); updateCalcDynamic(); showToast('Đã đặt lại biểu mẫu.'); });
+                document.getElementById('btn-calc-reset').addEventListener('click', () => { state.draft = defaultDraft(); calcSelectedCourse = null; saveNow(); syncCalcInputs(); updateCalcDynamic(); showToast('Đã đặt lại biểu mẫu.'); });
       document.getElementById('btn-calc-save').addEventListener('click', saveDraftCourse);
 
       // Min-score click-to-jump slider
@@ -4195,7 +4204,7 @@ api.attach = root => {
        let pop = document.getElementById('major-course-popover');
        if (!pop) { pop = document.createElement('ul'); pop.id = 'major-course-popover'; pop.setAttribute('role','listbox'); document.body.appendChild(pop); }
                const error = document.getElementById('c-name-error');
-       let courses = [], matches = [], active = -1, loadingToken = 0;
+                let courses = [], matches = [], active = -1, loadingToken = 0;
        const close = () => { pop.classList.remove('is-open'); input.setAttribute('aria-expanded','false'); active = -1; };
        const position = () => {
          if (!pop.classList.contains('is-open') || !input.isConnected) return;
@@ -4216,21 +4225,29 @@ api.attach = root => {
           } else pop.innerHTML = matches.map((item,index) => `<li role="option" id="major-pop-option-${index}" aria-selected="${index===active?'true':'false'}"><button type="button" class="major-pop-row${index===active?' is-active':''}" data-pop-index="${index}"><span>${esc(item.course.name || '')}</span><small class="major-pop-meta">${esc(item.course.code || '')}${item.course.code && item.course.tc ? ' · ' : ''}${item.course.tc ? `${esc(item.course.tc)} TC` : ''}</small></button></li>`).join('');
           pop.classList.add('is-open'); input.setAttribute('aria-expanded','true'); position();
         };
-       const choose = course => {
-         const sem = getSem(), row = sem.courses.find(item => item.id === state.draft.editingId);
-         if (!row) { error.textContent = 'Chọn hoặc mở một môn trong Học kỳ trước khi sửa tên.'; close(); return; }
-         const duplicate = sem.courses.find(item => item.id !== row.id && ((course.code && String(item.code || '').trim().toLocaleLowerCase('vi') === String(course.code).trim().toLocaleLowerCase('vi')) || (!course.code && normKey(item.name) === normKey(course.name))));
-         if (duplicate) { error.textContent = `Mã môn đã có ở dòng “${duplicate.name}” trong học kỳ này.`; input.value = row.name; close(); return; }
-                    row.name = String(course.name || ''); row.code = String(course.code || ''); row.group = String(course.group || ''); row.nonGpa = !!course.nonGpa; row.defaultTc = clamp(Number(course.tc) || 1,1,15);
-
-         row.type = row.nonGpa ? 'pf' : (row.type === 'pf' ? 'lt' : row.type);
-         state.draft.name = row.name; state.draft.credits = row.credits;
-                   input.value = row.name; error.textContent = ''; close(); saveNow(); syncAllViews();
-
-       };
+               const choose = course => {
+          if (!courses.includes(course) || calcCatalogKey !== courseProfileKey(readStudentProfile())) return;
+          const sem = getSem(), row = sem.courses.find(item => item.id === state.draft.editingId);
+          const duplicate = sem.courses.find(item => item.id !== row?.id && (
+            (course.code && String(item.code || '').trim().toLocaleLowerCase('vi') === String(course.code).trim().toLocaleLowerCase('vi')) ||
+            (!course.code && normKey(item.name) === normKey(course.name))
+          ));
+          if (duplicate) { error.textContent = 'Môn này đã có trong học kỳ hiện tại.'; input.value = state.draft.name || row?.name || ''; close(); return; }
+          calcSelectedCourse = course;
+          const defaultTc = clamp(Number(course.tc) || 1, 1, 15);
+          Object.assign(state.draft, {
+            name: String(course.name || ''), code: String(course.code || ''), group: String(course.group || ''),
+            nonGpa: !!course.nonGpa, defaultTc, credits: defaultTc,
+            type: course.nonGpa ? 'pf' : (state.draft.type === 'pf' ? 'lt' : state.draft.type)
+          });
+          input.value = state.draft.name;
+          document.getElementById('c-credits').value = String(defaultTc);
+          error.textContent = '';
+          close(); scheduleSave(); updateCalcDynamic();
+        };
        const open = async () => {
-         const token = ++loadingToken, profile = readStudentProfile();
-         if (!profile?.cohort || !profile?.major) {
+                   const token = ++loadingToken, profile = readStudentProfile();
+          if (!profile?.cohort || !profile?.major) {
            courses = []; pop.innerHTML = `<li class="cng-major-empty">Cần chọn Khóa và Ngành để tải CTĐT.</li><li><button type="button" class="btn btn-glass btn-sm" data-pop-profile>Đổi Khóa &amp; Ngành</button></li>`;
            pop.classList.add('is-open'); input.setAttribute('aria-expanded','true'); position(); return;
          }
@@ -4240,9 +4257,17 @@ api.attach = root => {
          if (!loaded.ok) {
            pop.innerHTML = `<li class="cng-major-empty">${esc(loaded.error || 'Không tải được CTĐT.')}</li><li><button type="button" class="btn btn-soft btn-sm" data-pop-retry>Thử tải lại</button> <button type="button" class="btn btn-glass btn-sm" data-pop-profile>Đổi Khóa &amp; Ngành</button></li>`; position(); return;
          }
-         courses = loaded.courses; render();
-       };
-                       input.__calcPicker = { chooseIndex: index => { const item = matches[index]; if (item) choose(item.course); } };
+                                       courses = loaded.courses;
+           calcCatalogCourses = courses;
+           calcCatalogKey = courseProfileKey(profile);
+           render();
+        };
+        openCalcCoursePicker = open;
+                                                input.__calcPicker = {
+           chooseIndex: index => { const item = matches[index]; if (item) choose(item.course); },
+           open,
+           get courses() { return courses; }
+         };
          const delegatedInput = event => event.target === input;
         document.addEventListener('focusin', event => { if (delegatedInput(event)) open(); });
         document.addEventListener('click', event => {
@@ -4255,29 +4280,31 @@ api.attach = root => {
                  document.addEventListener('input', event => {
            if (!delegatedInput(event)) return;
            error.textContent = '';
+           if (!calcSelectedCourse || normKey(input.value) !== normKey(calcSelectedCourse.name)) calcSelectedCourse = null;
            active = -1;
            if (courses.length) render();
            else if (!pop.classList.contains('is-open')) open();
          });
-        document.addEventListener('keydown', event => {
-          if (!delegatedInput(event) || !pop.classList.contains('is-open')) return;
-          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); active = matches.length ? (active + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length : -1; render(); pop.querySelector(`#major-pop-option-${active}`)?.scrollIntoView({block:'nearest'}); }
-          else if (event.key === 'Enter' && active >= 0 && matches[active]) { event.preventDefault(); choose(matches[active].course); }
-          else if (event.key === 'Escape') { event.preventDefault(); input.value = getSem().courses.find(item => item.id === state.draft.editingId)?.name || state.draft.name || ''; error.textContent = 'Chỉ chọn đúng môn trong CTĐT — xóa hết để xem tất cả môn.'; close(); }
-        });
-        document.addEventListener('focusout', event => {
-          if (!delegatedInput(event)) return;
-          setTimeout(() => {
-            if (pop.contains(document.activeElement)) return;
-            const row = getSem().courses.find(item => item.id === state.draft.editingId);
-            if (row && input.value !== row.name) { input.value = row.name; error.textContent = 'Hãy chọn môn hợp lệ trong danh sách CTĐT.'; }
-            close();
-          }, 0);
-        });
+                 document.addEventListener('keydown', event => {
+           if (!delegatedInput(event)) return;
+           if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && pop.classList.contains('is-open')) { event.preventDefault(); active = matches.length ? (active + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length : -1; render(); pop.querySelector(`#major-pop-option-${active}`)?.scrollIntoView({block:'nearest'}); }
+           else if (event.key === 'Enter' && pop.classList.contains('is-open') && active >= 0 && matches[active]) { event.preventDefault(); choose(matches[active].course); }
+           else if (event.key === 'Escape') { event.preventDefault(); input.value = calcSelectedCourse?.name || state.draft.name || ''; error.textContent = ''; close(); }
+         });
+                 document.addEventListener('focusout', event => {
+           if (!delegatedInput(event)) return;
+           setTimeout(() => {
+             if (pop.contains(document.activeElement)) return;
+             const validText = calcSelectedCourse && courses.includes(calcSelectedCourse) && calcCatalogKey === courseProfileKey(readStudentProfile()) && normKey(input.value) === normKey(calcSelectedCourse.name);
+             if (!validText) input.value = calcSelectedCourse?.name || state.draft.name || '';
+             error.textContent = '';
+             close();
+           }, 0);
+         });
 
         pop.addEventListener('mousedown', event => { if (event.target.closest('[data-pop-index],[data-pop-clear],[data-pop-retry],[data-pop-profile]')) event.preventDefault(); });
         pop.addEventListener('click', event => {
-          if (event.target.closest('[data-pop-clear]')) { input.value = ''; active = -1; render(); input.focus({preventScroll:true}); return; }
+          if (event.target.closest('[data-pop-clear]')) { input.value = ''; calcSelectedCourse = null; state.draft.name = ''; active = -1; render(); input.focus({preventScroll:true}); return; }
           if (event.target.closest('[data-pop-retry]')) { courses = []; ensureMajorCoursesLoaded(readStudentProfile()?.cohort, readStudentProfile()?.major, true).then(result => { if (result.ok) { courses = result.courses; render(); } else open(); }); return; }
           if (event.target.closest('[data-pop-profile]')) { close(); window.dispatchEvent(new CustomEvent('cng:edit-student-profile')); }
         });
@@ -4289,7 +4316,7 @@ api.attach = root => {
 
       const d = state.draft;
              document.getElementById('c-name').value = d.name || '';
-       document.getElementById('c-name').title = 'Chỉ có thể chọn môn hợp lệ từ CTĐT của Khóa và Ngành đã lưu.';
+       document.getElementById('c-name').title = 'Chọn môn hợp lệ từ CTĐT của Khóa và Ngành đã lưu.';
        document.getElementById('c-credits').value = d.credits;
        const tcStep = document.getElementById('c-tc-stepper');
        const activeCourse = getSem().courses.find(item => item.id === d.editingId);
@@ -4325,10 +4352,10 @@ api.attach = root => {
       const sem = getSem(), st = computeSemStats(sem), cr = Number(d.credits) || 0;
       document.getElementById('calc-delta').textContent = !r.isPF && cr > 0 ? `${fmt(st.gpa4, 2)} → ${fmt((st.gpa4*st.gpaCr + r.g4*cr)/(st.gpaCr+cr), 2)}` : 'Không tính';
       const saveBtn = document.getElementById('btn-calc-save');
-      saveBtn.querySelector('.lbl').textContent = d.editingId ? 'Lưu điểm' : 'Chọn môn trong CTĐT';
-      saveBtn.disabled = !d.editingId;
-      saveBtn.setAttribute('aria-disabled', d.editingId ? 'false' : 'true');
-      saveBtn.querySelector('.ico').style.display = d.editingId ? 'none' : '';
+             saveBtn.querySelector('.lbl').textContent = d.editingId ? 'Lưu điểm' : (calcSelectedCourse ? 'Thêm vào học kỳ' : 'Chọn môn trong CTĐT');
+       saveBtn.disabled = false;
+       saveBtn.setAttribute('aria-disabled', 'false');
+       saveBtn.querySelector('.ico').style.display = d.editingId ? 'none' : '';
 
       if (d.type === 'lt') {
         const wQt = clamp(Number(d.wQt ?? 40), 0, 100), wCk = 100 - wQt, qt = r.qt || 0, cur = d.banned ? 0 : +d.simCk;
@@ -4349,16 +4376,50 @@ api.attach = root => {
       }
       updateHeroNeed();
     }
-    function saveDraftCourse() {
-      const d = state.draft, r = computeDraft(d), sem = getSem();
-      if (!d.editingId) { showToast('Không thể thêm môn bằng tên tự do. Hãy chọn môn trong CTĐT bằng “Thêm môn thủ công” hoặc “Chọn môn theo ngành”.'); return; }
-      const i = sem.courses.findIndex(c => c.id === d.editingId), previous = sem.courses[i];
-      if (!previous) { showToast('Không tìm thấy môn cần cập nhật.'); return; }
-      const obj = { ...previous, type:d.type, wQt:d.wQt, dkWeight:d.dkWeight, cc:d.cc, tx:[...d.tx], dk:[...d.dk], qt:r.qt, ck:r.ck, final10:r.final10, letter:r.letter, g4:r.g4, isRetake:!!d.isRetake, banned:!!d.banned, passCond:!!d.passCond };
-      sem.courses[i] = obj;
-      state.draft = defaultDraft(); saveNow(); syncCalcInputs(); updateCalcDynamic(); renderSemView();
-      showToast(`Đã lưu điểm "${obj.name}" vào ${sem.name}!`); switchTab('sem');
-    }
+         async function saveDraftCourse() {
+       const d = state.draft, r = computeDraft(d), sem = getSem();
+       const profile = readStudentProfile();
+       const selectedIsValid = !!calcSelectedCourse && calcCatalogCourses.includes(calcSelectedCourse) &&
+         calcCatalogKey === courseProfileKey(profile) && normKey(d.name) === normKey(calcSelectedCourse.name) &&
+         normKey(document.getElementById('c-name')?.value) === normKey(calcSelectedCourse.name);
+       if (!selectedIsValid) {
+         const error = document.getElementById('c-name-error');
+         if (error) error.textContent = 'Vui lòng bấm chọn đúng môn trong danh sách CTĐT trước khi lưu.';
+         const input = document.getElementById('c-name');
+         input?.focus({ preventScroll:true });
+         if (openCalcCoursePicker) await openCalcCoursePicker();
+         return;
+       }
+       const course = calcSelectedCourse;
+       const editingIndex = d.editingId ? sem.courses.findIndex(c => c.id === d.editingId) : -1;
+       const previous = editingIndex >= 0 ? sem.courses[editingIndex] : null;
+       const duplicate = sem.courses.find(c => c.id !== previous?.id && (
+         (course.code && String(c.code || '').trim().toLocaleLowerCase('vi') === String(course.code).trim().toLocaleLowerCase('vi')) ||
+         (!course.code && normKey(c.name) === normKey(course.name))
+       ));
+       if (duplicate) {
+         const error = document.getElementById('c-name-error');
+         if (error) error.textContent = 'Môn này đã có trong học kỳ hiện tại.';
+         return;
+       }
+       const metadata = {
+         name:String(course.name || ''), code:String(course.code || ''), group:String(course.group || ''),
+         nonGpa:!!course.nonGpa, defaultTc:clamp(Number(course.tc) || 1, 1, 15)
+       };
+       const obj = {
+         ...(previous || { id:uid(), credits:clamp(Number(d.credits) || metadata.defaultTc, 1, 15), ...metadata }),
+         ...metadata, type:d.type, wQt:d.wQt, dkWeight:d.dkWeight, cc:d.cc,
+         tx:[...d.tx], dk:[...d.dk], qt:r.qt, ck:r.ck, final10:r.final10,
+         letter:r.letter, g4:r.g4, isRetake:!!d.isRetake, banned:!!d.banned, passCond:!!d.passCond
+       };
+       if (obj.nonGpa) obj.type = 'pf';
+       if (previous) sem.courses[editingIndex] = obj;
+       else sem.courses.push(obj);
+       state.draft = defaultDraft(); calcSelectedCourse = null;
+       saveNow(); syncAllViews();
+       showToast(`Đã lưu điểm "${obj.name}" vào ${displaySemesterName(sem)}!`);
+       switchTab('sem');
+     }
 
     /* =====================================================================
        I. BUILD TAB 3 — SEMESTER MANAGER
@@ -4521,8 +4582,9 @@ api.attach = root => {
             saveNow(); syncAllViews();
           }, state.settings.reduceMotion ? 0 : 210);
         } else if (b.dataset.act === 'edit') {
-          state.draft = normalizeScoreRecord({ ...defaultDraft(), editingId: c.id, name: c.name, credits: c.credits, type: c.type || 'lt', wQt: c.wQt ?? 40, dkWeight: c.dkWeight ?? 2, cc: c.cc || '10', tx: c.tx || ['8,5',''], dk: c.dk || ['8,0','8,5'], simCk: c.ck ?? 8.0, isRetake: !!c.isRetake, banned: !!c.banned, passCond: c.passCond !== false });
-          syncCalcInputs(); switchTab('calc');
+                     state.draft = normalizeScoreRecord({ ...defaultDraft(), editingId: c.id, name: c.name, code:c.code || '', group:c.group || '', nonGpa:!!c.nonGpa, defaultTc:c.defaultTc || c.credits, credits: c.credits, type: c.type || 'lt', wQt: c.wQt ?? 40, dkWeight: c.dkWeight ?? 2, cc: c.cc || '10', tx: c.tx || ['8,5',''], dk: c.dk || ['8,0','8,5'], simCk: c.ck ?? 8.0, isRetake: !!c.isRetake, banned: !!c.banned, passCond: c.passCond !== false });
+           calcSelectedCourse = null;
+           syncCalcInputs(); switchTab('calc');
         }
       });
     }
@@ -5774,12 +5836,12 @@ api.attach = root => {
           input?.__manualPicker?.chooseIndex(Number(manualOption.dataset.courseIndex));
           return;
         }
-        const calcOption = event.target.closest('#major-course-popover [data-pop-index]');
-        if (calcOption) {
-          event.preventDefault();
-          document.getElementById('c-name')?.__calcPicker?.chooseIndex(Number(calcOption.dataset.popIndex));
-          return;
-        }
+                 const calcOption = event.target.closest('#major-course-popover [data-pop-index]');
+         if (calcOption) {
+           event.preventDefault();
+           document.getElementById('c-name')?.__calcPicker?.chooseIndex(Number(calcOption.dataset.popIndex));
+           return;
+         }
         const semesterOption = event.target.closest('#semester-course-popover [data-sem-course-option]');
         if (semesterOption && semesterCoursePicker.input) {
           event.preventDefault();
