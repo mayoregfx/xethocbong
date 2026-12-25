@@ -1736,7 +1736,14 @@ api.attach = root => {
       state.semesters.forEach(sem => (sem.courses || []).forEach(course => { course.code = formatCourseCode(course.code); course.nameLocked = course.nameLocked === true; }));
       state.draft = normalizeScoreRecord(state.draft);
       if (!state.semesters.some(sem => sem.id === state.activeSemId)) state.activeSemId = state.semesters[0]?.id || null;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (error) {
+        console.error('CUNOGPA: Không lưu được dữ liệu cục bộ:', error);
+        showToast('Không thể lưu vào bộ nhớ trình duyệt. Hãy kiểm tra dung lượng hoặc quyền lưu trữ; dữ liệu đang nhập chưa được xác nhận đã lưu.');
+        return false;
+      }
     }
     function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
     function queueUpdate(task) {
@@ -2638,17 +2645,29 @@ api.attach = root => {
          };
          const delegatedInput = event => event.target === input;
         document.addEventListener('focusin', event => { if (delegatedInput(event)) open(); });
-        document.addEventListener('click', event => {
-          if (delegatedInput(event)) { if (!pop.classList.contains('is-open')) open(); return; }
-          if (event.target.closest('#c-name-clear, #c-name-toggle')) {
-            event.preventDefault(); event.stopPropagation(); input.value = ''; error.textContent = '';
-            if (courses.length) render(); else open(); input.focus({preventScroll:true});
-          }
-        });
+                 document.addEventListener('click', event => {
+           if (delegatedInput(event)) { if (!pop.classList.contains('is-open')) open(); return; }
+           if (event.target.closest('#c-name-clear, #c-name-toggle')) {
+             event.preventDefault(); event.stopPropagation(); input.value = ''; error.textContent = '';
+             state.draft.name = ''; state.draft.code = ''; state.draft.group = '';
+             state.draft.nonGpa = false; delete state.draft.defaultTc; calcSelectedCourse = null;
+             scheduleSave();
+             if (courses.length) render(); else open(); input.focus({preventScroll:true});
+           }
+         });
                  document.addEventListener('input', event => {
            if (!delegatedInput(event)) return;
            error.textContent = '';
-           if (!calcSelectedCourse || normKey(input.value) !== normKey(calcSelectedCourse.name)) calcSelectedCourse = null;
+           const typedName = input.value;
+           if (normKey(typedName) !== normKey(state.draft.name)) {
+             state.draft.code = '';
+             state.draft.group = '';
+             state.draft.nonGpa = false;
+             delete state.draft.defaultTc;
+           }
+           state.draft.name = typedName;
+           if (!calcSelectedCourse || normKey(typedName) !== normKey(calcSelectedCourse.name)) calcSelectedCourse = null;
+           scheduleSave();
            active = -1;
            if (courses.length) render();
            else if (!pop.classList.contains('is-open')) open();
@@ -2746,45 +2765,69 @@ api.attach = root => {
     }
          async function saveDraftCourse() {
        const d = state.draft, r = computeDraft(d), sem = getSem();
-       const profile = readStudentProfile();
-       const selectedIsValid = !!calcSelectedCourse && calcCatalogCourses.includes(calcSelectedCourse) &&
-         calcCatalogKey === courseProfileKey(profile) && normKey(d.name) === normKey(calcSelectedCourse.name) &&
-         normKey(document.getElementById('c-name')?.value) === normKey(calcSelectedCourse.name);
-       if (!selectedIsValid) {
-         const error = document.getElementById('c-name-error');
-         if (error) error.textContent = 'Vui lòng bấm chọn đúng môn trong danh sách CTĐT trước khi lưu.';
-         const input = document.getElementById('c-name');
-         input?.focus({ preventScroll:true });
-         if (openCalcCoursePicker) await openCalcCoursePicker();
+       const nameInput = document.getElementById('c-name');
+       const error = document.getElementById('c-name-error');
+       const name = String(nameInput?.value ?? d.name ?? '').trim();
+       const credits = Number(d.credits);
+       if (!name) {
+         if (error) error.textContent = 'Hãy nhập tên môn học trước khi lưu.';
+         showToast('Chưa lưu được: hãy nhập tên môn học.');
+         nameInput?.focus({ preventScroll:true });
          return;
        }
-       const course = calcSelectedCourse;
+       if (!Number.isInteger(credits) || credits < 1 || credits > 15) {
+         showToast('Chưa lưu được: số tín chỉ phải là số nguyên từ 1 đến 15.');
+         document.getElementById('c-credits')?.focus({ preventScroll:true });
+         return;
+       }
+
        const editingIndex = d.editingId ? sem.courses.findIndex(c => c.id === d.editingId) : -1;
+       if (d.editingId && editingIndex < 0) {
+         showToast('Không tìm thấy môn đang sửa trong học kỳ. Hãy mở lại môn từ danh sách rồi thử lại.');
+         return;
+       }
        const previous = editingIndex >= 0 ? sem.courses[editingIndex] : null;
+       const pickedCourseIsValid = !!calcSelectedCourse && calcCatalogCourses.includes(calcSelectedCourse) &&
+         calcCatalogKey === courseProfileKey(readStudentProfile()) && normKey(name) === normKey(calcSelectedCourse.name);
+       const samePreviousName = !!previous && normKey(name) === normKey(previous.name);
+       const catalogCourse = pickedCourseIsValid ? calcSelectedCourse : null;
+       const metadata = catalogCourse ? {
+         name, code:formatCourseCode(catalogCourse.code), group:String(catalogCourse.group || ''),
+         nonGpa:!!catalogCourse.nonGpa, defaultTc:clamp(Number(catalogCourse.tc) || 1, 1, 15)
+       } : samePreviousName ? {
+         name, code:formatCourseCode(previous.code), group:String(previous.group || ''),
+         nonGpa:!!previous.nonGpa, defaultTc:previous.defaultTc
+       } : { name, code:'', group:'', nonGpa:false, defaultTc:undefined };
+
        const duplicate = sem.courses.find(c => c.id !== previous?.id && (
-         (formatCourseCode(course.code) && formatCourseCode(c.code).toLocaleLowerCase('vi') === formatCourseCode(course.code).toLocaleLowerCase('vi')) ||
-         (!formatCourseCode(course.code) && normKey(c.name) === normKey(course.name))
+         (metadata.code && formatCourseCode(c.code).toLocaleLowerCase('vi') === metadata.code.toLocaleLowerCase('vi')) ||
+         (!metadata.code && normKey(c.name) === normKey(name))
        ));
        if (duplicate) {
-         const error = document.getElementById('c-name-error');
          if (error) error.textContent = 'Môn này đã có trong học kỳ hiện tại.';
+         showToast('Chưa lưu được: môn này đã có trong học kỳ hiện tại.');
          return;
        }
-       const metadata = {
-         name:String(course.name || ''), code:formatCourseCode(course.code), group:String(course.group || ''),
-         nonGpa:!!course.nonGpa, defaultTc:clamp(Number(course.tc) || 1, 1, 15)
-       };
+
        const obj = {
-         ...(previous || { id:uid(), credits:clamp(Number(d.credits) || metadata.defaultTc, 1, 15), ...metadata }),
-         ...metadata, type:d.type, wQt:d.wQt, dkWeight:d.dkWeight, cc:d.cc,
+         ...(previous || { id:uid() }), ...metadata,
+         credits, nameLocked: samePreviousName && previous?.nameLocked === true ? true : false,
+         type:metadata.nonGpa ? 'pf' : d.type, wQt:d.wQt, dkWeight:d.dkWeight, cc:d.cc,
          tx:[...d.tx], dk:[...d.dk], qt:r.qt, ck:r.ck, final10:r.final10,
          letter:r.letter, g4:r.g4, isRetake:!!d.isRetake, banned:!!d.banned, passCond:!!d.passCond
        };
-       if (obj.nonGpa) obj.type = 'pf';
        if (previous) sem.courses[editingIndex] = obj;
        else sem.courses.push(obj);
-       state.draft = defaultDraft(); calcSelectedCourse = null;
-       saveNow(); syncAllViews();
+       const previousDraft = state.draft;
+       state.draft = defaultDraft();
+       calcSelectedCourse = null;
+       if (!saveNow()) {
+         if (previous) sem.courses[editingIndex] = previous;
+         else sem.courses = sem.courses.filter(c => c.id !== obj.id);
+         state.draft = previousDraft;
+         return;
+       }
+       syncAllViews();
        showToast(`Đã lưu điểm "${obj.name}" vào ${displaySemesterName(sem)}!`);
        switchTab('sem');
      }
@@ -3033,7 +3076,7 @@ api.attach = root => {
             <div class="row" style="gap:6px;flex-wrap:wrap;">
               <div class="course-credit-stepper"><button type="button" data-credit-step="-1" data-cid="${c.id}" aria-label="Giảm tín chỉ">−</button><input type="number" min="1" max="15" step="1" value="${clamp(Number(c.credits)||1,1,15)}" data-course-credit="${c.id}" aria-label="Số tín chỉ"/><button type="button" data-credit-step="1" data-cid="${c.id}" aria-label="Tăng tín chỉ">+</button><span class="soft" style="font-size:11px;">TC</span></div>
               ${isPF?`<span class="badge ${c.passCond?'b-ok':'b-bad'}">${c.passCond?'Đạt':'K.Đạt'}</span>`:`<span class="badge" style="color:${g.color};background:${g.color}18;">${g.letter} · ${fmt(g.g4,1)}</span>`}
-              <button type="button" data-act="${c.nameLocked === true ? 'unlock-name' : 'confirm-name'}" data-cid="${esc(c.id)}" class="btn btn-sm course-name-confirm${c.nameLocked === true ? ' is-locked' : ' btn-soft'}">${c.nameLocked === true ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Đã xác nhận' : 'Xác nhận'}</button>
+                             <button type="button" data-act="${c.nameLocked === true ? 'unlock-name' : 'confirm-name'}" data-cid="${esc(c.id)}" class="btn btn-sm course-name-confirm${c.nameLocked === true ? ' is-locked' : ' btn-soft'}">${c.nameLocked === true ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Mở khóa' : 'Xác nhận'}</button>
               <button type="button" data-act="edit" data-cid="${c.id}" class="btn btn-glass btn-sm">Sửa</button>
               <button type="button" data-act="del" data-cid="${c.id}" class="btn btn-danger btn-sm">Xóa</button></div>
           </div>`;
