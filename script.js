@@ -2168,57 +2168,57 @@ api.attach = root => {
        if (activeFxViewTransition?.skipTransition) activeFxViewTransition.skipTransition();
        activeFxViewTransition = null;
      }
-     function transitionToFxLevel(nextLevel, originElOrEvent) {
-       const level = VALID_FX_LEVELS.includes(nextLevel) ? nextLevel : 'full';
-       const version = ++fxTransitionVersion;
-       clearFxTransition();
-       const layer = document.getElementById('ripple-layer');
-       const event = originElOrEvent instanceof Event ? originElOrEvent : null;
-       const origin = event?.currentTarget || originElOrEvent;
-       let x = window.innerWidth / 2, y = window.innerHeight / 2;
-       if (event && Number.isFinite(event.clientX) && event.clientX !== 0) { x = event.clientX; y = event.clientY; }
-       else if (origin?.getBoundingClientRect) { const rect = origin.getBoundingClientRect(); x = rect.left + rect.width / 2; y = rect.top + rect.height / 2; }
-       document.documentElement.style.setProperty('--fx-x', `${x}px`);
-       document.documentElement.style.setProperty('--fx-y', `${y}px`);
-       const reduced = !!state.settings.reduceMotion || UFX.calm();
-       const wasInitialChoice = initialPerfChoicePending;
-       const applyLevel = () => {
-         if (version !== fxTransitionVersion) return;
-         state.settings.fxLevel = level;
-         initialPerfChoicePending = false;
-         try { localStorage.setItem(PERF_CONFIGURED_KEY, '1'); }
-         catch (error) { console.error('CUNOGPA: Không lưu được cờ cấu hình hiệu ứng:', error); showToast('Không lưu được lựa chọn cấu hình máy vào bộ nhớ trình duyệt.'); }
-         try { saveNow(); }
-         catch (error) { console.error('CUNOGPA: Không lưu được cấu hình hiệu ứng:', error); showToast('Không lưu được cấu hình máy. Hãy kiểm tra bộ nhớ trình duyệt.'); }
-                   if (wasInitialChoice) closeModal();
-          else applyAppearance();
-          enhanceSuperUltraSliders();
-          syncUltraGlassVars(); initLiquidGlassMap(); syncLiquidGlassPills(false);
-       };
-                       if (!reduced && level === 'full' && typeof document.startViewTransition === 'function') {
-         try {
-           activeFxViewTransition = document.startViewTransition(applyLevel);
-           activeFxViewTransition.finished.finally(() => {
-             if (version === fxTransitionVersion) { activeFxViewTransition = null; document.documentElement.style.removeProperty('--fx-x'); document.documentElement.style.removeProperty('--fx-y'); }
-           }).catch(() => {});
-           return;
-         } catch (error) { activeFxViewTransition = null; }
-       }
-       if (layer) {
-         const wave = document.createElement('span');
-         wave.className = `fx-level-transition fx-level-transition--${level}`;
-         if (reduced) wave.classList.add('fx-level-transition--ultra-lite');
-         layer.appendChild(wave);
-         requestAnimationFrame(() => { if (wave.isConnected) wave.classList.add('is-running'); });
-                   const duration = reduced ? 130 : level === 'ultra-lite' ? 210 : level === 'off' ? 310 : level === 'lite' ? 500 : 650;
-         fxTransitionTimer = setTimeout(() => {
-           if (version !== fxTransitionVersion) return;
-           wave.remove(); fxTransitionTimer = null;
-           document.documentElement.style.removeProperty('--fx-x'); document.documentElement.style.removeProperty('--fx-y');
-         }, duration);
-       }
-       applyLevel();
-     }
+           function syncFxModeButtons(root = document) {
+        root.querySelectorAll('[data-fx]').forEach(button => {
+          const active = button.dataset.fx === state.settings.fxLevel;
+          button.classList.toggle('btn-primary', active);
+          button.classList.toggle('btn-glass', !active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+      }
+      function transitionToFxLevel(nextLevel, originElOrEvent) {
+        const level = VALID_FX_LEVELS.includes(nextLevel) ? nextLevel : 'full';
+        const version = ++fxTransitionVersion;
+        clearFxTransition();
+        const layer = document.getElementById('ripple-layer');
+        const event = originElOrEvent instanceof Event ? originElOrEvent : null;
+        const origin = event?.currentTarget || originElOrEvent;
+        let x = window.innerWidth / 2, y = window.innerHeight / 2;
+        if (event && Number.isFinite(event.clientX) && event.clientX !== 0) { x = event.clientX; y = event.clientY; }
+        else if (origin?.getBoundingClientRect) { const rect = origin.getBoundingClientRect(); x = rect.left + rect.width / 2; y = rect.top + rect.height / 2; }
+        document.documentElement.style.setProperty('--fx-x', `${x}px`);
+        document.documentElement.style.setProperty('--fx-y', `${y}px`);
+        const reduced = !!state.settings.reduceMotion || UFX.calm();
+        const wasInitialChoice = initialPerfChoicePending;
+
+        // Commit the selected mode before rendering so controls and persistence never lag a frame.
+        state.settings.fxLevel = level;
+        initialPerfChoicePending = false;
+        try { localStorage.setItem(PERF_CONFIGURED_KEY, '1'); }
+        catch (error) { console.error('CUNOGPA: Không lưu được cờ cấu hình hiệu ứng:', error); showToast('Không lưu được lựa chọn cấu hình máy vào bộ nhớ trình duyệt.'); }
+        try { saveNow(); }
+        catch (error) { console.error('CUNOGPA: Không lưu được cấu hình hiệu ứng:', error); showToast('Không lưu được cấu hình máy. Hãy kiểm tra bộ nhớ trình duyệt.'); }
+        syncFxModeButtons(document.getElementById('overlay-root'));
+
+        if (layer) {
+          const wave = document.createElement('span');
+          wave.className = `fx-level-transition fx-level-transition--${level}`;
+          if (reduced) wave.classList.add('fx-level-transition--ultra-lite');
+          layer.appendChild(wave);
+          requestAnimationFrame(() => { if (wave.isConnected) wave.classList.add('is-running'); });
+          const duration = reduced ? 130 : level === 'ultra-lite' ? 210 : level === 'off' ? 310 : level === 'lite' ? 500 : 650;
+          fxTransitionTimer = setTimeout(() => {
+            if (version !== fxTransitionVersion) return;
+            wave.remove(); fxTransitionTimer = null;
+            document.documentElement.style.removeProperty('--fx-x'); document.documentElement.style.removeProperty('--fx-y');
+          }, duration);
+        }
+
+        if (wasInitialChoice) closeModal();
+        else applyAppearance();
+        enhanceSuperUltraSliders();
+        syncUltraGlassVars(); initLiquidGlassMap(); syncLiquidGlassPills(false);
+      }
      function moveDockPill(animateStretch = false) {
       const tab = state.activeTab || 'home';
       const upd = (dockId, pillId, attr) => {
@@ -2512,7 +2512,7 @@ api.attach = root => {
             </div>
           </div>
         </div>`;
-      document.getElementById('btn-home-sample').addEventListener('click', loadSampleData);
+      document.getElementById('btn-home-sample').addEventListener('click', () => requestSampleDataLoad(false));
       // Bind editable target controls inside Hero 3D card (stopPropagation prevents jitter/tilt)
       const hIn = document.getElementById('h-target-input');
       const stop = e => e.stopPropagation();
@@ -3375,11 +3375,33 @@ api.attach = root => {
           </div>`;
         }).join('');
     }
-    function loadSampleData() {
+    function loadSampleData(showNotice = true) {
       const sem = getSem();
       sem.courses = createSampleCourses();
       sem.drl.directScore = 84; sem.drl.mode = 'slider';
-      saveNow(); syncAllViews(); showToast('Đã tải lại 6 môn mẫu (15 TC GPA + 1 TC GDTC) & ĐRL 84đ!');
+      saveNow(); syncAllViews();
+      if (showNotice) showToast('Đã tải lại 6 môn mẫu (15 TC GPA + 1 TC GDTC) & ĐRL 84đ!');
+    }
+    function requestSampleDataLoad(fromSettings = false) {
+      const sem = getSem();
+      if (!(sem.courses || []).length) {
+        loadSampleData(false);
+        if (fromSettings) closeModal();
+        return;
+      }
+      openModal(`<div class="glass-modal modal-body stack-md" role="alertdialog" aria-modal="true" aria-labelledby="sample-data-confirm-title" style="max-width:480px;">
+        <div class="between"><h2 id="sample-data-confirm-title" class="tight" style="font-size:21px;font-weight:800;">Tải lại 6 môn mẫu?</h2><button type="button" class="btn btn-glass btn-sm" data-sample-cancel aria-label="Đóng">✕</button></div>
+        <p class="muted" style="font-size:13.5px;line-height:1.55;">Thao tác này sẽ thay thế toàn bộ môn học đã thêm trong ${esc(displaySemesterName(sem))} bằng 6 môn mẫu. Dữ liệu môn hiện tại của học kỳ này sẽ bị mất.</p>
+        <div class="row-wrap" style="justify-content:flex-end;"><button type="button" class="btn btn-glass" data-sample-cancel>Hủy</button><button type="button" class="btn btn-primary" data-sample-confirm>Xác nhận</button></div>
+      </div>`, root => {
+        root.querySelectorAll('[data-sample-cancel]').forEach(button => button.addEventListener('click', () => {
+          if (fromSettings) openSettingsModal(); else closeModal();
+        }));
+        root.querySelector('[data-sample-confirm]').addEventListener('click', () => {
+          loadSampleData(true);
+          closeModal();
+        });
+      });
     }
 
     let semesterCoursePicker = { input:null, courses:[], matches:[], active:-1, token:0, profileKey:'' };
@@ -4474,10 +4496,25 @@ api.attach = root => {
           document.getElementById('overlay-root').classList.remove('palette-preview');
           scheduleSave(); applyAppearance(); openSettingsModal();
         }));
-                 r.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', event => {
-           transitionToFxLevel(b.dataset.fx, event);
-           r.querySelectorAll('[data-fx]').forEach(option => option.className = `btn btn-sm ${option.dataset.fx === state.settings.fxLevel ? 'btn-primary' : 'btn-glass'}`);
-         }));
+        r.querySelectorAll('[data-fx]').forEach(button => button.addEventListener('click', event => {
+          const nextLevel = VALID_FX_LEVELS.includes(button.dataset.fx) ? button.dataset.fx : 'full';
+          if (nextLevel === state.settings.fxLevel) return;
+          if (nextLevel === 'super-ultra') {
+            openModal(`<div class="glass-modal modal-body stack-md" role="alertdialog" aria-modal="true" aria-labelledby="super-ultra-warning-title" style="max-width:500px;">
+              <div class="between"><h2 id="super-ultra-warning-title" class="tight" style="font-size:21px;font-weight:800;">Xác nhận Super Ultra</h2><button type="button" class="btn btn-glass btn-sm" data-super-cancel aria-label="Đóng">✕</button></div>
+              <p class="muted" style="font-size:13.5px;line-height:1.55;">Chế độ này có thể khiến máy nóng, giật lag và hao pin, đặc biệt trên thiết bị cấu hình thấp. Nếu ưu tiên độ mượt và tiết kiệm pin, bạn nên dùng <strong>Pro</strong> hoặc <strong>Cân bằng</strong>.</p>
+              <div class="row-wrap" style="justify-content:flex-end;"><button type="button" class="btn btn-glass" data-super-cancel>Hủy</button><button type="button" class="btn btn-primary" data-super-confirm>Xác nhận</button></div>
+            </div>`, warningRoot => {
+              warningRoot.querySelectorAll('[data-super-cancel]').forEach(cancel => cancel.addEventListener('click', openSettingsModal));
+              warningRoot.querySelector('[data-super-confirm]').addEventListener('click', confirmEvent => {
+                transitionToFxLevel('super-ultra', confirmEvent);
+                openSettingsModal();
+              });
+            });
+            return;
+          }
+          transitionToFxLevel(nextLevel, event);
+        }));
 
         r.querySelector('#s-tint').addEventListener('change', e => { state.settings.fxTint = e.target.checked; scheduleSave(); applyAppearance(); });
         r.querySelectorAll('[data-pa]').forEach(button => button.addEventListener('click', event => pulseSuperUltraColor(event)));
@@ -4500,7 +4537,7 @@ api.attach = root => {
          }));
          bindSlider('s-cl-sl', { formatVal: v => `${Math.round(v*100)}%`, onInput: v => { state.settings.glassClarity = v; syncClarityVar(v); r.querySelector('#s-cl-v').textContent = `${Math.round(v*100)}%`; scheduleSave(); } });
          enhanceSuperUltraSliders(r);
-        r.querySelector('#s-samp').addEventListener('click', () => { loadSampleData(); closeModal(); });
+                 r.querySelector('#s-samp').addEventListener('click', () => requestSampleDataLoad(true));
                  r.querySelector('#s-exp').addEventListener('click', downloadBackup);
          r.querySelector('#s-imp').addEventListener('change', ev => {
            const f = ev.target.files[0]; if (!f) return; const fr = new FileReader();
