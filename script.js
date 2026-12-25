@@ -4150,6 +4150,7 @@ api.attach = root => {
           clearTimeout(saveTimer);
           clearTimeout(undoTimer);
           clearTimeout(exitTimer);
+          exitTimer = null;
           undoSnap = null;
 
           const oldSettings = state.settings || {};
@@ -4167,7 +4168,11 @@ api.attach = root => {
           saveNow();
           removeEscHandler();
           closeModal();
+          // Reset state sets activeTab to home before switching, so force the
+          // standard tab flow to update panel visibility, dock pills and content.
+          switchTab('home', true);
           syncAllViews();
+          window.scrollTo(0, 0);
           showToast('Đã xóa toàn bộ dữ liệu');
         });
       });
