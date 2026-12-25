@@ -2351,6 +2351,7 @@ api.attach = root => {
             <div>
               <h1 class="tight" style="font-size:30px;font-weight:800;">Tính điểm học phần</h1>
               <p class="muted" style="font-size:13.5px;">Nhập nhanh: gõ <strong>89</strong> → tự đổi <strong>8,9</strong> &amp; nhảy ô tiếp theo.</p>
+              <button type="button" id="btn-open-guide-mobile" class="calc-mobile-guide btn btn-soft btn-sm">Cách tính</button>
             </div>
             <div class="glass-nav row" style="padding:3px;">
               <button type="button" data-ctype="lt" class="btn-seg is-active">LT / Tích hợp</button>
@@ -2465,6 +2466,7 @@ api.attach = root => {
           </div>
         </div>`;
 
+      document.getElementById('btn-open-guide-mobile').addEventListener('click', openGuideModal);
       document.querySelectorAll('[data-ctype]').forEach(b => b.addEventListener('click', () => { state.draft.type = b.dataset.ctype; scheduleSave(); queueUpdate('calc'); }));
              const calcName = document.getElementById('c-name');
        const calcCredit = document.getElementById('c-credits');
