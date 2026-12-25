@@ -4753,10 +4753,13 @@ api.attach = root => {
          currentCurriculumCatalog = { key:'', courses:[], loaded:false, error:'' };
          const profile = event.detail || {};
          majorCoursesCache.clear();
-         if (profile.cohort && profile.major) ensureMajorCoursesLoaded(profile.cohort, profile.major).catch(() => {});
-         syncSemesterForCohort(profile);
-         updateHomeDynamic();
-         if (profile.cohort && profile.major && !profile.onboarding) openCoursePicker(profile);
+                   if (profile.cohort && profile.major) ensureMajorCoursesLoaded(profile.cohort, profile.major).catch(() => {});
+          syncSemesterForCohort(profile);
+          updateHomeDynamic();
+          if (profile.cohort && profile.major) {
+            // Let the existing student modal finish closing before showing the picker.
+            setTimeout(() => openCoursePicker(profile), 270);
+          }
        });
 
 
@@ -5539,9 +5542,7 @@ api.attach = root => {
              const closeBtn = document.getElementById('cngStuCloseBtn');
        const skipBtn = document.getElementById('cngStuSkipBtn');
        const clearBtn = document.getElementById('cngStuClearBtn');
-       const titleEl = document.getElementById('cngStuTitle');
-       const submitLabel = form?.querySelector('.cng-stu-btn-primary span:first-child');
-       if (!slot || !backdrop || !form) return;
+               if (!slot || !backdrop || !form) return;
        let closeTimer = null, onboardingProfile = false;
         const optionList = document.createElement('ul');
         optionList.id = 'cngMajorOptions'; optionList.className = 'cng-major-list';
@@ -5745,21 +5746,13 @@ api.attach = root => {
         } else {
           const label = document.createElement('span'); label.textContent = '+ Nhập họ tên · MSSV · Lớp'; btn.appendChild(label);
         }
-        btn.addEventListener('click', openModal);
+                btn.addEventListener('click', () => openModal(false));
         slot.appendChild(btn);
       }
-             function setOnboardingMode(enabled) {
-         onboardingProfile = !!enabled;
-         backdrop.classList.toggle('cuno-profile-onboarding', onboardingProfile);
-         titleEl.textContent = onboardingProfile ? 'Hoàn tất hồ sơ sinh viên' : 'Chào mừng bạn đến với CUNOGPA';
-         submitLabel.textContent = onboardingProfile ? 'Lưu & bắt đầu' : 'Lưu & vào CUNOGPA';
-         skipBtn.textContent = onboardingProfile ? 'Bỏ qua' : 'Để sau';
-         closeBtn.textContent = '×';
-       }
-       function openModal(onboarding = false) {
-         clearTimeout(closeTimer);
-         setOnboardingMode(onboarding);
-         const profile = loadProfile();
+        function openModal(onboarding = false) {
+          clearTimeout(closeTimer);
+          onboardingProfile = !!onboarding;
+          const profile = loadProfile();
          setProfileInputs(profile);
          errorEl.textContent = '';
          clearBtn.classList.toggle('hidden', !profile);
@@ -5773,11 +5766,11 @@ api.attach = root => {
          if (!backdrop.classList.contains('is-open')) return;
          clearTimeout(closeTimer); backdrop.classList.remove('is-open'); backdrop.classList.add('is-closing');
          backdrop.setAttribute('aria-hidden', 'true');
-         closeTimer = setTimeout(() => {
-           backdrop.classList.remove('is-closing', 'cuno-profile-onboarding');
-           onboardingProfile = false;
-           if (!otherModalActive()) document.body.style.overflow = '';
-         }, EXIT_MS);
+                   closeTimer = setTimeout(() => {
+            backdrop.classList.remove('is-closing');
+            onboardingProfile = false;
+            if (!otherModalActive()) document.body.style.overflow = '';
+          }, EXIT_MS);
        }
        function hasPersonalInfo(profile) {
          return !!(profile?.name || profile?.mssv || profile?.className);
