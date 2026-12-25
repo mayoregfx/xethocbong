@@ -1609,7 +1609,7 @@
      @keyframes perfSheen { 0% { opacity:0; transform:translateX(0); } 18% { opacity:.8; } 100% { opacity:0; transform:translateX(235%); } }
      .perf-picker-modal > #perf-config-apply { width:100%; min-height:46px; border:1px solid rgba(255,255,255,.56); border-radius:999px; box-shadow:0 12px 28px -10px rgba(var(--accent-rgb),.55),inset 0 1px 0 rgba(255,255,255,.58); }
      .perf-picker-modal > #perf-config-apply:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-     @media (max-width:420px) { .overlay .perf-picker-modal { padding:20px 16px; border-radius:24px; } .perf-choice-grid { grid-template-columns:minmax(0,1fr); } .perf-card { min-height:76px; } }
+           @media (max-width:420px) { .overlay .perf-picker-modal { padding:20px 16px; border-radius:24px; } .perf-choice-grid { grid-template-columns:minmax(0,1fr); } .perf-choice-grid > .perf-card:nth-child(5) { grid-column:auto; } .perf-card { min-height:76px; } }
      @media (prefers-reduced-motion:reduce) { .perf-picker-modal,.perf-card,.perf-card-check { transition:none !important; animation:none !important; } .perf-card-fx::before,.perf-card-fx::after { animation:none !important; } }
 
      /* Crossfade and palette-coloured waves used only when an fx level is applied. */
@@ -1633,4 +1633,157 @@
      html[data-perf="ultra-lite"] #overlay-root.overlay { backdrop-filter:blur(10px) saturate(1.25) !important; -webkit-backdrop-filter:blur(10px) saturate(1.25) !important; }
      html[data-perf="ultra-lite"] #overlay-root.overlay .perf-picker-modal { opacity:0; transform:translateY(12px) scale(.97); transition:opacity 260ms cubic-bezier(.22,1,.36,1),transform 260ms cubic-bezier(.22,1,.36,1) !important; animation:none !important; }
      html[data-perf="ultra-lite"] #overlay-root.overlay.is-open .perf-picker-modal { opacity:1; transform:translateY(0) scale(1); }
-     @media (prefers-reduced-motion:reduce) { #ripple-layer .fx-level-transition { animation-duration:120ms !important; } ::view-transition-old(root),::view-transition-new(root) { animation:none !important; } }
+           @media (prefers-reduced-motion:reduce) { #ripple-layer .fx-level-transition { animation-duration:120ms !important; } ::view-transition-old(root),::view-transition-new(root) { animation:none !important; } }
+
+/* Super Ultra: SVG-refractive liquid-glass navigation, scoped to this fx level. */
+[data-fx="super-ultra"] {
+  --su-c-glass: #bbbbbc;
+  --su-c-light: #fff;
+  --su-c-dark: #000;
+  --su-glass-reflex-dark: 1;
+  --su-glass-reflex-light: 1;
+  --su-saturation: 150%;
+}
+[data-fx="super-ultra"][data-theme="dark"],
+[data-theme="dark"] [data-fx="super-ultra"] {
+  --su-glass-reflex-dark: 2;
+  --su-glass-reflex-light: .3;
+  --su-saturation: 150%;
+}
+[data-fx="super-ultra"] .su-nav-track {
+  position: relative;
+  isolation: isolate;
+  background-color: color-mix(in srgb, var(--su-c-glass) 12%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(var(--su-saturation));
+  backdrop-filter: blur(8px) url(#su-switcher) saturate(var(--su-saturation));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--su-c-light) calc(var(--su-glass-reflex-light) * 10%), transparent),
+    inset 1.8px 3px 0 -2px color-mix(in srgb, var(--su-c-light) calc(var(--su-glass-reflex-light) * 90%), transparent),
+    inset -2px -2px 0 -2px color-mix(in srgb, var(--su-c-light) calc(var(--su-glass-reflex-light) * 80%), transparent),
+    inset -3px -8px 1px -6px color-mix(in srgb, var(--su-c-light) calc(var(--su-glass-reflex-light) * 60%), transparent),
+    inset -.3px -1px 4px 0 color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 12%), transparent),
+    inset -1.5px 2.5px 0 -2px color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 20%), transparent),
+    inset 0 3px 4px -2px color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 20%), transparent),
+    inset 2px -6.5px 1px -4px color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 10%), transparent),
+    0 1px 5px 0 color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 10%), transparent),
+    0 6px 16px 0 color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 8%), transparent);
+  transition: background-color 400ms cubic-bezier(1, 0, .4, 1), box-shadow 400ms cubic-bezier(1, 0, .4, 1);
+}
+@media (max-width: 859px) {
+  [data-fx="super-ultra"] .su-nav-track.is-mobile-bar {
+    -webkit-backdrop-filter: blur(8px) saturate(var(--su-saturation));
+    backdrop-filter: blur(8px) url(#su-toggler) saturate(var(--su-saturation));
+  }
+}
+[data-fx="super-ultra"] .su-nav-track > [data-nav],
+[data-fx="super-ultra"] .su-nav-track > [data-mnav] {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  transition: color 160ms ease, opacity 160ms ease;
+}
+[data-fx="super-ultra"] .su-nav-track > [data-nav]:focus-visible,
+[data-fx="super-ultra"] .su-nav-track > [data-mnav]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--su-c-light) 75%, var(--accent, #0052f5));
+  outline-offset: 2px;
+}
+[data-fx="super-ultra"] .su-nav-track > [data-nav]:hover svg,
+[data-fx="super-ultra"] .su-nav-track > [data-mnav]:hover svg {
+  transform: scale(1.12);
+  transition: transform 200ms cubic-bezier(.5, 0, 0, 1);
+}
+[data-fx="super-ultra"] .su-nav-track > [data-nav].is-active svg,
+[data-fx="super-ultra"] .su-nav-track > [data-mnav].is-active svg { transform: scale(1); }
+[data-fx="super-ultra"] .su-nav-track > .dock-pill { display: none !important; }
+.su-pill { display: none; }
+[data-fx="super-ultra"] .su-pill {
+  display: block;
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 0;
+  width: var(--pill-w, 0px);
+  transform: translateX(var(--pill-x, 0px));
+  transform-origin: var(--pill-origin, center);
+  border-radius: 99em;
+  pointer-events: none;
+  transition: transform 400ms cubic-bezier(1, 0, .4, 1), width 400ms cubic-bezier(1, 0, .4, 1);
+}
+[data-fx="super-ultra"] .su-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: var(--pill-origin, center);
+  background-color: color-mix(in srgb, var(--su-c-glass) 36%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--su-c-light) calc(var(--su-glass-reflex-light) * 10%), transparent),
+    inset 2px 1px 0 -1px color-mix(in srgb, var(--su-c-light) calc(var(--su-glass-reflex-light) * 90%), transparent),
+    inset -1.5px -1px 0 -1px color-mix(in srgb, var(--su-c-light) calc(var(--su-glass-reflex-light) * 80%), transparent),
+    inset -2px -6px 1px -5px color-mix(in srgb, var(--su-c-light) calc(var(--su-glass-reflex-light) * 60%), transparent),
+    inset -1px 2px 3px -1px color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 20%), transparent),
+    inset 0 -4px 1px -2px color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 10%), transparent),
+    0 3px 6px 0 color-mix(in srgb, var(--su-c-dark) calc(var(--su-glass-reflex-dark) * 8%), transparent);
+  transition: background-color 400ms cubic-bezier(1, 0, .4, 1), box-shadow 400ms cubic-bezier(1, 0, .4, 1);
+}
+[data-fx="super-ultra"] .su-nav-track.is-pill-stretching .su-pill::before { animation: suScaleToggle 440ms ease 1; }
+[data-fx="super-ultra"] .su-nav-track.is-pill-stretching-far .su-pill::before { animation: suScaleToggleFar 440ms ease 1; }
+@keyframes suScaleToggle { 0%, 100% { scale: 1 1; } 50% { scale: 1.1 1; } }
+@keyframes suScaleToggleFar { 0%, 100% { scale: 1 1; } 50% { scale: 1.2 1; } }
+
+/* The Super Ultra level reveal is a three-layer refractive ripple. */
+#ripple-layer .fx-level-transition.fx-level-transition--super-ultra {
+  background: radial-gradient(circle, rgba(var(--accent-rgb), .16), rgba(255,255,255,.08) 48%, transparent 72%);
+  animation: suFxReveal 650ms cubic-bezier(.16, 1, .3, 1) both;
+}
+#ripple-layer .fx-level-transition.fx-level-transition--super-ultra::before,
+#ripple-layer .fx-level-transition.fx-level-transition--super-ultra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(var(--accent-rgb), .58);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(.02);
+  animation: suFxRing 650ms cubic-bezier(.16, 1, .3, 1) both;
+}
+#ripple-layer .fx-level-transition.fx-level-transition--super-ultra::after {
+  border-color: rgba(255,255,255,.42);
+  animation-delay: 90ms;
+}
+@keyframes suFxReveal {
+  0% { opacity: .72; transform: translate(-50%, -50%) scale(.02); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(180); }
+}
+@keyframes suFxRing {
+  8% { opacity: .72; transform: scale(.02); }
+  100% { opacity: 0; transform: scale(180); }
+}
+#ripple-layer .fx-level-transition.fx-level-transition--super-ultra.fx-level-transition--ultra-lite {
+  inset: 0;
+  background: var(--bg);
+  animation: fxFlatFade 130ms ease-out both;
+}
+#ripple-layer .fx-level-transition.fx-level-transition--super-ultra.fx-level-transition--ultra-lite::before,
+#ripple-layer .fx-level-transition.fx-level-transition--super-ultra.fx-level-transition--ultra-lite::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fx="super-ultra"] .su-pill { transition: none; }
+  [data-fx="super-ultra"] .su-nav-track.is-pill-stretching .su-pill::before,
+  [data-fx="super-ultra"] .su-nav-track.is-pill-stretching-far .su-pill::before { animation: none; }
+  #ripple-layer .fx-level-transition.fx-level-transition--super-ultra,
+  #ripple-layer .fx-level-transition.fx-level-transition--super-ultra::before,
+  #ripple-layer .fx-level-transition.fx-level-transition--super-ultra::after { animation-duration: 120ms !important; }
+}
+body.reduce-motion [data-fx="super-ultra"] .su-pill { transition: none; }
+body.reduce-motion [data-fx="super-ultra"] .su-nav-track.is-pill-stretching .su-pill::before,
+body.reduce-motion [data-fx="super-ultra"] .su-nav-track.is-pill-stretching-far .su-pill::before { animation: none; }
+
+/* Five choices: reserve a full desktop row for Super Ultra, stack on phones. */
+.perf-choice-grid > .perf-card:nth-child(5) { grid-column: 1 / -1; }
+@media (max-width: 420px) {
+  .perf-choice-grid > .perf-card:nth-child(5) { grid-column: auto; }
+}
