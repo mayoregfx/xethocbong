@@ -2427,7 +2427,7 @@ api.attach = root => {
 
               <div id="c-ck-box" class="glass-sub stack-xs" style="padding:16px;">
                 <div class="between">
-                  <div><strong style="font-size:13.5px;">Thử điểm cuối kỳ (<span id="c-ck-pct">60</span>%)</strong><div class="soft" style="font-size:11.5px;">Kéo mượt 60fps — Zero Re-render</div></div>
+                  <div><strong style="font-size:13.5px;">Thử điểm cuối kỳ (<span id="c-ck-pct">60</span>%)</strong><div class="soft" style="font-size:11.5px;">Dự phóng điểm môn — tác động GPA</div></div>
                   <span id="c-ck-out" class="badge b-accent tabular" style="font-size:13px;">8,5</span>
                 </div>
                 ${sliderMarkup('c-ck-slider', { min: 0, max: 10, step: 0.1, value: 8.5, label: 'Thử điểm cuối kỳ' })}
