@@ -5787,15 +5787,15 @@ api.attach = root => {
       };
               const isAdded = course => getSem().courses.some(existing => courseMatchesCatalog(existing, course));
 
-                          content.innerHTML = `<div class="row-wrap"><div class="strict-course-control" style="flex:1 1 220px;"><input id="course-picker-search" class="in in-sm" style="padding-right:38px;" placeholder="Tìm theo tên hoặc mã học phần…" aria-label="Tìm môn học"><button type="button" id="course-picker-clear" class="strict-course-action hidden" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);" aria-label="Xóa từ khóa">×</button></div><div class="row-wrap" id="course-picker-filters" ${pickerMode === 'singleToCalc' ? 'hidden' : ''}>${[['all','Tất cả'],['required','Bắt buộc'],['elective','Tự chọn'],['replace','Thay thế KL']].map(([key,label])=>`<button type="button" class="btn btn-glass btn-sm" data-course-filter="${key}">${label}</button>`).join('')}</div></div><div id="course-picker-visible" class="soft course-picker-note"></div><div id="course-picker-list" class="course-picker-list"></div><div class="between" style="flex-wrap:wrap;"><span id="course-picker-count" class="soft course-picker-note course-picker-summary">${pickerMode === 'singleToCalc' ? 'Chưa chọn môn nào' : ''}</span><button type="button" id="course-picker-add" class="btn btn-primary">${pickerMode === 'singleToCalc' ? 'Xác nhận' : 'Thêm các môn đã chọn (0)'}</button></div>`;
+                          content.innerHTML = `<div class="row-wrap"><div class="strict-course-control" style="flex:1 1 220px;"><input id="course-picker-search" class="in in-sm" style="padding-right:38px;" placeholder="Tìm theo tên hoặc mã học phần…" aria-label="Tìm môn học"><button type="button" id="course-picker-clear" class="strict-course-action hidden" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);" aria-label="Xóa từ khóa">×</button></div><div class="row-wrap" id="course-picker-filters">${[['all','Tất cả'],['required','Bắt buộc'],['elective','Tự chọn'],['replace','Thay thế KL']].map(([key,label])=>`<button type="button" class="btn btn-glass btn-sm" data-course-filter="${key}">${label}</button>`).join('')}</div></div><div id="course-picker-visible" class="soft course-picker-note"></div><div id="course-picker-list" class="course-picker-list"></div><div class="between" style="flex-wrap:wrap;"><span id="course-picker-count" class="soft course-picker-note course-picker-summary">${pickerMode === 'singleToCalc' ? 'Chưa chọn môn nào' : ''}</span><button type="button" id="course-picker-add" class="btn btn-primary">${pickerMode === 'singleToCalc' ? 'Xác nhận' : 'Thêm các môn đã chọn (0)'}</button></div>`;
              const list = content.querySelector('#course-picker-list'), addButton = content.querySelector('#course-picker-add');
        const tcDraft = new Map();
        const addedCourse = course => getSem().courses.find(existing => courseMatchesCatalog(existing, course));
-       const currentTc = (course, index) => Number(addedCourse(course)?.credits ?? tcDraft.get(index) ?? baseTc(course));
+       const currentTc = (course, index) => Number(tcDraft.has(index) ? tcDraft.get(index) : (addedCourse(course)?.credits ?? baseTc(course)));
                                const syncPickerSummary = () => {
            const summary = content.querySelector('#course-picker-count');
            if (pickerMode === 'singleToCalc') {
-             summary.textContent = selectedSingle ? `Đã chọn: ${selectedSingle.name} (${baseTc(selectedSingle)} TC)` : 'Chưa chọn môn nào';
+             summary.textContent = selectedSingle ? `Đã chọn: ${selectedSingle.name} (${currentTc(selectedSingle, courses.indexOf(selectedSingle))} TC)` : 'Chưa chọn môn nào';
              addButton.textContent = 'Xác nhận';
              addButton.disabled = !selectedSingle;
            } else {
@@ -5820,13 +5820,12 @@ api.attach = root => {
           const original = baseTc(course);
                      const active = addedCourse(course), tc = currentTc(course,index), defaultTc = clamp(Number(active?.defaultTc ?? original),1,15);
             const checked = pickerMode === 'singleToCalc' ? selectedSingle === course : (added || selected.has(index));
-           return `<div class="course-picker-row${pickerMode === 'singleToCalc' ? ' course-picker-single-row' : ''}" ${pickerMode === 'singleToCalc' ? `data-single-course="${index}"` : ''}><input type="${pickerMode === 'singleToCalc' ? 'radio' : 'checkbox'}" name="course-picker-single" data-course-index="${index}" aria-label="Chọn ${esc(course.name || 'môn học')}" ${checked ? 'checked' : ''} ${pickerMode === 'multi' && added ? 'disabled' : ''}><span><strong>${esc(course.name || 'Môn học')}</strong><span class="row-wrap muted" style="gap:5px;margin-top:3px;font-size:11.5px;"><span>${esc(course.code || '')}</span><span>${kindLabel}</span>${course.nonGpa ? '<span class="badge b-warn">Không tính GPA</span>' : ''}${pickerMode === 'singleToCalc' && added ? '<span class="badge b-ok">Đã có</span>' : pickerMode === 'multi' && added ? '<span class="badge b-ok">Đã thêm</span>' : ''}</span></span><span class="course-picker-stepper${tc !== defaultTc ? ' is-edited' : ''}" ${pickerMode === 'singleToCalc' ? 'hidden' : ''}><button type="button" data-picker-step="-1" data-index="${index}" aria-label="Giảm tín chỉ">−</button><input type="number" min="1" max="15" step="1" value="${tc}" data-picker-credit="${index}" aria-label="Số tín chỉ"><button type="button" data-picker-step="1" data-index="${index}" aria-label="Tăng tín chỉ">+</button><button type="button" class="course-tc-reset" data-picker-reset="${index}" aria-label="Khôi phục tín chỉ mặc định">↺</button>${added ? `<button type="button" class="btn btn-danger btn-sm" data-picker-remove="${index}">Bỏ</button>` : ''}</span></div>`;
+           return `<div class="course-picker-row${pickerMode === 'singleToCalc' ? ' course-picker-single-row' : ''}" ${pickerMode === 'singleToCalc' ? `data-single-course="${index}"` : ''}><input type="${pickerMode === 'singleToCalc' ? 'radio' : 'checkbox'}" name="course-picker-single" data-course-index="${index}" aria-label="Chọn ${esc(course.name || 'môn học')}" ${checked ? 'checked' : ''} ${pickerMode === 'multi' && added ? 'disabled' : ''}><span><strong>${esc(course.name || 'Môn học')}</strong><span class="row-wrap muted" style="gap:5px;margin-top:3px;font-size:11.5px;"><span>${esc(course.code || '')}</span><span>${kindLabel}</span>${course.nonGpa ? '<span class="badge b-warn">Không tính GPA</span>' : ''}${pickerMode === 'singleToCalc' && added ? '<span class="badge b-ok">Đã có</span>' : pickerMode === 'multi' && added ? '<span class="badge b-ok">Đã thêm</span>' : ''}</span></span><span class="course-picker-stepper${tc !== defaultTc ? ' is-edited' : ''}"><button type="button" data-picker-step="-1" data-index="${index}" aria-label="Giảm tín chỉ">−</button><input type="number" min="1" max="15" step="1" value="${tc}" data-picker-credit="${index}" aria-label="Số tín chỉ"><button type="button" data-picker-step="1" data-index="${index}" aria-label="Tăng tín chỉ">+</button><button type="button" class="course-tc-reset" data-picker-reset="${index}" aria-label="Khôi phục tín chỉ mặc định">↺</button>${pickerMode === 'multi' && added ? `<button type="button" class="btn btn-danger btn-sm" data-picker-remove="${index}">Bỏ</button>` : ''}</span></div>`;
         }).join('')}</div></section>`).join('') : `<div class="muted" style="padding:20px;text-align:center;">Không tìm thấy môn này trong CTĐT ${esc(majorData.fullName || profile.major)} (${esc(profile.cohort)}).<br><button type="button" id="course-picker-clear-search" class="btn btn-soft btn-sm" style="margin-top:10px;">Xóa từ khóa tìm</button></div>`;
-                 content.querySelector('#course-picker-visible').textContent = `Đang hiện ${matches.length} / ${courses.length} môn`;
+                          content.querySelector('#course-picker-visible').textContent = `Đang hiện ${matches.length} / ${courses.length} môn`;
          syncPickerSummary();
          content.querySelector('#course-picker-clear').classList.toggle('hidden', !query);
-        addButton.textContent = `Thêm các môn đã chọn (${selected.size})`; addButton.disabled = selected.size === 0;
-        content.querySelectorAll('[data-course-filter]').forEach(button => button.className = `btn btn-sm ${button.dataset.courseFilter === filter ? 'btn-primary' : 'btn-glass'}`);
+         content.querySelectorAll('[data-course-filter]').forEach(button => button.className = `btn btn-sm ${button.dataset.courseFilter === filter ? 'btn-primary' : 'btn-glass'}`);
       };
                      const searchInput = content.querySelector('#course-picker-search');
        const clearSearch = content.querySelector('#course-picker-clear');
@@ -5888,37 +5887,53 @@ api.attach = root => {
          draw();
        });
 
-                           addButton.addEventListener('click', () => {
-          if (pickerMode === 'singleToCalc') {
-            if (!selectedSingle) return;
-            if (courseProfileKey(readStudentProfile()) !== loaded.key) { showToast('Khóa hoặc Ngành đã thay đổi. Hãy tải lại danh sách môn.'); return; }
-            const course = selectedSingle;
-            const sem = getSem();
-            const same = (a, b) => (a.code && b.code ? String(a.code).trim().toLocaleLowerCase('vi') === String(b.code).trim().toLocaleLowerCase('vi') : normKey(a.name) === normKey(b.name));
-            const existing = sem.courses.find(item => same(item, course));
-            calcCatalogCourses = courses; calcCatalogKey = loaded.key; calcSelectedCourse = course;
-            if (existing) {
-              state.draft = normalizeScoreRecord({
-                ...defaultDraft(), editingId:existing.id, name:existing.name, code:existing.code || course.code || '', group:existing.group || course.group || '',
-                nonGpa:!!(existing.nonGpa || course.nonGpa), defaultTc:existing.defaultTc || course.tc || existing.credits, credits:existing.credits,
-                type:existing.type || (course.nonGpa ? 'pf' : 'lt'), wQt:existing.wQt ?? 40, wCk:existing.wCk ?? 60, dkWeight:existing.dkWeight ?? 2,
-                cc:existing.cc ?? '', ccDeduct:existing.ccDeduct ?? '10', tx:existing.tx || ['', '', '', ''], dk:existing.dk || ['', '', '', ''],
-                simCk:existing.ck ?? 0, banned:!!existing.banned, isRetake:!!existing.isRetake, passCond:existing.passCond !== false
-              });
-            } else {
-              const tc = baseTc(course);
-              state.draft = normalizeScoreRecord({ ...defaultDraft(), name:String(course.name || ''), code:String(course.code || ''), group:String(course.group || ''),
-                nonGpa:!!course.nonGpa, defaultTc:tc, credits:tc, type:course.nonGpa ? 'pf' : 'lt', cc:'', tx:['','','',''], dk:['','','',''], simCk:0,
-                banned:false, isRetake:false, passCond:true });
-            }
-            closeModal(); switchTab('calc', true); syncAllViews();
-            requestAnimationFrame(() => { updateCalcDynamic(); window.scrollTo({top:0, behavior:state.settings.reduceMotion ? 'auto' : 'smooth'}); document.getElementById(state.draft.type === 'pf' ? 'btn-pf-pass' : 'c-cc')?.focus({preventScroll:true}); });
-            return;
+                                   const confirmSingleCourse = () => {
+          if (pickerMode !== 'singleToCalc' || !selectedSingle) return;
+          if (courseProfileKey(readStudentProfile()) !== loaded.key) { showToast('Khóa hoặc Ngành đã thay đổi. Hãy tải lại danh sách môn.'); return; }
+          const course = selectedSingle;
+          const index = courses.indexOf(course);
+          const tc = clamp(currentTc(course, index) || 1, 1, 15);
+          const sem = getSem();
+          const sameCourse = item => (item.code && course.code && String(item.code).trim().toLocaleLowerCase('vi') === String(course.code).trim().toLocaleLowerCase('vi')) || normKey(item.name) === normKey(course.name);
+          const existing = sem.courses.find(sameCourse);
+          calcCatalogCourses = courses; calcCatalogKey = loaded.key; calcSelectedCourse = course;
+          if (existing) {
+            if (tcDraft.has(index)) existing.credits = tc;
+            state.draft = normalizeScoreRecord({
+              ...defaultDraft(), editingId:existing.id, name:existing.name, code:existing.code || course.code || '', group:existing.group || course.group || '',
+              nonGpa:!!(existing.nonGpa || course.nonGpa), defaultTc:existing.defaultTc || course.tc || existing.credits, credits:tc,
+              type:existing.type || (course.nonGpa ? 'pf' : 'lt'), wQt:existing.wQt ?? 40, wCk:existing.wCk ?? 60, dkWeight:existing.dkWeight ?? 2,
+              cc:existing.cc ?? '', ccDeduct:existing.ccDeduct ?? '10', tx:existing.tx || ['', '', '', ''], dk:existing.dk || ['', '', '', ''],
+              simCk:existing.ck ?? 0, banned:!!existing.banned, isRetake:!!existing.isRetake, passCond:existing.passCond !== false
+            });
+          } else {
+            const defaultTc = baseTc(course);
+            state.draft = normalizeScoreRecord({ ...defaultDraft(), editingId:null, name:String(course.name || ''), code:String(course.code || ''), group:String(course.group || ''),
+              nonGpa:!!course.nonGpa, defaultTc, credits:tc, type:course.nonGpa ? 'pf' : 'lt', cc:'', tx:['','','',''], dk:['','','',''], simCk:0,
+              banned:false, isRetake:false, passCond:true });
           }
+          if (tcDraft.has(index)) saveNow();
+          closeModal();
+          switchTab('calc', true);
+          syncAllViews();
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            syncCalcInputs(); updateCalcDynamic();
+            const calcError = document.getElementById('c-name-error'); if (calcError) calcError.textContent = '';
+            window.scrollTo({top:0, behavior:state.settings.reduceMotion ? 'auto' : 'smooth'});
+            document.getElementById(state.draft.type === 'pf' ? 'btn-pf-pass' : 'c-cc')?.focus({preventScroll:true});
+            selectedSingle = null;
+          }));
+        };
+        content.addEventListener('keydown', event => {
+          if (pickerMode !== 'singleToCalc' || event.key !== 'Enter' || !selectedSingle || !event.target.closest('[data-course-index], #course-picker-search')) return;
+          event.preventDefault(); confirmSingleCourse();
+        });
+        addButton.addEventListener('click', () => {
+          if (pickerMode === 'singleToCalc') { confirmSingleCourse(); return; }
           if (!selected.size) { showToast('Hãy chọn ít nhất một môn.'); return; }
           const sem = getSem(); if (!Array.isArray(sem.courses)) sem.courses = [];
           if (courseProfileKey(readStudentProfile()) !== loaded.key) { showToast('Khóa hoặc Ngành đã thay đổi. Hãy tải lại danh sách môn.'); return; }
-         let addedCount = 0;
+          let addedCount = 0;
          [...selected].forEach(index => {
            const course = courses[index]; if (!course || isAdded(course)) return;
            const nonGpa = !!course.nonGpa, original = baseTc(course), credits = clamp(Number(tcDraft.get(index) ?? original),1,15);
