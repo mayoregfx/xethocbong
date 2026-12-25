@@ -3231,6 +3231,12 @@ api.attach = root => {
     const round1 = v => Math.round(((Number(v) || 0) + Number.EPSILON) * 10) / 10;
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
     const fmt = (v, d = 2) => (v === null || v === undefined || Number.isNaN(v)) ? '—' : Number(v).toFixed(d).replace('.', ',');
+    function formatCourseCode(raw) {
+      let code = String(raw ?? '').trim();
+      if (!code) return '';
+      if (/^\d+\.0+$/.test(code)) code = code.replace(/\.0+$/, '');
+      return /^\d+$/.test(code) && code.length < 6 ? code.padStart(6, '0') : code;
+    }
     const fmtVND = v => Math.round(Number(v) || 0).toLocaleString('vi-VN') + 'đ';
     const parseNum = s => {
       if (typeof s === 'number') return Number.isFinite(s) ? s : NaN;
@@ -3252,25 +3258,34 @@ api.attach = root => {
       return Object.hasOwn(YEAR_LEVELS, v) ? v : (legacy[v] || 'y1_s1');
     };
     const academicYearLabel = start => `${start}–${Number(start) + 1}`;
-    const TERM_YEAR_MODE = { K20: { HK2YearOffset: 0 }, K19: { HK2YearOffset: 0 }, K18: { HK2YearOffset: 0 } };
-    function getSemesterLabel(cohort, semIndex) {
-      const startYear = cohort === 'K20' ? 2026 : cohort === 'K19' ? 2025 : 2024;
-      const index = Math.max(1, Math.floor(Number(semIndex) || 1));
-      const yearNo = Math.ceil(index / 2);
-      const termNo = index % 2 === 1 ? 1 : 2;
-      const yearStart = startYear + yearNo - 1 + (termNo === 2 ? (TERM_YEAR_MODE[cohort]?.HK2YearOffset || 0) : 0);
-      return `HK${termNo} · Năm ${yearNo} · ${academicYearLabel(yearStart)}`;
-    }
     function currentCohort() {
       try { return JSON.parse(localStorage.getItem('cng_student_profile') || 'null')?.cohort || 'K20'; } catch { return 'K20'; }
     }
+    function getAcademicYearInfo(cohort, semMeta = {}) {
+      const cohortNum = Number(String(cohort || '').match(/\d+/)?.[0]);
+      const entryYear = Number.isFinite(cohortNum) && cohortNum > 0 ? 2006 + cohortNum : 2026;
+      const semIndex = Number(semMeta.semesterIndex ?? semMeta.semIndex ?? semMeta.s);
+      const levelMatch = String(semMeta.yearLevel || '').match(/^y(\d)/);
+      const storedYear = Number(String(semMeta.academicYear || '').match(/20\d{2}/)?.[0]);
+      const yearNum = Math.max(1, Math.floor(Number(semMeta.yearNum) || (Number.isFinite(semIndex) && semIndex > 0
+        ? Math.floor((semIndex - 1) / 2) + 1
+        : Number(levelMatch?.[1]) || (Number.isFinite(storedYear) ? storedYear - entryYear + 1 : 1))));
+      const startYear = entryYear + yearNum - 1;
+      const endYear = startYear + 1;
+      return { entryYear, yearNum, startYear, endYear, academicYear: `${startYear}–${endYear}` };
+    }
+    function getSemesterLabel(cohort, semIndex) {
+      const index = Math.max(1, Math.floor(Number(semIndex) || 1));
+      const yearNum = Math.floor((index - 1) / 2) + 1;
+      const termNo = index % 2 === 1 ? 1 : 2;
+      const info = getAcademicYearInfo(cohort, { yearNum, term: termNo });
+      return `HK${termNo} · Năm ${info.yearNum} · ${info.academicYear}`;
+    }
     function displaySemesterName(sem) {
-      const cohort = currentCohort();
-      const match = normalizeYearLevel(sem.yearLevel).match(/^y(\d)/);
-      if (!match || !['HK1','HK2'].includes(sem.term)) return sem.name;
-      const yearNo = Number(match[1]);
-      const semIndex = (yearNo - 1) * 2 + (sem.term === 'HK1' ? 1 : 2);
-      return getSemesterLabel(cohort, semIndex);
+      const level = normalizeYearLevel(sem.yearLevel);
+      const info = getAcademicYearInfo(currentCohort(), { yearLevel: level, term: sem.term, academicYear: sem.academicYear });
+      const termLabel = sem.term === 'SUMMER' ? 'Hè' : sem.term === 'HK1' ? 'HK1' : sem.term === 'HK2' ? 'HK2' : '';
+      return termLabel ? `${termLabel} · Năm ${info.yearNum} · ${info.academicYear}` : sem.name;
     }
     function normalizeScoreList(values, source, prefix) {
       const list = Array.isArray(values) ? values.slice(0, 4) : [];
@@ -3282,7 +3297,7 @@ api.attach = root => {
     }
     function normalizeScoreRecord(record) {
       const source = record && typeof record === 'object' ? record : {};
-      return { ...source, tx: normalizeScoreList(source.tx, source, 'tx'), dk: normalizeScoreList(source.dk, source, 'dk') };
+      return { ...source, code: formatCourseCode(source.code), tx: normalizeScoreList(source.tx, source, 'tx'), dk: normalizeScoreList(source.dk, source, 'dk') };
     }
     function normalizeSemester(sem, fallbackYear = '2026') {
       sem = sem && typeof sem === 'object' ? sem : {};
@@ -3307,17 +3322,20 @@ api.attach = root => {
         else if (levelFromName === '3') yearLevel = 'y3';
         else if (levelFromName === '4') yearLevel = 'y4';
         else {
-          const yearOffset = Number(cleanAcademicYear.match(/^20\d{2}/)?.[0]) - Number(fallbackStart);
+          const entryYear = getAcademicYearInfo(currentCohort(), { yearNum: 1 }).entryYear;
+          const yearOffset = Number(cleanAcademicYear.match(/^20\d{2}/)?.[0]) - entryYear;
           yearLevel = yearOffset <= 0 ? (term === 'HK2' ? 'y1_s2' : 'y1_s1') : yearOffset === 1 ? 'y2' : yearOffset === 2 ? 'y3' : 'y4';
         }
       }
       if (yearLevel === 'y1_s1' || yearLevel === 'y1_s2') yearLevel = term === 'HK2' ? 'y1_s2' : 'y1_s1';
+      const yearInfo = getAcademicYearInfo(currentCohort(), { yearLevel, term });
+      const resolvedAcademicYear = yearInfo.academicYear;
       const termType = term === 'SUMMER' ? 'summer' : 'main';
       const prefix = term === 'SUMMER' ? 'Hè' : term;
       const defaults = defaultDrl();
       const drl = { ...defaults, ...(sem.drl || {}), plus: { ...defaults.plus, ...(sem.drl?.plus || {}) }, minus: { ...defaults.minus, ...(sem.drl?.minus || {}) }, notes: { ...defaults.notes, ...(sem.drl?.notes || {}) } };
-      const courses = Array.isArray(sem.courses) ? sem.courses.map(normalizeScoreRecord) : [];
-      return { ...sem, id: sem.id || uid(), name: `${prefix} · ${cleanAcademicYear}`, academicYear: cleanAcademicYear, yearLevel, term, termCode: term, termType, courses, drl };
+              const courses = Array.isArray(sem.courses) ? sem.courses.map(normalizeScoreRecord) : [];
+      return { ...sem, id: sem.id || uid(), name: `${prefix} · ${resolvedAcademicYear}`, academicYear: resolvedAcademicYear, yearLevel, term, termCode: term, termType, courses, drl };
     }
     function ensureYearOneSemesters(semesters, yearStart = '2026') {
       const normalized = (Array.isArray(semesters) ? semesters : []).map(s => normalizeSemester(s, yearStart));
@@ -3333,7 +3351,7 @@ api.attach = root => {
         unique.set(key, { ...preferred, courses });
       });
       const result = [...unique.values()];
-      const ay = academicYearLabel(yearStart);
+      const ay = getAcademicYearInfo(currentCohort(), { yearNum: 1 }).academicYear;
       for (const term of ['HK1', 'HK2']) {
         let fixed = result.find(s => s.academicYear === ay && s.term === term);
         if (!fixed) {
@@ -3427,7 +3445,7 @@ api.attach = root => {
     function saveNow() {
       clearTimeout(saveTimer);
       state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
-      state.semesters.forEach(sem => (sem.courses || []).forEach(course => { course.nameLocked = course.nameLocked === true; }));
+      state.semesters.forEach(sem => (sem.courses || []).forEach(course => { course.code = formatCourseCode(course.code); course.nameLocked = course.nameLocked === true; }));
       state.draft = normalizeScoreRecord(state.draft);
       if (!state.semesters.some(sem => sem.id === state.activeSemId)) state.activeSemId = state.semesters[0]?.id || null;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -4262,21 +4280,21 @@ api.attach = root => {
           if (!matches.length && input.value.trim()) {
             const p = readStudentProfile();
             pop.innerHTML = `<li class="cng-major-empty">Không tìm thấy môn phù hợp trong CTĐT ${esc(p?.major || '')} (${esc(p?.cohort || '')}).</li><li><button type="button" class="btn btn-soft btn-sm" data-pop-clear>Xóa để xem tất cả</button></li>`;
-          } else pop.innerHTML = matches.map((item,index) => `<li role="option" id="major-pop-option-${index}" aria-selected="${index===active?'true':'false'}"><button type="button" class="major-pop-row${index===active?' is-active':''}" data-pop-index="${index}"><span>${esc(item.course.name || '')}</span><small class="major-pop-meta">${esc(item.course.code || '')}${item.course.code && item.course.tc ? ' · ' : ''}${item.course.tc ? `${esc(item.course.tc)} TC` : ''}</small></button></li>`).join('');
+          } else pop.innerHTML = matches.map((item,index) => `<li role="option" id="major-pop-option-${index}" aria-selected="${index===active?'true':'false'}"><button type="button" class="major-pop-row${index===active?' is-active':''}" data-pop-index="${index}"><span>${esc(item.course.name || '')}</span><small class="major-pop-meta">${esc(formatCourseCode(item.course.code))}${item.course.code && item.course.tc ? ' · ' : ''}${item.course.tc ? `${esc(item.course.tc)} TC` : ''}</small></button></li>`).join('');
           pop.classList.add('is-open'); input.setAttribute('aria-expanded','true'); position();
         };
                const choose = course => {
           if (!courses.includes(course) || calcCatalogKey !== courseProfileKey(readStudentProfile())) return;
           const sem = getSem(), row = sem.courses.find(item => item.id === state.draft.editingId);
-          const duplicate = sem.courses.find(item => item.id !== row?.id && (
-            (course.code && String(item.code || '').trim().toLocaleLowerCase('vi') === String(course.code).trim().toLocaleLowerCase('vi')) ||
-            (!course.code && normKey(item.name) === normKey(course.name))
-          ));
+                const duplicate = sem.courses.find(item => item.id !== row?.id && (
+        (formatCourseCode(course.code) && formatCourseCode(item.code).toLocaleLowerCase('vi') === formatCourseCode(course.code).toLocaleLowerCase('vi')) ||
+        (!formatCourseCode(course.code) && normKey(item.name) === normKey(course.name))
+      ));
           if (duplicate) { error.textContent = 'Môn này đã có trong học kỳ hiện tại.'; input.value = state.draft.name || row?.name || ''; close(); return; }
           calcSelectedCourse = course;
           const defaultTc = clamp(Number(course.tc) || 1, 1, 15);
           Object.assign(state.draft, {
-            name: String(course.name || ''), code: String(course.code || ''), group: String(course.group || ''),
+            name: String(course.name || ''), code: formatCourseCode(course.code), group: String(course.group || ''),
             nonGpa: !!course.nonGpa, defaultTc, credits: defaultTc,
             type: course.nonGpa ? 'pf' : (state.draft.type === 'pf' ? 'lt' : state.draft.type)
           });
@@ -4434,8 +4452,8 @@ api.attach = root => {
        const editingIndex = d.editingId ? sem.courses.findIndex(c => c.id === d.editingId) : -1;
        const previous = editingIndex >= 0 ? sem.courses[editingIndex] : null;
        const duplicate = sem.courses.find(c => c.id !== previous?.id && (
-         (course.code && String(c.code || '').trim().toLocaleLowerCase('vi') === String(course.code).trim().toLocaleLowerCase('vi')) ||
-         (!course.code && normKey(c.name) === normKey(course.name))
+         (formatCourseCode(course.code) && formatCourseCode(c.code).toLocaleLowerCase('vi') === formatCourseCode(course.code).toLocaleLowerCase('vi')) ||
+         (!formatCourseCode(course.code) && normKey(c.name) === normKey(course.name))
        ));
        if (duplicate) {
          const error = document.getElementById('c-name-error');
@@ -4443,7 +4461,7 @@ api.attach = root => {
          return;
        }
        const metadata = {
-         name:String(course.name || ''), code:String(course.code || ''), group:String(course.group || ''),
+         name:String(course.name || ''), code:formatCourseCode(course.code), group:String(course.group || ''),
          nonGpa:!!course.nonGpa, defaultTc:clamp(Number(course.tc) || 1, 1, 15)
        };
        const obj = {
@@ -4465,10 +4483,10 @@ api.attach = root => {
        I. BUILD TAB 3 — SEMESTER MANAGER
     ===================================================================== */
     function openAddSemesterModal() {
-      const activeLevel = normalizeYearLevel(getSem()?.yearLevel || 'y1_s1');
-      const levelDefaults = { y2: '2027', y3: '2028', y4: '2029' };
-      const initialLevel = ['y2', 'y3', 'y4'].includes(activeLevel) ? activeLevel : 'y2';
-      const academicYears = ['2026–2027', '2027–2028', '2028–2029', '2029–2030', '2030–2031'];
+              const activeLevel = normalizeYearLevel(getSem()?.yearLevel || 'y1_s1');
+        const entryYear = getAcademicYearInfo(currentCohort(), { yearNum: 1 }).entryYear;
+        const initialLevel = ['y2', 'y3', 'y4'].includes(activeLevel) ? activeLevel : 'y2';
+        const academicYears = Array.from({ length: 8 }, (_, i) => academicYearLabel(entryYear + i));
       const terms = [
         { term: 'HK1', type: 'main', label: 'Học kỳ I (HK1)' },
         { term: 'HK2', type: 'main', label: 'Học kỳ II (HK2)' },
@@ -4488,7 +4506,7 @@ api.attach = root => {
         const yearSelect = root.querySelector('#add-sem-year');
         const termSelect = root.querySelector('#add-sem-term');
         levelSelect.value = initialLevel;
-        const setSuggestedYear = () => { yearSelect.value = `${levelDefaults[levelSelect.value]}–${Number(levelDefaults[levelSelect.value]) + 1}`; };
+        const setSuggestedYear = () => { yearSelect.value = getAcademicYearInfo(currentCohort(), { yearNum: Number(levelSelect.value.match(/^y(\d)/)?.[1]) || 1 }).academicYear; };
         setSuggestedYear();
         levelSelect.addEventListener('change', setSuggestedYear);
         root.querySelector('#m-x').addEventListener('click', closeModal);
@@ -4741,7 +4759,7 @@ api.attach = root => {
       } else if (!matches.length) {
         pop.innerHTML = `<li class="cng-major-empty">Không tìm thấy môn phù hợp trong CTĐT ${esc(profile?.major || '')} (${esc(profile?.cohort || '')}).</li><li><button type="button" class="btn btn-soft btn-sm" data-sem-pop-clear>Xóa để xem tất cả</button></li>`;
       } else {
-                 pop.innerHTML = matches.map((item,index) => `<li role="option" aria-selected="${index === semesterCoursePicker.active ? 'true' : 'false'}"><button type="button" class="strict-course-option${index === semesterCoursePicker.active ? ' is-active' : ''}" data-sem-course-option="${index}"><span>${esc(item.course.name || '')}</span><small>${esc(item.course.code || '')}${item.course.code && item.course.tc ? ' · ' : ''}${item.course.tc ? `${esc(item.course.tc)} TC` : ''}</small></button></li>`).join('');
+                 pop.innerHTML = matches.map((item,index) => `<li role="option" aria-selected="${index === semesterCoursePicker.active ? 'true' : 'false'}"><button type="button" class="strict-course-option${index === semesterCoursePicker.active ? ' is-active' : ''}" data-sem-course-option="${index}"><span>${esc(item.course.name || '')}</span><small>${esc(formatCourseCode(item.course.code))}${item.course.code && item.course.tc ? ' · ' : ''}${item.course.tc ? `${esc(item.course.tc)} TC` : ''}</small></button></li>`).join('');
       }
       pop.classList.add('is-open'); input.setAttribute('aria-expanded','true'); positionSemesterCoursePopover(input);
     }
@@ -4780,15 +4798,15 @@ api.attach = root => {
         if (error) error.textContent = 'Khóa hoặc Ngành đã thay đổi. Hãy mở lại danh sách môn.';
         input.value = row.name; closeSemesterCoursePopover(); return;
       }
-      const duplicate = sem.courses.find(item => item.id !== row.id && (
-        course.code && String(item.code || '').trim().toLocaleLowerCase('vi') === String(course.code).trim().toLocaleLowerCase('vi')
-      ));
+             const duplicate = sem.courses.find(item => item.id !== row.id && (
+         formatCourseCode(course.code) && formatCourseCode(item.code).toLocaleLowerCase('vi') === formatCourseCode(course.code).toLocaleLowerCase('vi')
+       ));
       if (duplicate) {
         const error = document.querySelector(`[data-course-name-error="${row.id}"]`);
         if (error) error.textContent = `Mã môn đã có ở dòng “${duplicate.name}” trong học kỳ này.`;
         input.value = row.name; closeSemesterCoursePopover(); return;
       }
-      row.name = String(course.name || ''); row.code = String(course.code || '');
+      row.name = String(course.name || ''); row.code = formatCourseCode(course.code);
       row.group = String(course.group || ''); row.nonGpa = !!course.nonGpa;
       row.defaultTc = clamp(Number(course.tc) || 1, 1, 15);
       if (row.nonGpa) row.type = 'pf'; else if (row.type === 'pf') row.type = 'lt';
@@ -5097,9 +5115,9 @@ api.attach = root => {
       return { ok:true, key, profile, result, major, courses:major.courses };
     }
     function courseMatchesCatalog(saved, course) {
-      const savedCode = String(saved?.code || '').trim().toLocaleLowerCase('vi');
-      const courseCode = String(course?.code || '').trim().toLocaleLowerCase('vi');
-      if (savedCode && courseCode) return savedCode === courseCode;
+                const savedCode = formatCourseCode(saved?.code).toLocaleLowerCase('vi');
+          const courseCode = formatCourseCode(course?.code).toLocaleLowerCase('vi');
+          if (savedCode && courseCode) return savedCode === courseCode;
       return normKey(saved?.name) === normKey(course?.name);
     }
     function currentCatalogMatch(course) {
@@ -5179,9 +5197,9 @@ api.attach = root => {
          ['code','ma_hp','Mã học phần','Mã HP','name','ten_hp','Tên học phần','Tên môn','tc','credits','Số tín chỉ','STC']
            .some(key => item[key] !== undefined);
        const normalizeRows = rows => rows.filter(courseLike).map(course => {
-         const rawTc = read(course, ['tc','credits','Số tín chỉ','STC']);
-         const tc = Number(String(rawTc).replace(',', '.')) || 0;
-         const code = read(course, ['code','ma_hp','Mã học phần','Mã HP']);
+                   const rawTc = read(course, ['tc','credits','Số tín chỉ','STC']);
+          const tc = Number(String(rawTc).replace(',', '.')) || 0;
+          const code = formatCourseCode(read(course, ['code','ma_hp','Mã học phần','Mã HP']));
          const name = read(course, ['name','ten_hp','Tên học phần','Tên môn']);
          const group = read(course, ['group','nhom','Nhóm kiến thức','Khối kiến thức']) || 'Khác';
          const req = read(course, ['req','type','Bắt buộc / Tự chọn','Loại']);
@@ -5288,11 +5306,12 @@ api.attach = root => {
       function searchMajorCourses(courses, query) {
         const raw = String(query ?? '').trim();
         if (!raw) return (courses || []).map((course, index) => ({ course, index, score:0 }));
-        const q = normKey(raw), tokens = q.split(' ').filter(Boolean);
+        const q = normKey(raw), qCode = /^\d+$/.test(raw) ? formatCourseCode(raw) : '';
+        const tokens = q.split(' ').filter(Boolean);
         return (courses || []).map((course, index) => {
-          const name = normKey(course.name), code = normKey(course.code), full = normKey(`${course.code || ''} ${course.name || ''}`);
+          const name = normKey(course.name), code = normKey(formatCourseCode(course.code)), full = normKey(`${formatCourseCode(course.code)} ${course.name || ''}`);
           let score = 0;
-          if (code === q || name === q) score = 10000;
+          if ((qCode && formatCourseCode(course.code) === qCode) || code === q || name === q) score = 10000;
           else if (name.startsWith(q) || code.startsWith(q)) score = 8000;
           else if (name.includes(q) || code.includes(q)) score = 7000;
           else {
@@ -5430,7 +5449,7 @@ api.attach = root => {
            const rows = filtered();
            const exactIndex = rows.findIndex(course => normKey(course.name) === normKey(query) || (course.code && normKey(course.code) === normKey(query)));
            if (activeIndex < 0 && exactIndex >= 0) activeIndex = exactIndex;
-           options.innerHTML = rows.length ? rows.map((course,index) => `<li role="option" id="manual-course-option-${index}" aria-selected="${index===activeIndex?'true':'false'}"><button type="button" class="strict-course-option${index===activeIndex?' is-active':''}" data-course-index="${index}"><span>${esc(course.name)}</span><small>${esc(course.code || '')}${course.code && course.tc ? ' · ' : ''}${course.tc ? `${esc(course.tc)} TC` : ''}</small><span aria-hidden="true">${selectedCourse && courseMatchesCatalog(selectedCourse,course) ? '✓' : ''}</span></button></li>`).join('') : `<li class="cng-major-empty">Không tìm thấy môn phù hợp trong CTĐT ${esc(loaded.profile.major)} (${esc(loaded.profile.cohort)}).</li><button type="button" class="btn btn-soft btn-sm" data-manual-show-all>Xóa để xem tất cả</button>`;
+           options.innerHTML = rows.length ? rows.map((course,index) => `<li role="option" id="manual-course-option-${index}" aria-selected="${index===activeIndex?'true':'false'}"><button type="button" class="strict-course-option${index===activeIndex?' is-active':''}" data-course-index="${index}"><span>${esc(course.name)}</span><small>${esc(formatCourseCode(course.code))}${course.code && course.tc ? ' · ' : ''}${course.tc ? `${esc(course.tc)} TC` : ''}</small><span aria-hidden="true">${selectedCourse && courseMatchesCatalog(selectedCourse,course) ? '✓' : ''}</span></button></li>`).join('') : `<li class="cng-major-empty">Không tìm thấy môn phù hợp trong CTĐT ${esc(loaded.profile.major)} (${esc(loaded.profile.cohort)}).</li><button type="button" class="btn btn-soft btn-sm" data-manual-show-all>Xóa để xem tất cả</button>`;
            syncManualSelectionState();
            options.classList.add('is-open'); nameInput.setAttribute('aria-expanded','true'); positionManualOptions();
          };
@@ -5450,7 +5469,7 @@ api.attach = root => {
            selectedCourse = course;
            if (remember) lastSelectedCourse = course;
            nameInput.value = course.name; query = course.name; closeList(); error.textContent = '';
-           content.querySelector('#manual-course-code').value = course.code || '';
+           content.querySelector('#manual-course-code').value = formatCourseCode(course.code);
            creditsInput.value = String(clamp(Number(course.tc) || 1, 1, 15));
            content.querySelector('#manual-course-group').value = course.group || 'Khác';
            content.querySelector('#manual-course-nongpa').textContent = course.nonGpa ? 'Ngoài GPA · GDTC/GDQP' : 'Tính GPA';
@@ -5511,16 +5530,16 @@ api.attach = root => {
               nameInput.focus({ preventScroll:true }); query = nameInput.value; activeIndex = -1; drawOptions(); return;
             }
            const targetSem = getSem(); if (!Array.isArray(targetSem.courses)) targetSem.courses = [];
-           const duplicate = targetSem.courses.some(existing => selectedCourse.code
-             ? String(existing.code || '').trim().toLocaleLowerCase('vi') === String(selectedCourse.code).trim().toLocaleLowerCase('vi')
-             : normKey(existing.name) === normKey(selectedCourse.name));
+                       const duplicate = targetSem.courses.some(existing => formatCourseCode(selectedCourse.code)
+              ? formatCourseCode(existing.code).toLocaleLowerCase('vi') === formatCourseCode(selectedCourse.code).toLocaleLowerCase('vi')
+              : normKey(existing.name) === normKey(selectedCourse.name));
            if (duplicate) { error.textContent = 'Môn này đã có trong học kỳ hiện tại.'; return; }
            const score = parseNum(scoreInput.value), credits = Number(creditsInput.value);
            if (!Number.isInteger(credits) || credits < 1 || credits > 15) { error.textContent = 'Số tín chỉ phải từ 1 đến 15.'; creditsInput.focus(); return; }
            if (!Number.isFinite(score) || score < 0 || score > 10) { try { scoreInput.focus({preventScroll:true}); } catch {} return; }
            const grade = scoreToGrade(score), nonGpa = !!selectedCourse.nonGpa;
            const name = selectedCourse.name, originalTc = clamp(Number(selectedCourse.tc) || 1, 1, 15);
-           targetSem.courses.push({ id:uid(), code:String(selectedCourse.code || ''), name, credits, defaultTc:originalTc, group:String(selectedCourse.group || ''), req:String(selectedCourse.req || ''), nonGpa, type:nonGpa?'pf':'lt', wQt:40, dkWeight:2, cc:'', tx:['','','',''], dk:['','','',''], qt:null, ck:grade.score10, final10:grade.score10, letter:nonGpa?'Đạt':grade.letter, g4:nonGpa?null:grade.g4, passCond:nonGpa ? grade.score10 >= 4 : true, isRetake:false, banned:false });
+           targetSem.courses.push({ id:uid(), code:formatCourseCode(selectedCourse.code), name, credits, defaultTc:originalTc, group:String(selectedCourse.group || ''), req:String(selectedCourse.req || ''), nonGpa, type:nonGpa?'pf':'lt', wQt:40, dkWeight:2, cc:'', tx:['','','',''], dk:['','','',''], qt:null, ck:grade.score10, final10:grade.score10, letter:nonGpa?'Đạt':grade.letter, g4:nonGpa?null:grade.g4, passCond:nonGpa ? grade.score10 >= 4 : true, isRetake:false, banned:false });
            saveNow(); syncAllViews(); resetSelection(); nameInput.value = ''; query = ''; scoreInput.value = ''; error.textContent = '';
            drawOptions(); try { nameInput.focus({preventScroll:true}); } catch {}
            showToast(`Đã thêm "${name}" vào ${displaySemesterName(targetSem)}.`);
@@ -5612,7 +5631,7 @@ api.attach = root => {
            options.innerHTML = rows.map((course, index) => {
              const added = (getSem().courses || []).some(item => courseMatchesCatalog(item, course));
              const tc = Number(course.tc), selected = selectedCourse === course;
-             return `<li role="option" id="cng-manual-option-${index}" aria-selected="${selected ? 'true' : 'false'}"><button type="button" class="manual-catalog-option${selected ? ' is-selected' : ''}${index === activeIndex ? ' is-active' : ''}" data-course-idx="${index}"><span class="manual-catalog-check" aria-hidden="true">✓</span><span class="manual-catalog-copy"><strong>${esc(course.name || 'Môn học')}</strong></span><span class="manual-catalog-meta">${course.code ? `<span>${esc(course.code)}</span>` : ''}${Number.isFinite(tc) && tc > 0 ? `<span>${esc(tc)} TC</span>` : ''}${added ? '<span class="badge b-ok">Đã có</span>' : ''}</span></button></li>`;
+             return `<li role="option" id="cng-manual-option-${index}" aria-selected="${selected ? 'true' : 'false'}"><button type="button" class="manual-catalog-option${selected ? ' is-selected' : ''}${index === activeIndex ? ' is-active' : ''}" data-course-idx="${index}"><span class="manual-catalog-check" aria-hidden="true">✓</span><span class="manual-catalog-copy"><strong>${esc(course.name || 'Môn học')}</strong></span><span class="manual-catalog-meta">${formatCourseCode(course.code) ? `<span>${esc(formatCourseCode(course.code))}</span>` : ''}${Number.isFinite(tc) && tc > 0 ? `<span>${esc(tc)} TC</span>` : ''}${added ? '<span class="badge b-ok">Đã có</span>' : ''}</span></button></li>`;
            }).join('');
            syncSelection(); options.classList.add('is-open'); input.setAttribute('aria-expanded', 'true'); positionOptions();
            return rows;
@@ -5622,12 +5641,12 @@ api.attach = root => {
            navigating = true;
            const activeSem = getSem();
            if (!Array.isArray(activeSem.courses)) activeSem.courses = [];
-           const sameCode = (a, b) => String(a || '').trim().toLocaleLowerCase('vi') === String(b || '').trim().toLocaleLowerCase('vi');
-           const existing = activeSem.courses.find(item => (course.code && item.code && sameCode(item.code, course.code)) || normKey(item.name) === normKey(course.name));
+                       const sameCode = (a, b) => !!formatCourseCode(a) && formatCourseCode(a).toLocaleLowerCase('vi') === formatCourseCode(b).toLocaleLowerCase('vi');
+            const existing = activeSem.courses.find(item => (course.code && item.code && sameCode(item.code, course.code)) || normKey(item.name) === normKey(course.name));
            calcCatalogCourses = allCourses(); calcCatalogKey = loadedKey; calcSelectedCourse = course;
            if (existing) {
              state.draft = normalizeScoreRecord({
-               ...defaultDraft(), editingId: existing.id, name: existing.name, code: existing.code || course.code || '', group: existing.group || course.group || '',
+               ...defaultDraft(), editingId: existing.id, name: existing.name, code: formatCourseCode(existing.code || course.code), group: existing.group || course.group || '',
                nonGpa: !!(existing.nonGpa || course.nonGpa), defaultTc: existing.defaultTc || course.tc || existing.credits, credits: existing.credits,
                type: existing.type || (course.nonGpa ? 'pf' : 'lt'), wQt: existing.wQt ?? 40, wCk: existing.wCk ?? 60,
                dkWeight: existing.dkWeight ?? 2, cc: existing.cc ?? '10', ccDeduct: existing.ccDeduct ?? '10',
@@ -5636,7 +5655,7 @@ api.attach = root => {
              });
            } else {
              state.draft = normalizeScoreRecord({
-               ...defaultDraft(), editingId: null, name: String(course.name || ''), code: String(course.code || ''), group: String(course.group || ''),
+               ...defaultDraft(), editingId: null, name: String(course.name || ''), code: formatCourseCode(course.code), group: String(course.group || ''),
                nonGpa: !!course.nonGpa, defaultTc: clamp(Number(course.tc) || 1, 1, 15), credits: clamp(Number(course.tc) || 1, 1, 15),
                type: course.nonGpa ? 'pf' : 'lt', cc: '', tx: ['', '', '', ''], dk: ['', '', '', ''], simCk: 0,
                banned: false, isRetake: false, passCond: true
@@ -5808,11 +5827,13 @@ api.attach = root => {
            if (addedCount) addedCount.textContent = `${getSem().courses?.length || 0} / ${courses.length}`;
          };
        const draw = () => {
-        const needle = normalizeSearch(query);
-        const matches = courses.map((course, index) => ({ course, index })).filter(({course}) => {
-          const text = normalizeSearch(`${course.code || ''} ${course.name || ''}`);
-          return (!needle || text.includes(needle)) && (filter === 'all' || getKind(course) === filter);
-        });
+                  const needle = normalizeSearch(query);
+         const numericNeedle = /^\d+$/.test(String(query || '').trim()) ? formatCourseCode(query) : '';
+         const matches = courses.map((course, index) => ({ course, index })).filter(({course}) => {
+           const code = formatCourseCode(course.code);
+           const text = normalizeSearch(`${code} ${course.name || ''}`);
+           return (!needle || text.includes(needle) || (numericNeedle && code === numericNeedle)) && (filter === 'all' || getKind(course) === filter);
+         });
         const groups = new Map();
         matches.forEach(item => { const group = item.course.group || 'Khác'; if (!groups.has(group)) groups.set(group, []); groups.get(group).push(item); });
         list.innerHTML = matches.length ? [...groups].map(([group, items]) => `<section><h3 class="course-picker-group">${esc(group)}</h3><div class="stack-xs">${items.map(({course,index}) => {
@@ -5820,7 +5841,7 @@ api.attach = root => {
           const original = baseTc(course);
                      const active = addedCourse(course), tc = currentTc(course,index), defaultTc = clamp(Number(active?.defaultTc ?? original),1,15);
             const checked = pickerMode === 'singleToCalc' ? selectedSingle === course : (added || selected.has(index));
-           return `<div class="course-picker-row${pickerMode === 'singleToCalc' ? ' course-picker-single-row' : ''}" ${pickerMode === 'singleToCalc' ? `data-single-course="${index}"` : ''}><input type="${pickerMode === 'singleToCalc' ? 'radio' : 'checkbox'}" name="course-picker-single" data-course-index="${index}" aria-label="Chọn ${esc(course.name || 'môn học')}" ${checked ? 'checked' : ''} ${pickerMode === 'multi' && added ? 'disabled' : ''}><span><strong>${esc(course.name || 'Môn học')}</strong><span class="row-wrap muted" style="gap:5px;margin-top:3px;font-size:11.5px;"><span>${esc(course.code || '')}</span><span>${kindLabel}</span>${course.nonGpa ? '<span class="badge b-warn">Không tính GPA</span>' : ''}${pickerMode === 'singleToCalc' && added ? '<span class="badge b-ok">Đã có</span>' : pickerMode === 'multi' && added ? '<span class="badge b-ok">Đã thêm</span>' : ''}</span></span><span class="course-picker-stepper${tc !== defaultTc ? ' is-edited' : ''}"><button type="button" data-picker-step="-1" data-index="${index}" aria-label="Giảm tín chỉ">−</button><input type="number" min="1" max="15" step="1" value="${tc}" data-picker-credit="${index}" aria-label="Số tín chỉ"><button type="button" data-picker-step="1" data-index="${index}" aria-label="Tăng tín chỉ">+</button><button type="button" class="course-tc-reset" data-picker-reset="${index}" aria-label="Khôi phục tín chỉ mặc định">↺</button>${pickerMode === 'multi' && added ? `<button type="button" class="btn btn-danger btn-sm" data-picker-remove="${index}">Bỏ</button>` : ''}</span></div>`;
+           return `<div class="course-picker-row${pickerMode === 'singleToCalc' ? ' course-picker-single-row' : ''}" ${pickerMode === 'singleToCalc' ? `data-single-course="${index}"` : ''}><input type="${pickerMode === 'singleToCalc' ? 'radio' : 'checkbox'}" name="course-picker-single" data-course-index="${index}" aria-label="Chọn ${esc(course.name || 'môn học')}" ${checked ? 'checked' : ''} ${pickerMode === 'multi' && added ? 'disabled' : ''}><span><strong>${esc(course.name || 'Môn học')}</strong><span class="row-wrap muted" style="gap:5px;margin-top:3px;font-size:11.5px;"><span>${esc(formatCourseCode(course.code))}</span><span>${kindLabel}</span>${course.nonGpa ? '<span class="badge b-warn">Không tính GPA</span>' : ''}${pickerMode === 'singleToCalc' && added ? '<span class="badge b-ok">Đã có</span>' : pickerMode === 'multi' && added ? '<span class="badge b-ok">Đã thêm</span>' : ''}</span></span><span class="course-picker-stepper${tc !== defaultTc ? ' is-edited' : ''}"><button type="button" data-picker-step="-1" data-index="${index}" aria-label="Giảm tín chỉ">−</button><input type="number" min="1" max="15" step="1" value="${tc}" data-picker-credit="${index}" aria-label="Số tín chỉ"><button type="button" data-picker-step="1" data-index="${index}" aria-label="Tăng tín chỉ">+</button><button type="button" class="course-tc-reset" data-picker-reset="${index}" aria-label="Khôi phục tín chỉ mặc định">↺</button>${pickerMode === 'multi' && added ? `<button type="button" class="btn btn-danger btn-sm" data-picker-remove="${index}">Bỏ</button>` : ''}</span></div>`;
         }).join('')}</div></section>`).join('') : `<div class="muted" style="padding:20px;text-align:center;">Không tìm thấy môn này trong CTĐT ${esc(majorData.fullName || profile.major)} (${esc(profile.cohort)}).<br><button type="button" id="course-picker-clear-search" class="btn btn-soft btn-sm" style="margin-top:10px;">Xóa từ khóa tìm</button></div>`;
                           content.querySelector('#course-picker-visible').textContent = `Đang hiện ${matches.length} / ${courses.length} môn`;
          syncPickerSummary();
@@ -5894,13 +5915,13 @@ api.attach = root => {
           const index = courses.indexOf(course);
           const tc = clamp(currentTc(course, index) || 1, 1, 15);
           const sem = getSem();
-          const sameCourse = item => (item.code && course.code && String(item.code).trim().toLocaleLowerCase('vi') === String(course.code).trim().toLocaleLowerCase('vi')) || normKey(item.name) === normKey(course.name);
+                     const sameCourse = item => (item.code && course.code && formatCourseCode(item.code).toLocaleLowerCase('vi') === formatCourseCode(course.code).toLocaleLowerCase('vi')) || normKey(item.name) === normKey(course.name);
           const existing = sem.courses.find(sameCourse);
           calcCatalogCourses = courses; calcCatalogKey = loaded.key; calcSelectedCourse = course;
           if (existing) {
             if (tcDraft.has(index)) existing.credits = tc;
             state.draft = normalizeScoreRecord({
-              ...defaultDraft(), editingId:existing.id, name:existing.name, code:existing.code || course.code || '', group:existing.group || course.group || '',
+              ...defaultDraft(), editingId:existing.id, name:existing.name, code:formatCourseCode(existing.code || course.code), group:existing.group || course.group || '',
               nonGpa:!!(existing.nonGpa || course.nonGpa), defaultTc:existing.defaultTc || course.tc || existing.credits, credits:tc,
               type:existing.type || (course.nonGpa ? 'pf' : 'lt'), wQt:existing.wQt ?? 40, wCk:existing.wCk ?? 60, dkWeight:existing.dkWeight ?? 2,
               cc:existing.cc ?? '', ccDeduct:existing.ccDeduct ?? '10', tx:existing.tx || ['', '', '', ''], dk:existing.dk || ['', '', '', ''],
@@ -5908,7 +5929,7 @@ api.attach = root => {
             });
           } else {
             const defaultTc = baseTc(course);
-            state.draft = normalizeScoreRecord({ ...defaultDraft(), editingId:null, name:String(course.name || ''), code:String(course.code || ''), group:String(course.group || ''),
+            state.draft = normalizeScoreRecord({ ...defaultDraft(), editingId:null, name:String(course.name || ''), code:formatCourseCode(course.code), group:String(course.group || ''),
               nonGpa:!!course.nonGpa, defaultTc, credits:tc, type:course.nonGpa ? 'pf' : 'lt', cc:'', tx:['','','',''], dk:['','','',''], simCk:0,
               banned:false, isRetake:false, passCond:true });
           }
@@ -5937,7 +5958,7 @@ api.attach = root => {
          [...selected].forEach(index => {
            const course = courses[index]; if (!course || isAdded(course)) return;
            const nonGpa = !!course.nonGpa, original = baseTc(course), credits = clamp(Number(tcDraft.get(index) ?? original),1,15);
-           sem.courses.push({ id: uid(), code: String(course.code || ''), name: String(course.name || 'Môn học'), credits, defaultTc: original, type: nonGpa ? 'pf' : 'lt', nonGpa, group: String(course.group || ''), req: course.req ?? '', cc: '', tx: ['','','',''], dk: ['','','',''], qt: null, ck: 0, final10: 0, letter: nonGpa ? 'Đạt' : 'F', g4: 0, passCond: true, isRetake: false });
+           sem.courses.push({ id: uid(), code: formatCourseCode(course.code), name: String(course.name || 'Môn học'), credits, defaultTc: original, type: nonGpa ? 'pf' : 'lt', nonGpa, group: String(course.group || ''), req: course.req ?? '', cc: '', tx: ['','','',''], dk: ['','','',''], qt: null, ck: 0, final10: 0, letter: nonGpa ? 'Đạt' : 'F', g4: 0, passCond: true, isRetake: false });
            addedCount++;
          });
                    selected.clear();
