@@ -1699,6 +1699,7 @@ api.attach = root => {
 
     const PERF_CONFIGURED_KEY = 'cunogpa_perf_configured';
     const USAGE_GUIDE_SEEN_KEY = 'cunogpa_guide_seen';
+    const PROFILE_PROMPTED_KEY = 'cunogpa_profile_prompted';
     const VALID_FX_LEVELS = ['ultra-lite', 'off', 'lite', 'full', 'super-ultra'];
     let initialPerfChoicePending = false;
     let initialPerfSavedLevel = null;
@@ -2217,8 +2218,10 @@ api.attach = root => {
           }, duration);
         }
 
-        if (wasInitialChoice) closeModal();
-        else applyAppearance();
+        applyAppearance();
+        if (wasInitialChoice) closeModal(() => {
+          window.dispatchEvent(new CustomEvent('cng:open-student-profile', { detail: { onboarding: true } }));
+        });
         enhanceSuperUltraSliders();
         syncUltraGlassVars(); initLiquidGlassMap(); syncLiquidGlassPills(false);
       }
@@ -2611,7 +2614,8 @@ api.attach = root => {
     function updateHomeDynamic() {
       const sem = getSem(), st = computeSemStats(sem), drl = computeDrl(sem.drl, sem), hb = computeScholarship(sem);
       const has = st.count > 0;
-      document.getElementById('h-greeting').textContent = `Chào mừng bạn đến với CUNOGPA, ${state.settings.nickname || 'bạn'}`;
+      const studentName = readStudentProfile()?.name;
+      document.getElementById('h-greeting').textContent = `Chào mừng bạn đến với CUNOGPA, ${studentName || state.settings.nickname || 'bạn'}`;
       const shownSemName = displaySemesterName(sem);
       document.getElementById('h-sem-cap').textContent = `Bảng theo dõi GPA, ĐRL & KKHT · ${shownSemName}`;
       const pill = document.getElementById('top-sem-pill');
@@ -4325,28 +4329,42 @@ api.attach = root => {
        });
      }
 
-     function openModal(html, bindFn) {
-       const root = document.getElementById('overlay-root');
-       const token = String(Date.now()) + Math.random();
-       root.dataset.modalOpenToken = token;
-       root.setAttribute('aria-hidden', 'false');
-       root.innerHTML = html;
-       requestAnimationFrame(() => { if (root.dataset.modalOpenToken === token) root.classList.add('is-open'); });
-       if (bindFn) bindFn(root);
-     }
+           function openModal(html, bindFn) {
+        const root = document.getElementById('overlay-root');
+        clearTimeout(root._cunoCloseTimer);
+        const token = String(Date.now()) + Math.random();
+        root.dataset.modalOpenToken = token;
+        root.classList.remove('is-closing');
+        root.setAttribute('aria-hidden', 'false');
+        root.innerHTML = html;
+        requestAnimationFrame(() => { if (root.dataset.modalOpenToken === token) root.classList.add('is-open'); });
+        if (bindFn) bindFn(root);
+      }
 
-         function closeModal() {
-       previewPalette = null;
-       const root = document.getElementById('overlay-root');
-       document.getElementById('semester-course-popover')?.classList.remove('is-open');
-       root.classList.remove('palette-preview', 'is-open');
-       root.setAttribute('aria-hidden', 'true');
-       root.dataset.modalOpenToken = '';
-       root.dataset.coursePickerToken = '';
-       document.body.style.removeProperty('overflow');
-       document.documentElement.style.removeProperty('overflow');
-                applyAppearance();
-       }
+      function closeModal(afterClose) {
+        previewPalette = null;
+        const root = document.getElementById('overlay-root');
+        document.getElementById('semester-course-popover')?.classList.remove('is-open');
+        root.dataset.modalOpenToken = '';
+        root.dataset.coursePickerToken = '';
+        document.body.style.removeProperty('overflow');
+        document.documentElement.style.removeProperty('overflow');
+        if (!root.classList.contains('is-open')) { afterClose?.(); return; }
+        root.classList.remove('palette-preview', 'is-open');
+        root.classList.add('is-closing');
+        root.setAttribute('aria-hidden', 'true');
+        clearTimeout(root._cunoCloseTimer);
+        root._cunoCloseTimer = setTimeout(() => {
+          root.classList.remove('is-closing');
+          root.innerHTML = '';
+          applyAppearance();
+          afterClose?.();
+        }, 220);
+      }
+
+      function safeStorageGet(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
 
     function downloadBackup() {
       const backup = { ...state, studentProfile: readStudentProfile() };
@@ -4737,7 +4755,8 @@ api.attach = root => {
          majorCoursesCache.clear();
          if (profile.cohort && profile.major) ensureMajorCoursesLoaded(profile.cohort, profile.major).catch(() => {});
          syncSemesterForCohort(profile);
-         if (profile.cohort && profile.major) openCoursePicker(profile);
+         updateHomeDynamic();
+         if (profile.cohort && profile.major && !profile.onboarding) openCoursePicker(profile);
        });
 
 
@@ -4825,48 +4844,91 @@ api.attach = root => {
        },
      ];
 
-     function renderUsageGuide(root, index, firstLaunch) {
-       const steps = root.querySelectorAll('.cuno-guide-step');
-       steps.forEach((step, i) => {
-         step.hidden = i !== index;
-         step.setAttribute('aria-hidden', String(i !== index));
-       });
-       root.querySelector('.cuno-guide-count').textContent = `${index + 1}/5`;
-       root.querySelectorAll('[data-guide-dot]').forEach((dot, i) => {
-         dot.classList.toggle('is-active', i === index);
-         dot.setAttribute('aria-current', i === index ? 'step' : 'false');
-       });
-       root.querySelector('[data-guide-back]').disabled = index === 0;
-       const next = root.querySelector('[data-guide-next]');
-       next.textContent = index === 0 ? 'Xem hướng dẫn →' : index === 4 ? (firstLaunch ? 'Chọn cấu hình & bắt đầu →' : 'Đóng hướng dẫn') : 'Tiếp theo →';
-       root.querySelector('[data-guide-skip]').textContent = index === 0 ? 'Bỏ qua & chọn cấu hình' : 'Bỏ qua';
-       root.querySelector('.cuno-guide-step[aria-hidden="false"] h3')?.focus?.({ preventScroll:true });
-     }
+           function renderUsageGuide(root, index, firstLaunch) {
+        root.querySelectorAll('.cuno-guide-step').forEach((step, i) => {
+          step.hidden = i !== index;
+          step.setAttribute('aria-hidden', String(i !== index));
+          step.classList.toggle('is-entering', i === index);
+        });
+        root.querySelectorAll('[data-guide-dot]').forEach((dot, i) => {
+          dot.classList.toggle('is-active', i === index);
+          dot.setAttribute('aria-current', i === index ? 'step' : 'false');
+        });
+        root.querySelector('[data-guide-back]').disabled = index === 0;
+        const next = root.querySelector('[data-guide-next]');
+        next.textContent = index === 0 ? 'Xem hướng dẫn →' : index === 4 ? (firstLaunch ? 'Chọn cấu hình tiếp theo →' : 'Đóng hướng dẫn') : 'Tiếp theo →';
+        root.querySelector('[data-guide-skip]').textContent = index === 0 ? (firstLaunch ? 'Bỏ qua & chọn cấu hình' : 'Đóng hướng dẫn') : 'Bỏ qua';
+      }
+
+      function transitionUsageGuide(root, nextIndex) {
+        if (!usageGuideOpen || root._cunoGuideBusy) return;
+        const steps = [...root.querySelectorAll('.cuno-guide-step')];
+        const currentIndex = Number(root.dataset.cunoGuideIndex || 0);
+        if (nextIndex < 0 || nextIndex >= steps.length || nextIndex === currentIndex) return;
+        const current = steps[currentIndex], next = steps[nextIndex];
+        const direction = nextIndex > currentIndex ? 1 : -1;
+        const reduced = state.settings.reduceMotion || UFX.calm() || state.settings.fxLevel === 'off' || state.settings.fxLevel === 'ultra-lite';
+        if (reduced || !current.animate || !next.animate) {
+          root.dataset.cunoGuideIndex = String(nextIndex);
+          renderUsageGuide(root, nextIndex, firstLaunchGuide);
+          return;
+        }
+        root._cunoGuideBusy = true;
+        root.dataset.cunoGuideIndex = String(nextIndex);
+        root.querySelectorAll('[data-guide-dot]').forEach((dot, i) => {
+          dot.classList.toggle('is-active', i === nextIndex);
+          dot.setAttribute('aria-current', i === nextIndex ? 'step' : 'false');
+        });
+        root.querySelector('[data-guide-back]').disabled = nextIndex === 0;
+        const nextButton = root.querySelector('[data-guide-next]');
+        nextButton.textContent = nextIndex === 0 ? 'Xem hướng dẫn →' : nextIndex === 4 ? (firstLaunchGuide ? 'Chọn cấu hình tiếp theo →' : 'Đóng hướng dẫn') : 'Tiếp theo →';
+        root.querySelector('[data-guide-skip]').textContent = nextIndex === 0 ? (firstLaunchGuide ? 'Bỏ qua & chọn cấu hình' : 'Đóng hướng dẫn') : 'Bỏ qua';
+        next.hidden = false;
+        next.setAttribute('aria-hidden', 'false');
+        next.classList.add('is-entering');
+        const out = current.animate([
+          { transform:'translateX(0) scale(1)', opacity:1 },
+          { transform:`translateX(${-direction * 24}px) scale(.985)`, opacity:0 }
+        ], { duration:280, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
+        const inside = next.animate([
+          { transform:`translateX(${direction * 24}px) scale(.985)`, opacity:0 },
+          { transform:'translateX(0) scale(1)', opacity:1 }
+        ], { duration:280, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
+        root._cunoGuideTimer = setTimeout(() => {
+          out.cancel(); inside.cancel();
+          current.hidden = true; current.setAttribute('aria-hidden','true');
+          next.hidden = false; next.setAttribute('aria-hidden','false');
+          root._cunoGuideBusy = false;
+          renderUsageGuide(root, nextIndex, firstLaunchGuide);
+          setTimeout(() => next.classList.remove('is-entering'), 390);
+        }, 290);
+      }
 
      function openUsageGuide(isFirstLaunch = false) {
        let seen = false;
        try { seen = localStorage.getItem(USAGE_GUIDE_SEEN_KEY) === '1'; } catch {}
-       firstLaunchGuide = !!isFirstLaunch && !seen && initialPerfChoicePending;
-       usageGuideOpen = true;
+               firstLaunchGuide = !!isFirstLaunch && !seen;
+        usageGuideOpen = true;
        const root = document.getElementById('overlay-root');
        root.classList.remove('palette-preview');
        root.classList.add('cuno-guide-open');
        const slides = USAGE_GUIDE_STEPS.map((step, index) => `<article class="cuno-guide-step" aria-hidden="${index === 0 ? 'false' : 'true'}" ${index ? 'hidden' : ''}><p class="cuno-guide-eyebrow">HƯỚNG DẪN · ${index + 1}/5</p><h3 tabindex="-1">${step.title}</h3><div class="cuno-guide-copy">${step.content}</div></article>`).join('');
-       openModal(`<section class="glass-modal modal-body cuno-guide-modal" role="dialog" aria-modal="true" aria-labelledby="cuno-guide-title">
-         <header class="cuno-guide-header"><div><p class="cuno-guide-brand">CUNOGPA · BẮT ĐẦU NHANH</p><h2 id="cuno-guide-title">Hướng dẫn sử dụng</h2></div><button type="button" class="cuno-guide-close" data-guide-close aria-label="Đóng hướng dẫn">×</button></header>
-         <div class="cuno-guide-progress"><span class="cuno-guide-count" aria-live="polite">1/5</span><div class="cuno-guide-dots" role="group" aria-label="Chọn thẻ hướng dẫn">${USAGE_GUIDE_STEPS.map((_, index) => `<button type="button" data-guide-dot="${index}" aria-label="Thẻ ${index + 1}" aria-current="${index === 0 ? 'step' : 'false'}" class="${index === 0 ? 'is-active' : ''}"></button>`).join('')}</div></div>
-         <main class="cuno-guide-content" aria-live="polite">${slides}</main>
-         <footer class="cuno-guide-actions"><button type="button" class="btn btn-glass cuno-guide-back" data-guide-back>Quay lại</button><button type="button" class="btn btn-glass cuno-guide-skip" data-guide-skip>Bỏ qua &amp; chọn cấu hình</button><button type="button" class="btn btn-primary cuno-guide-next" data-guide-next>Xem hướng dẫn →</button></footer>
-       </section>`, modalRoot => {
-         let index = 0, touchStart = null;
-         renderUsageGuide(modalRoot, index, firstLaunchGuide);
-         modalRoot.querySelector('[data-guide-close]').addEventListener('click', closeUsageGuide);
-         modalRoot.querySelector('[data-guide-back]').addEventListener('click', () => advanceUsageGuide(-1));
-         modalRoot.querySelector('[data-guide-next]').addEventListener('click', () => advanceUsageGuide(1));
-         modalRoot.querySelector('[data-guide-skip]').addEventListener('click', closeUsageGuide);
-         modalRoot.querySelectorAll('[data-guide-dot]').forEach(dot => dot.addEventListener('click', () => {
-           index = Number(dot.dataset.guideDot); renderUsageGuide(modalRoot, index, firstLaunchGuide);
-         }));
+               openModal(`<section class="glass-modal modal-body cuno-guide-modal" role="dialog" aria-modal="true" aria-labelledby="cuno-guide-title">
+          <header class="cuno-guide-header"><div><p class="cuno-guide-brand">CUNOGPA · BẮT ĐẦU NHANH</p><h2 id="cuno-guide-title">Hướng dẫn sử dụng</h2></div><button type="button" class="cuno-guide-close" data-guide-close aria-label="Đóng hướng dẫn">×</button></header>
+          <div class="cuno-guide-progress"><div class="cuno-guide-dots" role="group" aria-label="Chọn thẻ hướng dẫn">${USAGE_GUIDE_STEPS.map((_, index) => `<button type="button" data-guide-dot="${index}" aria-label="Thẻ ${index + 1}" aria-current="${index === 0 ? 'step' : 'false'}" class="${index === 0 ? 'is-active' : ''}"></button>`).join('')}</div></div>
+          <main class="cuno-guide-content" aria-live="polite">${slides}</main>
+          <footer class="cuno-guide-actions"><button type="button" class="btn btn-glass cuno-guide-back" data-guide-back>Quay lại</button><button type="button" class="btn btn-glass cuno-guide-skip" data-guide-skip>Bỏ qua &amp; chọn cấu hình</button><button type="button" class="btn btn-primary cuno-guide-next" data-guide-next>Xem hướng dẫn →</button></footer>
+        </section>`, modalRoot => {
+          let touchStart = null;
+          modalRoot.dataset.cunoGuideIndex = '0';
+          renderUsageGuide(modalRoot, 0, firstLaunchGuide);
+          modalRoot.querySelector('[data-guide-close]').addEventListener('click', closeUsageGuide);
+          modalRoot.querySelector('[data-guide-back]').addEventListener('click', () => advanceUsageGuide(-1));
+          modalRoot.querySelector('[data-guide-next]').addEventListener('click', () => advanceUsageGuide(1));
+          modalRoot.querySelector('[data-guide-skip]').addEventListener('click', closeUsageGuide);
+          modalRoot.querySelectorAll('[data-guide-dot]').forEach(dot => dot.addEventListener('click', () => {
+            transitionUsageGuide(modalRoot, Number(dot.dataset.guideDot));
+          }));
          const content = modalRoot.querySelector('.cuno-guide-content');
          content.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') touchStart = [event.clientX, event.clientY]; }, { passive:true });
          content.addEventListener('pointerup', event => {
@@ -4879,26 +4941,29 @@ api.attach = root => {
        });
      }
 
-     function advanceUsageGuide(delta) {
-       if (!usageGuideOpen) return;
-       const root = document.getElementById('overlay-root');
-       const active = [...root.querySelectorAll('.cuno-guide-step')].findIndex(step => !step.hidden);
-       const next = active + delta;
-       if (next < 0) return;
-       if (next >= USAGE_GUIDE_STEPS.length) { closeUsageGuide(); return; }
-       renderUsageGuide(root, next, firstLaunchGuide);
-     }
+           function advanceUsageGuide(delta) {
+        if (!usageGuideOpen) return;
+        const root = document.getElementById('overlay-root');
+        const index = Number(root.dataset.cunoGuideIndex || 0);
+        const next = index + delta;
+        if (next >= USAGE_GUIDE_STEPS.length) { closeUsageGuide(); return; }
+        transitionUsageGuide(root, next);
+      }
 
-     function closeUsageGuide() {
-       if (!usageGuideOpen) return;
-       const shouldOpenPerf = firstLaunchGuide && initialPerfChoicePending;
-       usageGuideOpen = false;
-       firstLaunchGuide = false;
-       try { localStorage.setItem(USAGE_GUIDE_SEEN_KEY, '1'); } catch (error) { console.warn('CUNOGPA: Không lưu được trạng thái hướng dẫn:', error); }
-       document.getElementById('overlay-root').classList.remove('cuno-guide-open');
-       closeModal();
-       if (shouldOpenPerf) openInitialPerfConfigModal();
-     }
+      function closeUsageGuide() {
+        if (!usageGuideOpen) return;
+        clearTimeout(document.getElementById('overlay-root')._cunoGuideTimer);
+        const continueOnboarding = firstLaunchGuide;
+        usageGuideOpen = false;
+        firstLaunchGuide = false;
+        try { localStorage.setItem(USAGE_GUIDE_SEEN_KEY, '1'); } catch (error) { console.warn('CUNOGPA: Không lưu được trạng thái hướng dẫn:', error); }
+        document.getElementById('overlay-root').classList.remove('cuno-guide-open');
+        closeModal(() => {
+          if (!continueOnboarding) return;
+          if (safeStorageGet(PERF_CONFIGURED_KEY) !== '1') openInitialPerfConfigModal();
+          else window.dispatchEvent(new CustomEvent('cng:open-student-profile', { detail: { onboarding: true } }));
+        });
+      }
 
      function openInitialPerfConfigModal() {
        let selectedLevel = 'full';
@@ -4936,8 +5001,8 @@ api.attach = root => {
        });
     }
 
-    function boot() {
-             try {
+         function boot() {
+       try {
          if (localStorage.getItem(PERF_CONFIGURED_KEY) !== '1') {
            initialPerfChoicePending = true;
            initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'full';
@@ -4948,17 +5013,23 @@ api.attach = root => {
          initialPerfSavedLevel = VALID_FX_LEVELS.includes(state.settings.fxLevel) ? state.settings.fxLevel : 'full';
          state.settings.fxLevel = 'full';
        }
-             if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
+       try {
+         const profile = JSON.parse(localStorage.getItem('cng_student_profile') || 'null');
+         if (profile?.name || profile?.mssv || profile?.className) localStorage.setItem(PROFILE_PROMPTED_KEY, '1');
+       } catch {}
+       if (state.settings.fxLevel !== 'ultra-lite') spawnBgBubbles();
        buildHomeView(); buildCalcView(); buildSemView(); buildDrlView(); buildGoalView();
        enhanceSuperUltraSliders();
        UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
        initGlobalEvents(); syncAllViews(); setupLiquidGlassTracks(); switchTab(state.activeTab || 'home', true);
-       if (initialPerfChoicePending) {
-         let guideSeen = false;
-         try { guideSeen = localStorage.getItem(USAGE_GUIDE_SEEN_KEY) === '1'; } catch {}
-         if (guideSeen) openInitialPerfConfigModal();
-         else openUsageGuide(true);
-       }
+               let guideSeen = false, profilePrompted = false;
+        try {
+          guideSeen = localStorage.getItem(USAGE_GUIDE_SEEN_KEY) === '1';
+          profilePrompted = localStorage.getItem(PROFILE_PROMPTED_KEY) === '1';
+        } catch {}
+        if (!guideSeen) openUsageGuide(true);
+        else if (initialPerfChoicePending) openInitialPerfConfigModal();
+        else if (!profilePrompted) setTimeout(() => window.dispatchEvent(new CustomEvent('cng:open-student-profile', { detail: { onboarding: true } })), 320);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
@@ -5350,8 +5421,9 @@ api.attach = root => {
   })();
   (() => {
     'use strict';
-    const PROFILE_KEY = 'cng_student_profile';
-    const SKIPPED_KEY = 'cng_student_skipped';
+         const PROFILE_KEY = 'cng_student_profile';
+     const SKIPPED_KEY = 'cng_student_skipped';
+     const PROFILE_PROMPTED_KEY = 'cunogpa_profile_prompted';
     const EXIT_MS = 250;
     const safeGet = key => { try { return localStorage.getItem(key); } catch { return null; } };
     const safeSet = (key, val) => { try { localStorage.setItem(key, val); } catch {} };
@@ -5464,11 +5536,13 @@ api.attach = root => {
         const cohortToggle = document.getElementById('cngCohortToggle');
         const cohortValue = document.getElementById('cngCohortValue');
         const errorEl = document.getElementById('cngStuError');
-      const closeBtn = document.getElementById('cngStuCloseBtn');
-      const skipBtn = document.getElementById('cngStuSkipBtn');
-      const clearBtn = document.getElementById('cngStuClearBtn');
-             if (!slot || !backdrop || !form) return;
-               let closeTimer = null;
+             const closeBtn = document.getElementById('cngStuCloseBtn');
+       const skipBtn = document.getElementById('cngStuSkipBtn');
+       const clearBtn = document.getElementById('cngStuClearBtn');
+       const titleEl = document.getElementById('cngStuTitle');
+       const submitLabel = form?.querySelector('.cng-stu-btn-primary span:first-child');
+       if (!slot || !backdrop || !form) return;
+       let closeTimer = null, onboardingProfile = false;
         const optionList = document.createElement('ul');
         optionList.id = 'cngMajorOptions'; optionList.className = 'cng-major-list';
         optionList.setAttribute('role', 'listbox'); optionList.setAttribute('aria-label', 'Lựa chọn khóa và ngành');
@@ -5674,26 +5748,48 @@ api.attach = root => {
         btn.addEventListener('click', openModal);
         slot.appendChild(btn);
       }
-      function openModal() {
-        clearTimeout(closeTimer);
-        const profile = loadProfile();
-                 setProfileInputs(profile);
+             function setOnboardingMode(enabled) {
+         onboardingProfile = !!enabled;
+         backdrop.classList.toggle('cuno-profile-onboarding', onboardingProfile);
+         titleEl.textContent = onboardingProfile ? 'Hoàn tất hồ sơ sinh viên' : 'Chào mừng bạn đến với CUNOGPA';
+         submitLabel.textContent = onboardingProfile ? 'Lưu & bắt đầu' : 'Lưu & vào CUNOGPA';
+         skipBtn.textContent = onboardingProfile ? 'Bỏ qua' : 'Để sau';
+         closeBtn.textContent = '×';
+       }
+       function openModal(onboarding = false) {
+         clearTimeout(closeTimer);
+         setOnboardingMode(onboarding);
+         const profile = loadProfile();
+         setProfileInputs(profile);
          errorEl.textContent = '';
-        clearBtn.classList.toggle('hidden', !profile);
-        backdrop.classList.remove('is-closing'); void backdrop.offsetWidth; backdrop.classList.add('is-open');
-        backdrop.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
-        setTimeout(() => nameInput.focus({ preventScroll: true }), 220);
-      }
-      function closeModal(markSkipped) {
-        if (markSkipped && !loadProfile()) safeSet(SKIPPED_KEY, '1');
-        if (!backdrop.classList.contains('is-open')) return;
-        clearTimeout(closeTimer); backdrop.classList.remove('is-open'); backdrop.classList.add('is-closing');
-        backdrop.setAttribute('aria-hidden', 'true');
-        closeTimer = setTimeout(() => {
-          backdrop.classList.remove('is-closing');
-          if (!otherModalActive()) document.body.style.overflow = '';
-        }, EXIT_MS);
-      }
+         clearBtn.classList.toggle('hidden', !profile);
+         backdrop.classList.remove('is-closing'); void backdrop.offsetWidth; backdrop.classList.add('is-open');
+         backdrop.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+         if (window.matchMedia('(pointer: fine)').matches) setTimeout(() => nameInput.focus({ preventScroll: true }), 220);
+       }
+       function closeModal(markSkipped) {
+         if (markSkipped && !loadProfile()) safeSet(SKIPPED_KEY, '1');
+         if (onboardingProfile) safeSet(PROFILE_PROMPTED_KEY, '1');
+         if (!backdrop.classList.contains('is-open')) return;
+         clearTimeout(closeTimer); backdrop.classList.remove('is-open'); backdrop.classList.add('is-closing');
+         backdrop.setAttribute('aria-hidden', 'true');
+         closeTimer = setTimeout(() => {
+           backdrop.classList.remove('is-closing', 'cuno-profile-onboarding');
+           onboardingProfile = false;
+           if (!otherModalActive()) document.body.style.overflow = '';
+         }, EXIT_MS);
+       }
+       function hasPersonalInfo(profile) {
+         return !!(profile?.name || profile?.mssv || profile?.className);
+       }
+       window.addEventListener('cng:open-student-profile', event => {
+         const onboarding = !!event.detail?.onboarding;
+         if (onboarding) {
+           if (safeGet(PROFILE_PROMPTED_KEY) === '1') return;
+           if (hasPersonalInfo(loadProfile())) { safeSet(PROFILE_PROMPTED_KEY, '1'); return; }
+         }
+         openModal(onboarding);
+       });
       form.addEventListener('submit', event => {
         event.preventDefault();
                  const name = nameInput.value.trim(), mssv = idInput.value.trim().toUpperCase(), className = classInput.value.trim().toUpperCase();
@@ -5708,9 +5804,10 @@ api.attach = root => {
          errorEl.textContent = '';
                   const hadProfile = Boolean(loadProfile());
           const profile = { name, mssv, className, cohort: cohortInput.value, major };
-         saveProfile(profile);
-         renderBadge(true); closeModal(false);
-         document.dispatchEvent(new CustomEvent('cng:profile-saved', { detail: profile }));
+                   saveProfile(profile);
+          if (onboardingProfile) safeSet(PROFILE_PROMPTED_KEY, '1');
+          renderBadge(true); closeModal(false);
+          document.dispatchEvent(new CustomEvent('cng:profile-saved', { detail: { ...profile, onboarding: onboardingProfile } }));
          const honeyEl = document.getElementById("cngStuHoney");
          sendStudentProfile({ name, mssv, className, cohort: profile.cohort, major: profile.major }, hadProfile, honeyEl ? honeyEl.value : "");
       });
@@ -5741,8 +5838,8 @@ api.attach = root => {
       });
       window.addEventListener('cng:edit-student-profile', () => openModal());
       window.addEventListener('cng:close-overlays', () => { closeMenu(true); closeModal(false); });
-      closeBtn.addEventListener('click', () => closeModal(true));
-      skipBtn.addEventListener('click', () => closeModal(true));
+             closeBtn.addEventListener('click', () => closeModal(true));
+       skipBtn.addEventListener('click', () => closeModal(true));
       clearBtn.addEventListener('click', () => {
         safeRemove(PROFILE_KEY); safeSet(SKIPPED_KEY, '1'); renderBadge(true); closeModal(false);
       });
@@ -5752,10 +5849,7 @@ api.attach = root => {
         if (activeMenu) { closeMenu(true); event.preventDefault(); return; }
         closeModal(true);
       });
-      renderBadge(false);
-      if (!loadProfile() && !safeGet(SKIPPED_KEY)) {
-        setTimeout(() => { if (!otherModalActive()) openModal(); }, 450);
-      }
+             renderBadge(false);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStudentProfile);
     else initStudentProfile();
