@@ -1512,3 +1512,47 @@
         transition: none !important; animation: none !important;
       }
     }
+
+    /* Mobile header: preserve the desktop layout while keeping all controls reachable. */
+    .calc-mobile-guide { display: none; }
+    @media (max-width: 859px) {
+      .top-header { width: 100%; max-width: 100%; box-sizing: border-box; padding: 10px 8px 8px; }
+      .top-header.is-scrolled { padding: 7px 8px 6px; }
+      .header-inner {
+        display: grid; grid-template-columns: max-content minmax(0, 1fr) 34px 34px;
+        align-items: flex-start; justify-content: space-between; gap: 6px;
+        width: 100%; max-width: 100%; box-sizing: border-box;
+      }
+      .header-inner > .row, .header-actions { display: contents; }
+      .brand-pill {
+        grid-column: 1; flex-shrink: 0; height: 34px; padding: 0 10px;
+        display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+      }
+      #top-sem-pill {
+        grid-column: 2; align-self: flex-start; justify-self: stretch;
+        display: inline-flex !important; align-items: center; box-sizing: border-box;
+        width: 100%; min-width: 0; max-width: max-content; height: 34px;
+        padding: 0 8px !important; font-size: 11px !important; line-height: 1;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto;
+      }
+      #desktop-dock { display: none !important; }
+      #btn-open-guide { display: none !important; }
+      #btn-theme-quick { grid-column: 3; }
+      #btn-open-settings { grid-column: 4; }
+      #btn-theme-quick, #btn-open-settings {
+        align-self: flex-start; justify-self: end; width: 34px; height: 34px;
+        min-width: 34px; flex-shrink: 0; padding: 0; display: inline-flex;
+        align-items: center; justify-content: center; pointer-events: auto; position: relative; z-index: 1;
+      }
+      .calc-mobile-guide { display: inline-flex; margin-top: 8px; }
+    }
+    @media (max-width: 360px) {
+      .header-inner { grid-template-columns: max-content minmax(0, 1fr) 32px 32px; }
+      #btn-theme-quick, #btn-open-settings { width: 32px; height: 32px; min-width: 32px; }
+      .brand-pill, #top-sem-pill { height: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .calc-mobile-guide, .header-inner > *, #top-sem-pill, #btn-theme-quick, #btn-open-settings {
+        transition: none !important; animation: none !important;
+      }
+    }
