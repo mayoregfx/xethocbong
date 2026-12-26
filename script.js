@@ -4977,7 +4977,7 @@ api.attach = root => {
       const choices = [
         ['ultra-lite', 'Tối giản', 'Tối ưu cho việc đọc và tra cứu'],
         ['off', 'Cân bằng', 'Ổn định, vừa vặn cho mọi thiết bị'],
-                 ['lite', 'Pro', 'Có chiều sâu, thao tác, kính dịu nhẹ'],
+                 ['lite', 'Pro', 'Có chiều sâu, kính dịu nhẹ'],
          ['full', 'Ultra', 'Hiển thị đầy đủ nét thiết kế gốc'],
          ['super-ultra', 'Super Ultra', 'Mở hết hiệu ứng kính và ánh sáng tương tác — thiết kế cho máy hiệu năng cao'],
       ];
