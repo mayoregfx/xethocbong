@@ -4975,11 +4975,11 @@ api.attach = root => {
      function openInitialPerfConfigModal() {
        let selectedLevel = 'full';
       const choices = [
-        ['ultra-lite', 'Tối giản', 'Nền phẳng mượt nhẹ, tiết kiệm pin'],
-        ['off', 'Cân bằng', 'Gọn nhẹ, ít hiệu ứng, dễ nhìn'],
-                 ['lite', 'Pro', 'Hiệu ứng kính dịu nhẹ, êm máy'],
-         ['full', 'Ultra', 'Liquid Glass gốc đầy đủ, mượt cân bằng'],
-         ['super-ultra', 'Super Ultra', 'Liquid Glass khúc xạ sâu + ánh sáng bám con trỏ'],
+        ['ultra-lite', 'Tối giản', 'Tối ưu cho việc đọc và tra cứu'],
+        ['off', 'Cân bằng', 'Ổn định, vừa vặn cho mọi thiết bị'],
+                 ['lite', 'Pro', 'Có chiều sâu, thao tác, kính dịu nhẹ'],
+         ['full', 'Ultra', 'Hiển thị đầy đủ nét thiết kế gốc'],
+         ['super-ultra', 'Super Ultra', 'Mở hết hiệu ứng kính và ánh sáng tương tác — thiết kế cho máy hiệu năng cao'],
       ];
              openModal(`<div class="glass-modal modal-body stack-md perf-config-modal perf-picker-modal" role="dialog" aria-modal="true" aria-labelledby="perf-config-title">
          <div class="stack-xs"><h2 id="perf-config-title" class="tight" style="font-size:22px;font-weight:800;">Vui lòng chọn cấu hình máy</h2>
