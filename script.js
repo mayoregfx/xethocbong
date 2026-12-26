@@ -1399,6 +1399,7 @@ api.attach = root => {
 }
 
   })(LiquidMetal); liquidMetalReady = true; } catch(e){ console.warn('LiquidMetal:', e.message); document.documentElement.classList.add('lm-fallback'); } }
+  let isResettingAllData = false;
   (() => {
     'use strict';
 
@@ -1740,6 +1741,7 @@ api.attach = root => {
       } catch { return defaultState(); }
     }
     function saveNow() {
+      if (isResettingAllData) return;
       clearTimeout(saveTimer);
       state.semesters = ensureYearOneSemesters(state.semesters, state.settings?.yearStart || '2026');
       state.semesters.forEach(sem => (sem.courses || []).forEach(course => { course.code = formatCourseCode(course.code); course.nameLocked = course.nameLocked === true; }));
@@ -4423,34 +4425,84 @@ api.attach = root => {
           const button = event.currentTarget;
           if (button.disabled) return;
           button.disabled = true;
+          isResettingAllData = true;
           clearTimeout(saveTimer);
           clearTimeout(undoTimer);
           clearTimeout(exitTimer);
+          clearTimeout(fxTransitionTimer);
           exitTimer = null;
           undoSnap = null;
 
-          const oldSettings = state.settings || {};
-          const cleanState = defaultState();
-          ['theme', 'palette', 'glassClarity', 'fxLevel', 'fxTint', 'fxSeen', 'enable3D', 'reduceMotion'].forEach(key => {
-            if (Object.prototype.hasOwnProperty.call(oldSettings, key)) cleanState.settings[key] = oldSettings[key];
-          });
-          cleanState.draft = { ...defaultDraft(), cc: '', tx: ['', '', '', ''], dk: ['', '', '', ''], simCk: 0 };
-          state = cleanState;
-          calcSelectedCourse = null;
-          calcCatalogCourses = [];
-          calcCatalogKey = '';
-          try { localStorage.removeItem(STORAGE_KEY); } catch (error) { console.warn('CUNOGPA: Không xóa được state cũ:', error); }
-          window.dispatchEvent(new CustomEvent('cng:clear-student-profile'));
-          saveNow();
+          const resetStorage = () => {
+            const knownKeys = [
+              STORAGE_KEY,
+              PERF_CONFIGURED_KEY, USAGE_GUIDE_SEEN_KEY, PROFILE_PROMPTED_KEY,
+              'cng_student_profile', 'cng_student_skipped',
+              'cng_student_last_sent_sig', 'cng_student_last_sent_at',
+              'cng_feedback_last_sent'
+            ];
+            try {
+              knownKeys.forEach(key => { try { localStorage.removeItem(key); } catch {} });
+              for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key && /^(cunogpa|uneti)/i.test(key)) {
+                  try { localStorage.removeItem(key); } catch {}
+                }
+              }
+            } catch {}
+            try { sessionStorage.clear(); } catch {}
+          };
+
+          resetStorage();
           removeEscHandler();
-          closeModal();
-          // Reset state sets activeTab to home before switching, so force the
-          // standard tab flow to update panel visibility, dock pills and content.
-          switchTab('home', true);
-                     syncAllViews();
-           syncUltraGlassVars(); initLiquidGlassMap(); syncLiquidGlassPills(false);
-           window.scrollTo(0, 0);
-          showToast('Đã xóa toàn bộ dữ liệu');
+          clearFxTransition();
+          closeTransientOverlays();
+          window.dispatchEvent(new CustomEvent('cng:clear-student-profile'));
+          resetStorage();
+          document.body.style.removeProperty('overflow');
+          document.documentElement.style.removeProperty('overflow');
+          window.scrollTo(0, 0);
+          try { history.replaceState(null, '', window.location.pathname); } catch {}
+
+          const resetPath = window.location.pathname;
+          let reloadRequested = false;
+          try {
+            window.location.replace(resetPath);
+            reloadRequested = true;
+          } catch {}
+
+          const showFreshOnboarding = () => {
+            isResettingAllData = false;
+            state = defaultState();
+            calcSelectedCourse = null;
+            calcCatalogCourses = [];
+            calcCatalogKey = '';
+            initialPerfChoicePending = true;
+            initialPerfSavedLevel = 'full';
+            usageGuideOpen = false;
+            firstLaunchGuide = false;
+            resetStorage();
+            document.dispatchEvent(new CustomEvent('cng:close-overlays'));
+            window.dispatchEvent(new CustomEvent('cng:clear-student-profile'));
+            resetStorage();
+            closeTransientOverlays();
+            document.body.style.removeProperty('overflow');
+            document.documentElement.style.removeProperty('overflow');
+            switchTab('home', true);
+            syncAllViews();
+            moveDockPill(false);
+            syncLiquidGlassPills(false);
+            window.scrollTo(0, 0);
+            openUsageGuide(true);
+          };
+
+          if (reloadRequested) {
+            setTimeout(() => {
+              if (document.visibilityState !== 'hidden' && window.location.pathname === resetPath) showFreshOnboarding();
+            }, 900);
+          } else {
+            showFreshOnboarding();
+          }
         });
       });
     }
@@ -5029,14 +5081,16 @@ api.attach = root => {
        enhanceSuperUltraSliders();
        UFX.init(state.settings); initLiquidMetal(state.settings.fxLevel === 'ultra-lite');
        initGlobalEvents(); syncAllViews(); setupLiquidGlassTracks(); switchTab(state.activeTab || 'home', true);
-               let guideSeen = false, profilePrompted = false;
-        try {
-          guideSeen = localStorage.getItem(USAGE_GUIDE_SEEN_KEY) === '1';
-          profilePrompted = localStorage.getItem(PROFILE_PROMPTED_KEY) === '1';
-        } catch {}
-        if (!guideSeen) openUsageGuide(true);
-        else if (initialPerfChoicePending) openInitialPerfConfigModal();
-        else if (!profilePrompted) setTimeout(() => window.dispatchEvent(new CustomEvent('cng:open-student-profile', { detail: { onboarding: true } })), 320);
+                               let guideSeen = false, profilePrompted = false;
+         try {
+           guideSeen = localStorage.getItem(USAGE_GUIDE_SEEN_KEY) === '1';
+           profilePrompted = localStorage.getItem(PROFILE_PROMPTED_KEY) === '1';
+         } catch {}
+         const hasCompletedFirstRun = guideSeen && profilePrompted && !initialPerfChoicePending;
+         const hasAnyOnboardingMarker = guideSeen || profilePrompted || safeStorageGet(PERF_CONFIGURED_KEY) === '1';
+         if (!hasAnyOnboardingMarker || !guideSeen) openUsageGuide(true);
+         else if (!hasCompletedFirstRun && initialPerfChoicePending) openInitialPerfConfigModal();
+         else if (!profilePrompted) setTimeout(() => window.dispatchEvent(new CustomEvent('cng:open-student-profile', { detail: { onboarding: true } })), 320);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
